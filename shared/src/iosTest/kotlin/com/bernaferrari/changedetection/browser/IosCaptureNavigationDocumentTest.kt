@@ -78,6 +78,25 @@ class IosCaptureNavigationDocumentTest {
         }
     }
 
+    @Test fun capturesCanFinishWhileAnOffscreenImageIsStillLoading() = runWebKitTest {
+        withCaptureWindow {
+            val server = CaptureServer()
+            try {
+                server.reply.value = Reply(body = "<main>Latest circulars</main><img src='/stalled.png' style='position:absolute;left:-100px;width:60px;height:60px'>")
+                val url = "http://127.0.0.1:${server.port}/page"
+                val text = withTimeout(12_000) { IosPageCapture.capturePage(url, 0, text = true) }
+                text.validateCapture()
+                assertTrue(text.bytes.decodeToString().contains("Latest circulars"))
+                val screenshot = withTimeout(12_000) { IosPageCapture.capturePage(url, 0) }
+                screenshot.validateCapture()
+                assertEquals(listOf(137, 80, 78, 71), screenshot.bytes.take(4).map { it.toInt() and 255 })
+                assertEquals(2, server.requests.value.count { it.startsWith("GET /stalled.png ") })
+            } finally {
+                server.close()
+            }
+        }
+    }
+
     @Test fun metadataBelongsToItsOwnCaptureRatherThanTheMostRecentGlobalPage() = runWebKitTest {
         val server = CaptureServer()
         try {
@@ -459,6 +478,10 @@ private class CaptureServer {
         while (true) {
             val before = requests.value
             if (requests.compareAndSet(before, (before + request.toString()).takeLast(32))) break
+        }
+        if (request.startsWith("GET /stalled.png ")) {
+            while (!locked { closing }) usleep(50_000u)
+            return
         }
         val response = if (request.startsWith("GET /broken.png ")) Reply("503 Service Unavailable", "") else reply.value
         val bytes = ("<html><body>${response.body}</body></html>").encodeToByteArray()

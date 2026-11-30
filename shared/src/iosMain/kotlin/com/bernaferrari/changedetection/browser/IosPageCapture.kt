@@ -2,7 +2,7 @@
 
 package com.bernaferrari.changedetection.browser
 
-import kotlinx.coroutines.CancellableContinuation
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.suspendCancellableCoroutine
@@ -10,6 +10,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
 import platform.CoreGraphics.CGRectMake
 import platform.Foundation.NSError
 import platform.Foundation.valueForKey
@@ -27,7 +28,8 @@ import platform.WebKit.WKWebViewConfiguration
 import platform.WebKit.WKWebsiteDataStore
 import platform.darwin.NSObject
 import kotlin.coroutines.resume
-import kotlin.coroutines.resumeWithException
+import kotlin.time.TimeMark
+import kotlin.time.TimeSource
 
 /** WebKit holds navigation delegates weakly; this keeps each one alive until its load ends. */
 private val aliveDelegates = mutableSetOf<Any>()
@@ -238,19 +240,37 @@ object IosPageCapture {
     }
 
     private suspend fun awaitLoad(web: WKWebView, keepAlive: Boolean = false, start: () -> Unit): LoadDelegate {
-        lateinit var delegate: LoadDelegate
+        val delegate = LoadDelegate()
+        aliveDelegates += delegate
+        web.navigationDelegate = delegate
         try {
-            suspendCancellableCoroutine<Unit> { continuation ->
-                delegate = LoadDelegate(continuation, keepAlive)
-                web.navigationDelegate = delegate
-                continuation.invokeOnCancellation { delegate.release() }
-                aliveDelegates += delegate
-                start()
-            }
-            return delegate
+            start()
+            if (keepAlive) awaitUsableDocument(web, delegate)
+            delegate.loaded.await()
         } catch (error: Throwable) {
-            runCatching { delegate.release() }
+            delegate.release()
             throw error
+        }
+        if (!keepAlive) delegate.release()
+        return delegate
+    }
+
+    /** A stalled subresource can keep WebKit's load event pending after the main document is usable. */
+    private suspend fun awaitUsableDocument(web: WKWebView, delegate: LoadDelegate) {
+        var readyDocument: Pair<Long, TimeMark>? = null
+        while (!delegate.loaded.isCompleted) {
+            val committed = delegate.committedGeneration
+            val ready = committed != null && withTimeoutOrNull(500) {
+                (evaluate(web, "document.body !== null && document.readyState !== 'loading'") as? NSNumber)?.boolValue
+            } == true
+            if (ready && committed != null && committed == delegate.committedGeneration) {
+                val since = readyDocument?.takeIf { it.first == committed }?.second ?: TimeSource.Monotonic.markNow()
+                readyDocument = committed to since
+                if (since.elapsedNow().inWholeMilliseconds >= 1_500) delegate.finishLoad()
+            } else {
+                readyDocument = null
+            }
+            if (!delegate.loaded.isCompleted) delay(100)
         }
     }
 
@@ -258,11 +278,14 @@ object IosPageCapture {
         web.evaluateJavaScript(script) { result, _ -> if (continuation.isActive) continuation.resume(result) }
     }
 
-    private class LoadDelegate(continuation: CancellableContinuation<Unit>, private val keepAlive: Boolean = false) :
+    private class LoadDelegate :
         NSObject(),
         WKNavigationDelegateProtocol {
-        private var pending: CancellableContinuation<Unit>? = continuation
+        val loaded = CompletableDeferred<Unit>()
         private var completed = false
+        private var generation = 0L
+        var committedGeneration: Long? = null
+            private set
 
         @kotlin.concurrent.Volatile private var failure: Exception? = null
         fun validate() {
@@ -271,7 +294,14 @@ object IosPageCapture {
 
         @kotlinx.cinterop.ObjCSignatureOverride
         override fun webView(webView: WKWebView, didStartProvisionalNavigation: WKNavigation?) {
+            generation++
+            committedGeneration = null
             if (completed) failure = IllegalStateException("The page navigated during capture")
+        }
+
+        @kotlinx.cinterop.ObjCSignatureOverride
+        override fun webView(webView: WKWebView, didCommitNavigation: WKNavigation?) {
+            committedGeneration = generation
         }
 
         override fun webView(
@@ -284,8 +314,7 @@ object IosPageCapture {
             if (rejected) {
                 // Preserve the HTTP failure before cancellation can produce a generic WebKit error.
                 failure = com.bernaferrari.changedetection.error.NetworkError(response.statusCode.toInt(), "The page returned HTTP ${response.statusCode}")
-                completeLoad(failure!!)
-                if (!keepAlive) release()
+                loaded.completeExceptionally(failure!!)
                 decisionHandler(WKNavigationResponsePolicy.WKNavigationResponsePolicyCancel)
             } else {
                 decisionHandler(WKNavigationResponsePolicy.WKNavigationResponsePolicyAllow)
@@ -293,10 +322,12 @@ object IosPageCapture {
         }
 
         @kotlinx.cinterop.ObjCSignatureOverride
-        override fun webView(webView: WKWebView, didFinishNavigation: WKNavigation?) {
+        override fun webView(webView: WKWebView, didFinishNavigation: WKNavigation?) = finishLoad()
+
+        fun finishLoad() {
+            if (loaded.isCompleted) return
             completed = true
-            completeLoad()
-            if (!keepAlive) release()
+            loaded.complete(Unit)
         }
 
         @kotlinx.cinterop.ObjCSignatureOverride
@@ -310,22 +341,12 @@ object IosPageCapture {
             if (error.code == -999L) return
             val tls = generateSequence(error) { it.userInfo[platform.Foundation.NSUnderlyingErrorKey] as? NSError }.take(4).any { it.domain == platform.Foundation.NSURLErrorDomain && it.code in -1206L..-1200L }
             failure = if (tls) com.bernaferrari.changedetection.error.IosCaptureTlsFailure() else IllegalStateException("The page could not be loaded")
-            completeLoad(failure!!)
-            if (!keepAlive) release()
-        }
-
-        // A returned capture keeps validate() alive, not the completed coroutine stack.
-        private fun completeLoad(error: Throwable? = null) {
-            val waiting = pending
-            pending = null
-            if (waiting?.isActive == true) {
-                if (error == null) waiting.resume(Unit) else waiting.resumeWithException(error)
-            }
+            loaded.completeExceptionally(failure!!)
         }
 
         fun release() {
             val clear = {
-                pending = null
+                loaded.cancel()
                 aliveDelegates -= this
             }
             if (platform.Foundation.NSThread.isMainThread) clear() else platform.darwin.dispatch_async(platform.darwin.dispatch_get_main_queue()) { clear() }

@@ -67,6 +67,29 @@ class CaptureStabilityRegressionTest {
         }
     }
 
+    @Test fun textAndScreenshotCapturesSurviveABlockedImageInAClosedMenu() = runBlocking {
+        TestPageServer(200, "<html><body>An HTML response at an image URL</body></html>").use { image ->
+            TestPageServer(
+                200,
+                """
+                <meta name="viewport" content="width=device-width,initial-scale=1">
+                <main>Latest circulars</main>
+                <aside style="position:fixed;left:-180px;width:180px;height:100px;background-image:url('${image.url}')"></aside>
+                """.trimIndent(),
+            ).use { page ->
+                val text = capture(page.url, CaptureMode.TEXT, "")
+                text.validateCapture()
+                val captured = prepareTextCapture(text.bytes, text.contentType, TextRegion())
+                assertTrue(captured.data.decodeToString().contains("Latest circulars"))
+                val screenshot = capture(page.url, CaptureMode.SCREENSHOT, "")
+                screenshot.validateCapture()
+                val bounds = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                android.graphics.BitmapFactory.decodeByteArray(screenshot.bytes, 0, screenshot.bytes.size, bounds)
+                assertTrue(bounds.outWidth > 0 && bounds.outHeight > 0)
+            }
+        }
+    }
+
     private fun delayedPage() = TestPageServer(200, """<meta name="viewport" content="width=device-width,initial-scale=1"><body style="margin:0">Loading<script>setTimeout(function(){var p=document.createElement('div');p.id='late';p.style.cssText='width:160px;height:120px;background:blue';p.textContent='Stable inventory';document.body.appendChild(p)},3500)</script></body>""")
 
     private suspend fun capture(url: String, mode: CaptureMode, selector: String): ScreenshotCaptureOutcome.Success = withContext(Dispatchers.Main.immediate) {
