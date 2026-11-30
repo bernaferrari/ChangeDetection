@@ -23,8 +23,9 @@ data class CaptureResourceFailure(
     val certificateRejected: Boolean = false,
     val fontProbe: FontProbeFailure? = null,
 ) {
+    /** Image and font loading failures leave the rendered text available unless a certificate was refused. */
     internal val canCaptureText: Boolean
-        get() = !certificateRejected && (kind == CaptureResourceKind.FONT || (kind == CaptureResourceKind.IMAGE && httpStatus != null))
+        get() = !certificateRejected && (kind == CaptureResourceKind.FONT || kind == CaptureResourceKind.IMAGE)
 }
 
 /** Dimensions of the assembled capture, or zero when validation stopped before assembly. */
