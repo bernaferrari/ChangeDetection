@@ -32,7 +32,9 @@ class RenderedTextWatchTest {
 
     @Test fun wholeRenderedPageDoesNotProduceAFalseChange() = journey("", false)
 
-    private fun journey(selector: String, edit: Boolean) = runBlocking {
+    @Test fun manualBrowserCheckLeavesTheWatchPaused() = journey("", false, paused = true)
+
+    private fun journey(selector: String, edit: Boolean, paused: Boolean = false) = runBlocking {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val name = "rendered-text-${java.util.UUID.randomUUID()}.db"
         val db = getRoomDatabase(Room.databaseBuilder<ChangeDatabase>(context, context.getDatabasePath(name).absolutePath), BundledSQLiteDriver())
@@ -71,7 +73,13 @@ class RenderedTextWatchTest {
                     assertEquals(initial.text, edited.text)
                 } else {
                     val syncer = AndroidScreenshotSyncer(engine, preferences, SyncProgressTracker(), browserFactory = AndroidScreenshotBrowserFactory(context))
-                    val result = AndroidCheckRunner(sites, engine, syncer, preferences).check(site.id)
+                    val runner = AndroidCheckRunner(sites, engine, syncer, preferences)
+                    if (paused) {
+                        db.siteDao().setMonitoringEnabled(site.id, false)
+                        assertTrue(runner.check(site.id) is SyncResult.Skipped)
+                    }
+                    val result = runner.check(site.id, allowPaused = paused)
+                    assertEquals(!paused, sites.getSiteById(site.id)?.isSyncEnabled)
                     assertTrue("Expected successful unchanged rendered text, got $result", result is SyncResult.Success && !result.hadChanges)
                     assertEquals(1, db.snapsDao().getAllSnapsForSiteId(site.id).size)
                 }

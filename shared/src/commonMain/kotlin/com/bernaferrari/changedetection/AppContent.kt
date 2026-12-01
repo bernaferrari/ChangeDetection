@@ -332,6 +332,7 @@ fun ChangeDetectionApp(
                             onCompare = { snapId -> backStack.openComparison(key.siteId, snapId) },
                             onHistory = { snapId -> backStack.openComparison(key.siteId, snapId, showHistory = true) },
                             onEdit = { backStack.add(EditSiteDestination(key.siteId)) },
+                            onSignIn = { backStack.add(EditSiteDestination(key.siteId, signIn = true)) },
                             onTurbo = { turboSetup = setOf(key.siteId) },
                             onSchedule = { showSchedule = true },
                             onOpenUrl = platformActions.openUrl,
@@ -363,6 +364,7 @@ fun ChangeDetectionApp(
 
                 entry<EditSiteDestination>(metadata = forwardTransitionMetadata) { key ->
                     AddEditFlow(
+                        signIn = key.signIn,
                         siteId = key.siteId,
                         onNavigateUp = { close(key) },
                         onSaveComplete = { close(key) },

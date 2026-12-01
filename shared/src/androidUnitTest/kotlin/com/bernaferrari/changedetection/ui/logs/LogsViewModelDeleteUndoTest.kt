@@ -295,7 +295,7 @@ class LogsViewModelDeleteUndoTest {
             override fun getRefreshKey(state: PagingState<Int, Snap>): Int? = null
         }
 
-        override fun getSnapsPagedSource(query: String): PagingSource<Int, Snap> = getSnapsPagedSource()
+        override fun historyForPages(pageIds: String): PagingSource<Int, Snap> = getSnapsPagedSource()
 
         override suspend fun getAllSnapsForSiteId(siteId: String): List<Snap> = emptyList()
 

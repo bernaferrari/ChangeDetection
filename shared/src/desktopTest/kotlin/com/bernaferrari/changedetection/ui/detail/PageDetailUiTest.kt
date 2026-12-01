@@ -105,6 +105,7 @@ class PageDetailUiTest {
         show(SiteAndLastSnap(site, latest, 2))
         compose.onNodeWithText("Retry").assertIsDisplayed().performClick()
         compose.runOnIdle { assertEquals(1, checks) }
+        compose.onNodeWithText("Check now").assertDoesNotExist()
         compose.onNodeWithText("Latest change").assertIsDisplayed()
         compose.onAllNodesWithText("Compare").onFirst().performClick()
         compose.runOnIdle { assertEquals(latest.snapId, opened) }

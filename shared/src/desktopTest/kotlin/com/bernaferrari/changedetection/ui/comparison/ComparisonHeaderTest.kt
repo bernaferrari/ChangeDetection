@@ -32,6 +32,7 @@ class ComparisonHeaderTest {
             }
         }
         compose.onNodeWithContentDescription("Changes").assertHeightIsEqualTo(52.dp)
+        compose.onNodeWithText("Changes").assertIsDisplayed()
         compose.onNodeWithTag("saved-reader").assertHeightIsAtLeast(400.dp)
     }
 }

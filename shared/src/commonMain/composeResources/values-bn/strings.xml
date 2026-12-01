@@ -522,7 +522,7 @@
     <string name="detail_check_less">কম ঘনঘন পরীক্ষা করুন</string>
     <string name="advice_temporary">ওয়েবসাইট ব্যস্ত বা বন্ধ। সাধারণত এটি সাময়িক; আমরা চেষ্টা চালিয়ে যাব।</string>
     <string name="advice_connection">এই পৃষ্ঠার সঙ্গে সংযোগ স্থাপন করা যায়নি। পৃষ্ঠার ঠিকানা ও আপনার সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।</string>
-    <string name="advice_login">এই পৃষ্ঠায় সাইন ইন করতে হবে। স্ক্রিনশট ও টেক্সট পরীক্ষা এই ডিভাইসে অ্যাপের ব্রাউজারের সাইন ইন ব্যবহার করে। সোর্স পরীক্ষা তা পারে না।</string>
+    <string name="advice_login">সরাসরি পরীক্ষায় ব্রাউজারের লগ ইন ব্যবহার করা যায় না। অ্যাপের ব্রাউজারে লগ ইন করে সেখান থেকে পেজটি সেভ করুন।</string>
     <string name="advice_not_found">পৃষ্ঠা আর নেই। লিংক এখনও ঠিক আছে কি না দেখুন।</string>
     <string name="advice_rate">ওয়েবসাইট কম অনুরোধ করতে বলছে। কম ঘনঘন পরীক্ষা করলে সাধারণত ঠিক হয়।</string>
     <string name="advice_region">বাছাই করা অংশ আর পৃষ্ঠায় নেই। আবার বেছে নিন।</string>
@@ -843,4 +843,5 @@
     <string name="editor_direct_empty">সরাসরি প্রিভিউতে পড়ার মতো লেখা নেই।</string>
     <string name="check_failure_browser_verification">ব্রাউজার যাচাই প্রয়োজন</string>
     <string name="check_failure_browser_verification_detail">সাইটটি ব্রাউজারকে প্রবেশ যাচাই করতে বলেছে। Change Detection পটভূমিতে এই যাচাই শেষ করতে পারে না।</string>
+    <string name="use_browser_text">ব্রাউজারের লেখা ব্যবহার করুন</string>
 </resources>

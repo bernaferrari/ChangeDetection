@@ -523,7 +523,7 @@ class AddEditViewModel(
                     }
                 }
                 // Saving succeeded even if the best-effort initial check cannot be scheduled.
-                if (!kept) {
+                if (!kept && baseSite.isSyncEnabled) {
                     try {
                         monitoringManager.reloadSite(baseSite)
                     } catch (cancelled: CancellationException) {

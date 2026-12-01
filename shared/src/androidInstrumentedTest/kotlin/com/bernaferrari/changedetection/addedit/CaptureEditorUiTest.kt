@@ -85,6 +85,29 @@ class CaptureEditorUiTest {
         compose.runOnIdle { assertEquals(CaptureMode.HTML, chosen) }
     }
 
+    @Test fun signingInForADirectWatchOpensItsPageAndRequiresSavingTheBrowserMode() {
+        com.bernaferrari.changedetection.browser.TestPageServer(200, "<title>Members</title><p>Members area</p>").use { server ->
+            var mode by mutableStateOf(CaptureMode.DIRECT_TEXT)
+            var saved: CaptureMode? = null
+            compose.setContent {
+                ChangeDetectionTheme(darkTheme = false, dynamicColor = false) {
+                    AddEditConfirmScreen(
+                        url = server.url, urlError = null, title = "Members", isSaving = false, saveError = null,
+                        isEditing = true, signIn = true, captureMode = mode, onCaptureModeChange = { mode = it },
+                        onUrlChange = {}, onTitleChange = {}, onNavigateUp = {}, onSave = { saved = mode },
+                    )
+                }
+            }
+            val useBrowser = hasText("Use browser text") and hasClickAction() and isEnabled()
+            compose.waitUntil(20_000) { compose.onAllNodes(useBrowser).fetchSemanticsNodes().isNotEmpty() }
+            compose.onNode(useBrowser).performClick()
+            compose.waitUntil(20_000) { mode == CaptureMode.TEXT }
+            compose.runOnIdle { assertEquals(null, saved) }
+            compose.onNodeWithText("Save").performClick()
+            compose.runOnIdle { assertEquals(CaptureMode.TEXT, saved) }
+        }
+    }
+
     @Test fun noDirectTextMakesBrowserThePrimaryActionAndClosingReturnsToPreview() {
         com.bernaferrari.changedetection.browser.TestPageServer(200, "<title>Public page</title>").use { server ->
             var mode by mutableStateOf(CaptureMode.DIRECT_TEXT)

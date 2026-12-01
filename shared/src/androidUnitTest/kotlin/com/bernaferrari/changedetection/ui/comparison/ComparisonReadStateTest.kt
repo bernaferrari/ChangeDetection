@@ -40,6 +40,22 @@ class ComparisonReadStateTest {
         Dispatchers.resetMain()
     }
 
+    @Test fun aSlowDeletionPublishesItsActualOutcomeOnce() = runTest(dispatcher) {
+        prepare()
+        val owner = mock<com.bernaferrari.changedetection.util.ApplicationScope>()
+        whenever(owner.scope).thenReturn(backgroundScope)
+        model = ComparisonViewModel(sites, snaps, share, mock(), owner)
+        model.openComparison(site.id)
+        model.uiState.first { it.site != null }
+        doSuspendableAnswer { delay(8_000) }.whenever(snaps).deleteSiteWithSnaps(site.id)
+        model.deleteSite()
+        model.deleteSite()
+        advanceTimeBy(6_000)
+        verify(snaps, times(1)).deleteSiteWithSnaps(site.id)
+        advanceTimeBy(2_001)
+        assertEquals(ComparisonActionMessage.Deleted, model.actionMessages.first())
+    }
+
     @Test fun aCancelledBaselineReadCannotReplaceANewerComparisonWithItsFailure() = runTest(dispatcher) {
         prepare()
         val entered = CompletableDeferred<Unit>()

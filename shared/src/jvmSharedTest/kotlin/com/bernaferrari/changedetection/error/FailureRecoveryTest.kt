@@ -31,7 +31,7 @@ class FailureRecoveryTest {
             assertFalse(failure.name, textMayWork(CaptureMode.SCREENSHOT, failure, repeated = true))
             assertFalse(failure.name, textMayWork(CaptureMode.DEFAULT, failure, repeated = true))
             assertFalse(failure.name, textMayWork(CaptureMode.TEXT, failure, repeated = true))
-            assertFalse(failure.name, textMayWork(CaptureMode.DIRECT_TEXT, failure, repeated = true))
+            assertTrue(failure.name, textMayWork(CaptureMode.DIRECT_TEXT, failure, repeated = true))
         }
     }
 

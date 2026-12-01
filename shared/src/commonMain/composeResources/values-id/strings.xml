@@ -546,7 +546,7 @@
     <string name="detail_check_less">Periksa lebih sering</string>
     <string name="advice_temporary">Situs ini sibuk atau turun. ini biasanya sementara; kami akan terus mencoba.</string>
     <string name="advice_connection">Anda tidak bisa terhubung ke halaman ini. periksa alamat halaman dan koneksi Anda, kemudian coba lagi.</string>
-    <string name="advice_login">Halaman ini memerlukan login. Pemeriksaan tangkapan layar dan teks memakai login browser aplikasi di perangkat ini. Pemeriksaan kode sumber tidak bisa.</string>
+    <string name="advice_login">Pemeriksaan langsung tidak dapat menggunakan sesi masuk browser. Masuk melalui browser aplikasi dan simpan halaman dari sana.</string>
     <string name="advice_not_found">Halaman ini tidak ada lagi. periksa apakah link masih benar.</string>
     <string name="advice_rate">Situs meminta kami untuk melambatkan. pemeriksaan kurang sering biasanya memperbaiki ini.</string>
     <string name="advice_region">Bahagian yang Anda pilih tidak lagi berada di halaman. pilih lagi.</string>
@@ -810,4 +810,5 @@
     <string name="editor_direct_empty">Tidak ada teks yang dapat dibaca di pratinjau langsung.</string>
     <string name="check_failure_browser_verification">Verifikasi browser diperlukan</string>
     <string name="check_failure_browser_verification_detail">Situs meminta browser memverifikasi akses. Change Detection tidak dapat menyelesaikan verifikasi ini di latar belakang.</string>
+    <string name="use_browser_text">Gunakan teks browser</string>
 </resources>

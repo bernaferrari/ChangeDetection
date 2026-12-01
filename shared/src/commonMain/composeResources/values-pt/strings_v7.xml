@@ -152,4 +152,5 @@
     <string name="editor_direct_empty">A prévia direta não tem texto legível.</string>
     <string name="check_failure_browser_verification">Verificação do navegador necessária</string>
     <string name="check_failure_browser_verification_detail">O site pediu que o navegador verificasse o acesso. O Change Detection não pode concluir essa verificação em segundo plano.</string>
+    <string name="use_browser_text">Usar texto do navegador</string>
 </resources>

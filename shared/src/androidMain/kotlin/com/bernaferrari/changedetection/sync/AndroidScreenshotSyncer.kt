@@ -63,6 +63,7 @@ class AndroidScreenshotSyncer(
 
     internal suspend fun syncSites(
         sites: List<Site>,
+        allowPaused: Boolean = false,
         save: suspend (Site, SyncEngine.FetchResult) -> SyncResult,
     ): List<SyncResult> {
         if (sites.isEmpty()) return emptyList()
@@ -76,18 +77,18 @@ class AndroidScreenshotSyncer(
                 throw cancellation
             } catch (error: Exception) {
                 return@withContext sites.map { site ->
-                    if (!site.isSyncEnabled) SyncResult.Skipped(site.id, "Sync disabled") else save(site, captureError(error))
+                    if (!site.isSyncEnabled && !allowPaused) SyncResult.Skipped(site.id, "Sync disabled") else save(site, captureError(error))
                 }
             }
             sites.map { site ->
-                progressTracker.track(site.id) { captureSite(site, delayMs, save) }
+                progressTracker.track(site.id) { captureSite(site, delayMs, allowPaused, save) }
             }
         }
     }
 
     /** Each page owns its browser, so a dead renderer cannot poison the rest of the batch. */
-    private suspend fun captureSite(site: Site, delayMs: Long, save: suspend (Site, SyncEngine.FetchResult) -> SyncResult): SyncResult {
-        if (!site.isSyncEnabled) return SyncResult.Skipped(site.id, "Sync disabled")
+    private suspend fun captureSite(site: Site, delayMs: Long, allowPaused: Boolean, save: suspend (Site, SyncEngine.FetchResult) -> SyncResult): SyncResult {
+        if (!site.isSyncEnabled && !allowPaused) return SyncResult.Skipped(site.id, "Sync disabled")
         var browser: ScreenshotBrowser? = null
         return try {
             browser = diagnosticStage(DiagnosticStage.CREATE_BROWSER) { browserFactory.create() }

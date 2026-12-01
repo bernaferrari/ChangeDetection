@@ -54,7 +54,7 @@ class IosMonitoringManager(
         scope.launch {
             updateSyncStatus(site.id, SyncState.RUNNING)
             try {
-                val result = runner.check(site.id)
+                val result = runner.check(site.id, allowPaused = !site.isSyncEnabled)
                 updateSyncStatus(site.id, if (result is com.bernaferrari.changedetection.sync.SyncResult.Success) SyncState.SUCCEEDED else SyncState.FAILED)
             } catch (cancelled: kotlinx.coroutines.CancellationException) {
                 throw cancelled

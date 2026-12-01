@@ -661,7 +661,7 @@
     <string name="detail_check_less">انظر أقل في كثير من الأحيان</string>
     <string name="advice_temporary">الموقع مشغول أو أسفل.هذا عادة مؤقت؛ سنستمر في محاولة.</string>
     <string name="advice_connection">لا يمكنك الاتصال بهذه الصفحة.تحقق من عنوان الصفحة والاتصال الخاص بك، ثم حاول مرة أخرى.</string>
-    <string name="advice_login">هذه الصفحة تتطلب تسجيل الدخول. فحوصات لقطة الشاشة والنص تستخدم تسجيل الدخول في متصفح التطبيق على هذا الجهاز. فحوصات المصدر لا تستطيع ذلك.</string>
+    <string name="advice_login">لا تستخدم عمليات الفحص المباشر جلسة المتصفح. سجّل الدخول في متصفح التطبيق واحفظ الصفحة من هناك.</string>
     <string name="advice_not_found">الصفحة لم تعد موجودة.تحقق من أن الرابط لا يزال صحيحا.</string>
     <string name="advice_rate">الموقع يطلب منا أن نبطئ.التحقق أقل في كثير من الأحيان عادة ما يصلح هذا.</string>
     <string name="advice_region">الجزء الذي اخترته لم يعد على الصفحة.</string>
@@ -970,4 +970,5 @@
     <string name="editor_direct_empty">لا يوجد نص مقروء في المعاينة المباشرة.</string>
     <string name="check_failure_browser_verification">يلزم التحقق من المتصفح</string>
     <string name="check_failure_browser_verification_detail">طلب الموقع من المتصفح التحقق من الوصول. لا يمكن لـ Change Detection إكمال هذا التحقق في الخلفية.</string>
+    <string name="use_browser_text">استخدام نص المتصفح</string>
 </resources>

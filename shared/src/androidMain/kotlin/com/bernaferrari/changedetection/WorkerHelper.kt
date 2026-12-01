@@ -62,7 +62,7 @@ class WorkerHelper(
 
         val work =
             OneTimeWorkRequestBuilder<SyncWorker>()
-                .setInputData(workDataOf("id" to site.id, "isSingle" to true))
+                .setInputData(workDataOf("id" to site.id, "isSingle" to true, "allowPaused" to !site.isSyncEnabled))
                 .addTag("singleEvent")
                 .addTag("reload_${site.id}")
                 .addTag(site.id)

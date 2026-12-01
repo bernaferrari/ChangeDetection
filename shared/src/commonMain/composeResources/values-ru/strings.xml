@@ -615,7 +615,7 @@
     <string name="detail_check_less">Проверьте реже</string>
     <string name="advice_temporary">Сайт занят или упал. это обычно временное; мы будем продолжать стараться.</string>
     <string name="advice_connection">Проверьте адрес страницы и связь, а затем попробуйте еще раз.</string>
-    <string name="advice_login">Эта страница требует входа. Проверки по скриншотам и по тексту используют вход из браузера приложения на этом устройстве. Проверки исходного кода этого не могут.</string>
+    <string name="advice_login">Прямая проверка не использует сеанс браузера. Войдите на сайт в браузере приложения и сохраните страницу там.</string>
     <string name="advice_not_found">Страница больше не существует. проверите, что ссылка все еще верна.</string>
     <string name="advice_rate">Сайт просит нас замедлить. проверка менее часто обычно устраняет это.</string>
     <string name="advice_region">Часть, которую вы выбрали, больше не находится на странице.</string>
@@ -906,4 +906,5 @@
     <string name="editor_direct_empty">В прямом предпросмотре нет читаемого текста.</string>
     <string name="check_failure_browser_verification">Требуется проверка браузера</string>
     <string name="check_failure_browser_verification_detail">Сайт попросил браузер подтвердить доступ. Change Detection не может выполнить эту проверку в фоновом режиме.</string>
+    <string name="use_browser_text">Использовать текст из браузера</string>
 </resources>

@@ -88,15 +88,19 @@ class DesktopAppJourneyTest {
                 runBlocking { db.snapsDao().getLastSnapForSiteId(page.id)?.snapId != first.snapId }
             }
             compose.waitUntil(10_000) { compose.onAllNodesWithText("1 new change").fetchSemanticsNodes().isNotEmpty() }
-            // The "Now watching" message also names the page; pick the clickable list row.
+            // Page details are reached from the watchlist; unread cards open the change directly.
+            compose.onNodeWithTag("home-pages").performClick()
             compose.onAllNodes(hasText("Journey schedule") and hasClickAction()).onLast().performClick()
             compose.waitUntil(10_000) { compose.onAllNodesWithText("Latest change").fetchSemanticsNodes().isNotEmpty() }
             assertFalse(runBlocking { requireNotNull(db.siteDao().getSiteById(page.id)).isRead })
             capture("app-journey-detail")
             compose.onAllNodesWithText("Compare").onFirst().performClick()
-            compose.waitUntil(10_000) { compose.onAllNodesWithText("10:00", substring = true).fetchSemanticsNodes().isNotEmpty() }
+            val reader = hasAnyAncestor(hasTestTag("comparison-reader"))
+            val after = reader and hasContentDescription("10:00", substring = true)
+            val before = reader and hasContentDescription("09:00", substring = true)
+            compose.waitUntil(10_000) { compose.onAllNodes(after).fetchSemanticsNodes().isNotEmpty() }
             assertFalse(runBlocking { requireNotNull(db.siteDao().getSiteById(page.id)).isRead })
-            compose.onAllNodesWithText("09:00", substring = true).onFirst().assertExists()
+            compose.onNode(before).assertIsDisplayed()
             capture("app-journey-comparison")
             // Labelled with text when it stands alone, or as the toolbar's check FAB when changes can be stepped through.
             compose.onAllNodes((hasText("Mark read") or hasContentDescription("Mark read")) and hasClickAction()).onLast().performClick()
@@ -143,6 +147,8 @@ class DesktopAppJourneyTest {
                 db.snapsDao().insertSnap(com.bernaferrari.changedetection.repo.Snap(afterId, "visual", now, "image/png", "UTF-8", afterBytes.size))
             }
             compose.onNodeWithText("Home").performClick()
+            compose.waitUntil(10_000) { compose.onAllNodesWithTag("home-unread").fetchSemanticsNodes().isNotEmpty() }
+            compose.onNodeWithTag("home-unread").performClick()
             compose.waitUntil(10_000) { compose.onAllNodesWithText("Before").fetchSemanticsNodes().isNotEmpty() && compose.onAllNodesWithText("After").fetchSemanticsNodes().isNotEmpty() }
             compose.onNodeWithText("No visual change detected").assertDoesNotExist()
             compose.onNodeWithText("Activity").performClick()

@@ -551,25 +551,24 @@ class ComparisonViewModel(
         }
     }
 
-    /** Result flag for the last delete attempt: null = none, true = success, false = failed. */
-    private val _deleteResult = MutableStateFlow<Boolean?>(null)
-    val deleteResult: StateFlow<Boolean?> = _deleteResult.asStateFlow()
+    private val deleting = MutableStateFlow(false)
 
     fun deleteSite() {
         val site = _uiState.value.site ?: return
-        _deleteResult.value = null
+        if (!deleting.compareAndSet(false, true)) return
         // Application-scoped: deletion survives navigating back (which cancels
         // viewModelScope). Rows go atomically via FK cascade; files swept after.
         applicationScope.scope.launch {
             try {
                 snapsRepository.deleteSiteWithSnaps(site.id)
-                _deleteResult.value = true
+                _actionMessages.send(ComparisonActionMessage.Deleted)
             } catch (cancelled: kotlinx.coroutines.CancellationException) {
                 throw cancelled
             } catch (e: Exception) {
                 appLog.e("Failed to delete site ${site.id}", e)
                 errorHandler.handleError(e, ErrorContext.DELETE_SITE, userAction = "delete site")
-                _deleteResult.value = false
+                deleting.value = false
+                _actionMessages.send(ComparisonActionMessage.DeleteFailed)
             }
         }
     }
@@ -595,6 +594,6 @@ class ComparisonViewModel(
     }
 }
 
-enum class ComparisonActionMessage { ReadChanged, ReadFailed, Pruned, PruneFailed, ShareFailed }
+enum class ComparisonActionMessage { ReadChanged, ReadFailed, Pruned, PruneFailed, ShareFailed, Deleted, DeleteFailed }
 
 private val appLog = com.bernaferrari.changedetection.logging.AppLog.tagged("ComparisonViewModel")

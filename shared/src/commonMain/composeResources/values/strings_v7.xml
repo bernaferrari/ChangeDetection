@@ -152,4 +152,5 @@
     <string name="editor_direct_empty">No readable text in the direct preview.</string>
     <string name="check_failure_browser_verification">Browser verification required</string>
     <string name="check_failure_browser_verification_detail">The site asked the browser to verify access. Change Detection can’t complete this verification in the background.</string>
+    <string name="use_browser_text">Use browser text</string>
 </resources>

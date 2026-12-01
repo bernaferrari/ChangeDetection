@@ -34,7 +34,7 @@ data class PageDetailDestination(val siteId: String) : NavKey
 data class AddEditDestination(val initialUrl: String? = null) : NavKey
 
 @Serializable
-data class EditSiteDestination(val siteId: String) : NavKey
+data class EditSiteDestination(val siteId: String, val signIn: Boolean = false) : NavKey
 
 @Serializable
 data object AboutDestination : NavKey

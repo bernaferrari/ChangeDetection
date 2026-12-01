@@ -65,18 +65,18 @@ actual class PlatformDiModule {
         applicationScope: com.bernaferrari.changedetection.util.ApplicationScope,
     ): WorkerHelper = WorkerHelper(context, dataStore, session, applicationScope)
 
-    @Single
+    @Single(binds = [com.bernaferrari.changedetection.sync.CheckRunner::class])
     fun checkRunner(
         sites: com.bernaferrari.changedetection.repo.source.SitesRepository,
         engine: SyncEngine,
         screenshots: AndroidScreenshotSyncer,
         preferences: DataStore<Preferences>,
-    ): com.bernaferrari.changedetection.sync.CheckRunner = com.bernaferrari.changedetection.sync.AndroidCheckRunner(sites, engine, screenshots, preferences)
+    ): com.bernaferrari.changedetection.sync.AndroidCheckRunner = com.bernaferrari.changedetection.sync.AndroidCheckRunner(sites, engine, screenshots, preferences)
 
     @Single
     fun turboSession(
         applicationScope: com.bernaferrari.changedetection.util.ApplicationScope,
-        runner: com.bernaferrari.changedetection.sync.CheckRunner,
+        runner: com.bernaferrari.changedetection.sync.AndroidCheckRunner,
     ): com.bernaferrari.changedetection.background.TurboSession = com.bernaferrari.changedetection.background.TurboSession(
         kotlinx.coroutines.CoroutineScope(applicationScope.scope.coroutineContext + kotlinx.coroutines.Dispatchers.Main.immediate),
         runner,

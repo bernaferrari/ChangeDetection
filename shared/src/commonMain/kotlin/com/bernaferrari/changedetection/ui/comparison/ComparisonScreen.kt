@@ -2,8 +2,6 @@
 
 package com.bernaferrari.changedetection.ui.comparison
 
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.ToggleButtonDefaults
@@ -140,10 +138,7 @@ import com.bernaferrari.changedetection.ui.kit.rememberPairPreview
 import com.bernaferrari.changedetection.ui.theme.marks
 import com.bernaferrari.changedetection.ui.kit.ConnectedChoice
 import com.bernaferrari.changedetection.util.displayPageAddress
-import kotlinx.coroutines.flow.filterNotNull
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withTimeoutOrNull
 import com.bernaferrari.changedetection.localization.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -182,6 +177,10 @@ fun ComparisonScreen(
     LaunchedEffect(viewModel) {
         viewModel.actionMessages.collect { message ->
             when (message) {
+                ComparisonActionMessage.Deleted -> onSiteDelete()
+
+                ComparisonActionMessage.DeleteFailed -> snackbarHostState.showSnackbar(deleteFailedMessage)
+
                 ComparisonActionMessage.ReadFailed -> snackbarHostState.showSnackbar(readFailedMessage)
 
                 ComparisonActionMessage.ReadChanged -> if (snackbarHostState.showSnackbar(readChangedMessage, latestLabel, withDismissAction = true, duration = SnackbarDuration.Long) == SnackbarResult.ActionPerformed) {
@@ -405,13 +404,7 @@ fun ComparisonScreen(
         com.bernaferrari.changedetection.ui.components.ConfirmDialog(
             visible = true,
             onDismiss = { showDeleteDialog = false },
-            onConfirm = {
-                viewModel.deleteSite()
-                scope.launch {
-                    val outcome = withTimeoutOrNull(5_000) { viewModel.deleteResult.filterNotNull().first() }
-                    if (outcome == true) onSiteDelete() else snackbarHostState.showSnackbar(deleteFailedMessage, duration = SnackbarDuration.Short)
-                }
-            },
+            onConfirm = viewModel::deleteSite,
             title = stringResource(Res.string.detail_delete_title, uiState.site?.name() ?: ""),
             message = stringResource(Res.string.delete_site_message, uiState.site?.name() ?: stringResource(Res.string.site_unnamed)),
             icon = Icons.Outlined.DeleteOutline,
@@ -493,20 +486,21 @@ private fun SavedVersionHeader(snap: Snap, modes: List<ComparisonMode>, mode: Co
     }
 }
 
-/** One row: the versions take what the modes leave and wrap their dates. Only very large text stacks them. */
+/** Keep dates and the selected mode readable in narrow windows and at large font scales. */
 @Composable
 private fun ReaderHeader(modes: List<ComparisonMode>, mode: ComparisonMode, onMode: (ComparisonMode) -> Unit, versions: @Composable (Modifier) -> Unit) {
-    if (LocalDensity.current.fontScale > 1.3f) {
-        androidx.compose.foundation.layout.FlowRow(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            versions(Modifier.width(IntrinsicSize.Max))
-            if (modes.size > 1) ModeSwitcher(modes, mode, onMode)
+    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
+        if (maxWidth < 480.dp || LocalDensity.current.fontScale > 1.3f) {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                versions(Modifier.fillMaxWidth())
+                if (modes.size > 1) ModeSwitcher(modes, mode, onMode)
+            }
+        } else {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                versions(Modifier.weight(1f))
+                if (modes.size > 1) ModeSwitcher(modes, mode, onMode)
+            }
         }
-        return
-    }
-    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-        // The dates take every point the modes leave, so the modes always sit at the end of the row.
-        versions(Modifier.weight(1f))
-        if (modes.size > 1) ModeSwitcher(modes, mode, onMode)
     }
 }
 
@@ -552,17 +546,16 @@ private fun VersionPill(label: String, description: String, onClick: (() -> Unit
     }
 }
 
-/** Icon-only connected modes; each keeps its name for screen readers. */
+/** Name the active view and keep the other modes available in one tap. */
 @Composable
 private fun ModeSwitcher(modes: List<ComparisonMode>, selected: ComparisonMode, onSelect: (ComparisonMode) -> Unit) {
-    // Keep icon controls bounded when the wrapping header receives the screen height.
-    Row(Modifier.height(52.dp).selectableGroup(), horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween)) {
+    Row(Modifier.widthIn(max = 360.dp).selectableGroup(), horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween)) {
         modes.forEachIndexed { index, mode ->
             val label = modeLabel(mode)
             ToggleButton(
                 checked = mode == selected,
                 onCheckedChange = { if (it) onSelect(mode) },
-                modifier = Modifier.width(52.dp).fillMaxHeight().heightIn(min = 48.dp).semantics {
+                modifier = (if (mode == selected) Modifier.weight(1f, fill = false) else Modifier.width(52.dp)).heightIn(min = 52.dp).semantics {
                     role = Role.RadioButton
                     this.selected = mode == selected
                     contentDescription = label
@@ -575,7 +568,13 @@ private fun ModeSwitcher(modes: List<ComparisonMode>, selected: ComparisonMode, 
                 },
                 colors = com.bernaferrari.changedetection.ui.kit.connectedToggleColors(),
                 contentPadding = PaddingValues(0.dp),
-            ) { Icon(modeIcon(mode), null, Modifier.size(22.dp)) }
+            ) {
+                if (mode == selected) {
+                    Text(label, Modifier.padding(horizontal = 12.dp), style = MaterialTheme.typography.labelLarge)
+                } else {
+                    Icon(modeIcon(mode), null, Modifier.size(22.dp))
+                }
+            }
         }
     }
 }
@@ -599,6 +598,7 @@ private fun ReaderBar(reader: ChangeCursor, showNav: Boolean, canMarkRead: Boole
             if (canMarkRead) {
                 ExtendedFloatingActionButton(
                     onClick = onMarkRead,
+                    modifier = Modifier.semantics { contentDescription = markRead },
                     icon = { Icon(Icons.Rounded.Check, null) },
                     text = { Text(markRead) },
                     containerColor = MaterialTheme.colorScheme.primary,

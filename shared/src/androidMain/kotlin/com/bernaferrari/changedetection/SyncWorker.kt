@@ -31,7 +31,7 @@ import org.koin.android.annotation.KoinWorker
 class SyncWorker(
     context: Context,
     workerParams: WorkerParameters,
-    private val checkRunner: com.bernaferrari.changedetection.sync.CheckRunner,
+    private val checkRunner: com.bernaferrari.changedetection.sync.AndroidCheckRunner,
     private val sitesRepository: SitesRepository,
     private val dataStore: DataStore<Preferences>,
     private val syncEngine: SyncEngine,
@@ -138,7 +138,8 @@ class SyncWorker(
     private suspend fun syncSingleSite(siteId: String): Result {
         val site = sitesRepository.getSiteById(siteId) ?: return Result.success()
         val foreground = foregroundRequested || site.captureMode.resolve(getComparisonMethod()) == ComparisonMethod.SCREENSHOT
-        return boundedCheck(site, foreground, 0, 1).toWorkResult()
+        val allowPaused = inputData.getBoolean("allowPaused", false)
+        return boundedCheck(site, foreground, 0, 1, allowPaused).toWorkResult(allowRetry = !allowPaused)
     }
 
     private suspend fun syncAllSites(): Result {
@@ -170,19 +171,19 @@ class SyncWorker(
         return if (retry) retryWithinLimit() else Result.success()
     }
 
-    private suspend fun boundedCheck(site: com.bernaferrari.changedetection.repo.Site, foreground: Boolean, completed: Int, total: Int): SyncResult {
+    private suspend fun boundedCheck(site: com.bernaferrari.changedetection.repo.Site, foreground: Boolean, completed: Int, total: Int, allowPaused: Boolean = false): SyncResult {
         if (syncEngine.isChecking(site.id)) return SyncResult.Skipped(site.id, "Already checking")
         return checkAfterForeground(prepare = {
             if (foreground) setForeground(createForegroundInfo(pageName = site.title?.takeIf { it.isNotBlank() } ?: site.url, completed = completed, total = total))
-        }, check = { checkRunner.check(site.id) }, denied = { error ->
+        }, check = { checkRunner.check(site.id, allowPaused) }, denied = { error ->
             com.bernaferrari.changedetection.diagnostics.DiagnosticLog.appEvent(com.bernaferrari.changedetection.diagnostics.AppEventKind.BACKGROUND_FAILURE, error, stage = com.bernaferrari.changedetection.diagnostics.AppEventStage.WORKER_FOREGROUND)
-            syncEngine.checkPage(site.id) { save(site, SyncEngine.FetchResult.Error("Background check could not start", error)) }
+            syncEngine.checkPage(site.id, allowPaused) { save(site, SyncEngine.FetchResult.Error("Background check could not start", error)) }
         })
     }
 
-    private fun SyncResult.toWorkResult(): Result = when (this) {
+    private fun SyncResult.toWorkResult(allowRetry: Boolean): Result = when (this) {
         is SyncResult.Success, is SyncResult.Skipped -> Result.success()
-        is SyncResult.Failed -> if (error.isRetryable) retryWithinLimit() else Result.failure()
+        is SyncResult.Failed -> if (allowRetry && error.isRetryable) retryWithinLimit() else Result.failure()
     }
 
     private fun retryWithinLimit(): Result = if (runAttemptCount < 3) Result.retry() else Result.failure()

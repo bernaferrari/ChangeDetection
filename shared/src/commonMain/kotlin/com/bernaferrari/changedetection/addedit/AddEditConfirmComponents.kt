@@ -125,6 +125,7 @@ fun AddEditConfirmScreen(
     onCancel: () -> Unit = {},
     onKeepHistory: () -> Unit = {},
     onStartFresh: () -> Unit = {},
+    signIn: Boolean = false,
 ) {
     val keyboard = LocalSoftwareKeyboardController.current
     val focusManager = LocalFocusManager.current
@@ -133,7 +134,8 @@ fun AddEditConfirmScreen(
     var copiedLink by remember { mutableStateOf<String?>(null) }
     var moreOptions by rememberSaveable { mutableStateOf(false) }
     // These steps belong to the in-memory draft; never restore them without that draft.
-    var browsing by remember { mutableStateOf(false) }
+    val browserAvailable = LocalBrowserAvailable.current
+    var browsing by remember { mutableStateOf(signIn && browserAvailable) }
     var reviewing by remember { mutableStateOf(false) }
     var returnToDirectReview by remember { mutableStateOf(false) }
     var directBrowserRegion by remember { mutableStateOf(textRegion) }
@@ -158,7 +160,7 @@ fun AddEditConfirmScreen(
     LaunchedEffect(Unit) { if (!isEditing && url.isBlank()) urlFocus.requestFocus() }
     // The preview follows the address: once typing pauses on something that looks like a page, load it.
     LaunchedEffect(url, captureMode) {
-        if (isEditing && validUrl && preview is CapturePreviewState.Idle) onPreview()
+        if (isEditing && !browsing && validUrl && preview is CapturePreviewState.Idle) onPreview()
     }
 
     fun changeMode(mode: CaptureMode) {
@@ -168,7 +170,6 @@ fun AddEditConfirmScreen(
         if (validUrl && (reviewing || isEditing)) onPreview()
     }
 
-    val browserAvailable = LocalBrowserAvailable.current
     val renderedTextAvailable = browserAvailable && com.bernaferrari.changedetection.repo.supportsRenderedTextMonitoring
     val directPreviewHasText = ((preview as? CapturePreviewState.Ready)?.content as? CapturePreview.Html)?.text?.isNotBlank() == true
     val needsBrowser = directText && !directPreviewHasText && (preview is CapturePreviewState.Failed || preview is CapturePreviewState.Ready)
@@ -363,21 +364,22 @@ fun AddEditConfirmScreen(
     if (showUrlChangeDialog) AddressChangeDialog(onCancel, onKeepHistory, onStartFresh)
 
     if (browsing && validUrl) {
-        val browserRegion = if (directText) directBrowserRegion else textRegion
-        val browserIgnored = if (directText) browserRegion.exclude.split(", ").map { it.trim() }.filter { it.isNotEmpty() } else ignoredParts
+        val useBrowserText = directText || (signIn && (captureMode == CaptureMode.SOURCE || captureMode == CaptureMode.HTML))
+        val browserRegion = if (useBrowserText) directBrowserRegion else textRegion
+        val browserIgnored = if (useBrowserText) browserRegion.exclude.split(", ").map { it.trim() }.filter { it.isNotEmpty() } else ignoredParts
         Box(Modifier.fillMaxSize()) {
             WatchBrowser(
                 startUrl = remember { url.normalizeUrl() ?: url },
                 only = browserRegion.include,
                 ignored = browserIgnored,
-                captureMode = if (directText) CaptureMode.TEXT else captureMode,
+                captureMode = if (useBrowserText) CaptureMode.TEXT else captureMode,
                 onPicksChange = { only, ignored ->
                     val selection = com.bernaferrari.changedetection.detection.TextRegion(only, ignored.joinToString(", "))
-                    if (directText) directBrowserRegion = selection else onTextRegionChange(selection)
+                    if (useBrowserText) directBrowserRegion = selection else onTextRegionChange(selection)
                 },
                 onPageChange = { page -> if (!directText && !isEditing && page.trimEnd('/') != (url.normalizeUrl() ?: url).trimEnd('/')) onUrlChange(page) },
                 onWatch = { page ->
-                    if (directText) {
+                    if (useBrowserText) {
                         onCaptureModeChange(CaptureMode.TEXT)
                         onTextRegionChange(directBrowserRegion)
                     }
@@ -394,7 +396,15 @@ fun AddEditConfirmScreen(
                     if (returnToDirectReview) onPreview()
                     returnToDirectReview = false
                 },
-                watchLabel = stringResource(if (isEditing) Res.string.done else Res.string.watch_this_page),
+                watchLabel = stringResource(
+                    if (useBrowserText && signIn) {
+                        Res.string.use_browser_text
+                    } else if (isEditing) {
+                        Res.string.done
+                    } else {
+                        Res.string.watch_this_page
+                    },
+                ),
             )
             reviewOverlay(reviewing)
         }
@@ -886,7 +896,7 @@ private fun PagePreviewCard(
 
 /** How to compare, as one plain choice; everything technical folds out under "More options", in place. */
 @Composable
-private fun OptionsCard(
+internal fun OptionsCard(
     captureMode: CaptureMode,
     onMode: (CaptureMode) -> Unit,
     @Suppress("UNUSED_PARAMETER") textRegion: com.bernaferrari.changedetection.detection.TextRegion,

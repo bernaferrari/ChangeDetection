@@ -135,6 +135,7 @@ class LocalizedIconPickerUiTest(private val language: String, private val scale:
             "zh" -> "７"
             else -> "7"
         }
+        var expanded by mutableStateOf(false)
         var interval = 60L
         var wait = 10_000L
         var format by mutableStateOf(com.bernaferrari.changedetection.repo.CaptureMode.TEXT)
@@ -145,7 +146,7 @@ class LocalizedIconPickerUiTest(private val language: String, private val scale:
                     Column(Modifier.size(320.dp, 760.dp).verticalScroll(rememberScrollState())) {
                         com.bernaferrari.changedetection.ui.settings.SyncIntervalInput(60L, { interval = it })
                         com.bernaferrari.changedetection.ui.settings.ScreenshotWaitChoice(10_000L, { wait = it })
-                        com.bernaferrari.changedetection.addedit.CompareChoice(format, { format = it }, enabled = true, screenshotAvailable = true, isEditing = false)
+                        com.bernaferrari.changedetection.addedit.OptionsCard(format, { format = it }, com.bernaferrari.changedetection.detection.TextRegion(), {}, enabled = true, expanded = expanded, onExpandedChange = { expanded = it }) {}
                         com.bernaferrari.changedetection.addedit.VisualChangeFilterField(0, true, {})
                     }
                 }
@@ -154,13 +155,11 @@ class LocalizedIconPickerUiTest(private val language: String, private val scale:
         compose.onNodeWithText(minutes).performScrollTo().performClick().assertIsSelected()
         compose.onNode(hasSetTextAction()).performScrollTo().performTextReplacement(digits15)
         compose.runOnIdle { Assert.assertEquals(15L, interval) }
-        // Code reveals its flavours; choosing one, then Text, leaves Code again.
-        compose.onNodeWithText(runBlocking { getString(Res.string.mode_code) }).performScrollTo().performClick()
-        compose.runOnIdle { Assert.assertEquals(com.bernaferrari.changedetection.repo.CaptureMode.HTML, format) }
+        compose.onNodeWithText(runBlocking { getString(Res.string.editor_more_options) }).performScrollTo().performClick()
         compose.onNodeWithText(source).performScrollTo().assertIsDisplayed().performClick()
         compose.runOnIdle { Assert.assertEquals(com.bernaferrari.changedetection.repo.CaptureMode.SOURCE, format) }
         compose.onNodeWithText(runBlocking { getString(Res.string.mode_text) }).performScrollTo().performClick()
-        compose.runOnIdle { Assert.assertEquals(com.bernaferrari.changedetection.repo.CaptureMode.TEXT, format) }
+        compose.runOnIdle { Assert.assertEquals(com.bernaferrari.changedetection.repo.CaptureMode.DIRECT_TEXT, format) }
         val text = compose.onNodeWithText(off, useUnmergedTree = true).performScrollTo()
         val layouts = mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
         text.performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult) { it(layouts) }
