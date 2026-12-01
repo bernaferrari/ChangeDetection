@@ -2,6 +2,7 @@
 
 package com.bernaferrari.changedetection.ui.logs
 
+import com.bernaferrari.changedetection.util.matchesPageSearch
 import com.bernaferrari.changedetection.util.displayPageAddress
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
@@ -125,7 +126,7 @@ fun ActivityScreen(
     val undoText = stringResource(Res.string.undo)
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(state = topBarState)
     // Nothing to search until there is activity.
-    val canSearch = items.itemCount > 0 || query.isNotBlank()
+    val canSearch = items.itemCount > 0 || query.isNotBlank() || sites.values.any { it.isSyncEnabled && !it.isSuccessful }
     BackHandler(enabled = searching) {
         viewModel.setSearchQuery("")
         searching = false
@@ -209,7 +210,7 @@ internal fun ActivityFeed(
     deleting: Set<String> = emptySet(),
     listState: androidx.compose.foundation.lazy.LazyListState = androidx.compose.foundation.lazy.rememberLazyListState(),
 ) {
-    val failing = if (query.isBlank()) sites.values.filter { it.isSyncEnabled && !it.isSuccessful }.sortedBy { it.name() } else emptyList()
+    val failing = sites.values.filter { it.isSyncEnabled && !it.isSuccessful && it.matchesPageSearch(query) }.sortedBy { it.name() }
     if (failing.isEmpty() && items.itemCount == 0 && items.loadState.refresh is LoadState.Loading) {
         Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             com.bernaferrari.changedetection.ui.components.DelayedLoadingIndicator()
@@ -249,7 +250,7 @@ internal fun ActivityFeed(
                     }
                 }
 
-                items.itemCount == 0 -> item(key = "empty") {
+                items.itemCount == 0 && (failing.isEmpty() || query.isBlank()) -> item(key = "empty") {
                     Box(if (failing.isEmpty()) Modifier.fillParentMaxSize() else Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                         EmptyActivity(searching = query.isNotBlank())
                     }

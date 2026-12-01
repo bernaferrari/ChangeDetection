@@ -14,7 +14,7 @@ internal fun textMayWork(mode: CaptureMode, failure: CheckFailure, repeated: Boo
     CheckFailure.TIMEOUT -> repeated && !mode.isText
 
     // Source is fetched without the app's browser. Text goes through it, with its sign-ins and a real browser's manners.
-    CheckFailure.LOGIN, CheckFailure.ACCESS_DENIED, CheckFailure.CONTENT -> mode == CaptureMode.SOURCE || mode == CaptureMode.HTML
+    CheckFailure.LOGIN, CheckFailure.ACCESS_DENIED, CheckFailure.CONTENT -> mode == CaptureMode.SOURCE || mode == CaptureMode.HTML || mode == CaptureMode.DIRECT_TEXT
 
     else -> false
 }

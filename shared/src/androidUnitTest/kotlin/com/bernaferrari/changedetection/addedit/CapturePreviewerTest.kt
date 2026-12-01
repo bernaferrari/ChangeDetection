@@ -40,7 +40,7 @@ class CapturePreviewerTest {
         }
     }
 
-    @Test fun htmlPreviewFetchesRealContentWithoutTouchingPersistenceOrAlerts() = runTest {
+    @Test fun htmlPreviewFetchesRealContentWithoutTouchingPersistenceOrAlerts() {
         val html = "<html><body><h1>Available today</h1><p>${"Details ".repeat(2_000)}</p></body></html>"
         val client = HttpClient(MockEngine { respond(html, headers = headersOf("Content-Type", "text/html")) })
         val database = mock<ChangeDatabase>()
@@ -50,10 +50,12 @@ class CapturePreviewerTest {
         val notifier = mock<ChangeNotifier>()
         try {
             val previewer = HtmlCapturePreviewer(SyncEngine(client, database, sites, snaps, files, ErrorHandler(), notifier))
-            val result = previewer.capture("https://example.com/product", CaptureMode.HTML) as CapturePreview.Html
-            assertTrue(result.text.startsWith("Available today"))
-            assertEquals(12_000, result.text.length)
-            assertEquals(html.toByteArray().size, result.totalBytes)
+            runTest {
+                val result = previewer.capture("https://example.com/product", CaptureMode.HTML) as CapturePreview.Html
+                assertTrue(result.text.startsWith("Available today"))
+                assertEquals(12_000, result.text.length)
+                assertEquals(html.toByteArray().size, result.totalBytes)
+            }
             verifyNoInteractions(database, sites, snaps, files, notifier)
         } finally {
             client.close()

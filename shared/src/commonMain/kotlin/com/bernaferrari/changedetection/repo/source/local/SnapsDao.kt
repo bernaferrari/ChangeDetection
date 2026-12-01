@@ -325,15 +325,12 @@ interface SnapsDao {
     @Query(
         """
         SELECT snaps.* FROM snaps
-        INNER JOIN sites ON sites.siteId = snaps.siteId
-        WHERE snaps.siteId IN (SELECT siteId FROM snaps GROUP BY siteId HAVING COUNT(*) > 1)
-          AND (
-            :query = '' OR
-            LOWER(COALESCE(sites.title, '')) LIKE '%' || REPLACE(REPLACE(REPLACE(LOWER(:query), '!', '!!'), '%', '!%'), '_', '!_') || '%' ESCAPE '!' OR
-            LOWER(sites.url) LIKE '%' || REPLACE(REPLACE(REPLACE(LOWER(:query), '!', '!!'), '%', '!%'), '_', '!_') || '%' ESCAPE '!'
-          )
+        WHERE siteId IN (
+            SELECT siteId FROM snaps WHERE siteId IN (SELECT value FROM json_each(:pageIds))
+            GROUP BY siteId HAVING COUNT(*) > 1
+        )
         ORDER BY snaps.timestamp DESC, snaps.snapId DESC
         """,
     )
-    fun getSnapsPagedSource(query: String): PagingSource<Int, Snap>
+    fun historyForPages(pageIds: String): PagingSource<Int, Snap>
 }

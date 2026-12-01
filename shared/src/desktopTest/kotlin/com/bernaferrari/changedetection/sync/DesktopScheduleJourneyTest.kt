@@ -133,6 +133,16 @@ class DesktopScheduleJourneyTest {
             scheduler.advanceTimeBy(7 * 24 * 60 * 60_000L)
             scheduler.runCurrent()
             assertEquals(stoppedCount, requests.get())
+
+            db.siteDao().setMonitoringEnabled(page.id, false)
+            val paused = requireNotNull(db.siteDao().getSiteById(page.id))
+            assertTrue(engine.trySyncSite(page.id) is SyncResult.Skipped)
+            content.set("<p>Opening 12:00</p>")
+            manager.reloadSite(paused)
+            awaitCondition { manager.getSyncStatusFlow().first().any { page.id in it.tags && it.state == SyncState.SUCCEEDED } }
+            assertEquals(stoppedCount + 1, requests.get())
+            assertEquals(4, db.snapsDao().getAllSnapsForSiteId(page.id).size)
+            assertFalse(requireNotNull(db.siteDao().getSiteById(page.id)).isSyncEnabled)
         } finally {
             manager.cancelWork()
             appScope.cancel()

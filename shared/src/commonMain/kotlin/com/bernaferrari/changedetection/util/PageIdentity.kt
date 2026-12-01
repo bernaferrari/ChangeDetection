@@ -15,3 +15,8 @@ fun String.displayPageAddress(): String = runCatching {
 }
 
 fun Site.displayPageTitle(): String = title?.takeIf { it.isNotBlank() } ?: url.displayPageAddress()
+
+internal fun Site.matchesPageSearch(query: String): Boolean {
+    val needle = query.trim()
+    return displayPageTitle().contains(needle, ignoreCase = true) || url.contains(needle, ignoreCase = true)
+}

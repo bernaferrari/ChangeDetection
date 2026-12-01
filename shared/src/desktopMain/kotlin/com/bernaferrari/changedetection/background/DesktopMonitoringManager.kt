@@ -35,7 +35,7 @@ class DesktopMonitoringManager(
         scope.launch {
             jobs.update { it.filterNot { job -> site.id in job.tags } + SyncJobInfo(SyncState.RUNNING, setOf(site.id)) }
             val outcome = try {
-                engine.trySyncSite(site.id)
+                engine.trySyncSite(site.id, allowPaused = !site.isSyncEnabled)
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {

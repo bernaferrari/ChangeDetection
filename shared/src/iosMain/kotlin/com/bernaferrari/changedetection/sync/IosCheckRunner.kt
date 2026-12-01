@@ -21,9 +21,11 @@ class IosCheckRunner(
     private val preferences: DataStore<Preferences>,
 ) : CheckRunner {
     private val batchLock = Mutex()
-    override suspend fun check(siteId: String): SyncResult = engine.checkPage(siteId) {
+    override suspend fun check(siteId: String): SyncResult = check(siteId, allowPaused = false)
+
+    internal suspend fun check(siteId: String, allowPaused: Boolean): SyncResult = engine.checkPage(siteId, allowPaused) {
         val site = sites.getSiteById(siteId) ?: return@checkPage SyncResult.Skipped(siteId, "Page deleted")
-        if (!site.isSyncEnabled) return@checkPage SyncResult.Skipped(siteId, "Page paused")
+        if (!site.isSyncEnabled && !allowPaused) return@checkPage SyncResult.Skipped(siteId, "Page paused")
         val settings = preferences.data.first()
         val defaultMethod = ComparisonMethod.entries.firstOrNull { it.name == settings[SettingsViewModel.COMPARISON_METHOD_KEY] } ?: ComparisonMethod.SCREENSHOT
         if (site.captureMode != com.bernaferrari.changedetection.repo.CaptureMode.TEXT && site.captureMode.resolve(defaultMethod) == ComparisonMethod.HTML) return@checkPage syncSource()

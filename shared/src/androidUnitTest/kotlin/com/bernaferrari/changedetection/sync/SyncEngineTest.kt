@@ -15,8 +15,6 @@ import io.ktor.utils.io.*
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancelAndJoin
-import kotlinx.coroutines.withContext
-import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -183,9 +181,8 @@ class SyncEngineTest {
         mockHttpClient = HttpClient(MockEngine { respond(channel, headers = headersOf(HttpHeaders.ContentType, "application/octet-stream")) })
         syncEngine = makeSyncEngine()
         try {
-            val result = withContext(Dispatchers.Default) {
-                withTimeout(5000) { syncEngine.fetchFromServer(createTestSite()) }
-            }
+            // The producer keeps the response open. Returning the size error proves the cap was enforced before EOF.
+            val result = syncEngine.fetchFromServer(createTestSite())
             assertTrue(result is SyncEngine.FetchResult.Error)
             assertEquals(SyncError.Reason.CONTENT_TOO_LARGE, ((result as SyncEngine.FetchResult.Error).throwable as SyncError).reason)
         } finally {

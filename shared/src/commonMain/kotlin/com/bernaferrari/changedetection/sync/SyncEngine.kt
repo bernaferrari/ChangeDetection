@@ -84,21 +84,21 @@ open class SyncEngine(
     }
 
     /** Holds one lock across capture and persistence, including platform browser checks. */
-    internal suspend fun checkPage(siteId: String, check: suspend LockedPageCheck.() -> SyncResult): SyncResult = pageLocks.tryWithLock(siteId, onBusy = { SyncResult.Skipped(siteId, "Already checking") }) {
-        progressTracker.track(siteId) { LockedPageCheck(siteId).check() }
+    internal suspend fun checkPage(siteId: String, allowPaused: Boolean = false, check: suspend LockedPageCheck.() -> SyncResult): SyncResult = pageLocks.tryWithLock(siteId, onBusy = { SyncResult.Skipped(siteId, "Already checking") }) {
+        progressTracker.track(siteId) { LockedPageCheck(siteId, allowPaused).check() }
     }
 
-    internal inner class LockedPageCheck(private val siteId: String) {
-        suspend fun syncSource(): SyncResult = syncSiteInternal(siteId)
+    internal inner class LockedPageCheck(private val siteId: String, private val allowPaused: Boolean) {
+        suspend fun syncSource(): SyncResult = syncSiteInternal(siteId, allowPaused)
 
         suspend fun save(site: Site, result: FetchResult): SyncResult {
             require(site.id == siteId)
-            return processFetchResultUnlocked(site, result, site.threshold)
+            return processFetchResultUnlocked(site, result, site.threshold, allowPaused = allowPaused)
         }
 
         suspend fun timeout(site: Site, error: Throwable): SyncResult {
             require(site.id == siteId)
-            return recordTimeoutUnlocked(site, error)
+            return recordTimeoutUnlocked(site, error, allowPaused)
         }
     }
 
@@ -147,14 +147,14 @@ open class SyncEngine(
      *
      * @return SyncResult with success/failure details, or Skipped if already syncing
      */
-    suspend fun trySyncSite(siteId: String): SyncResult = pageLocks.tryWithLock(
+    suspend fun trySyncSite(siteId: String, allowPaused: Boolean = false): SyncResult = pageLocks.tryWithLock(
         siteId,
         onBusy = { SyncResult.Skipped(siteId, "Already syncing") },
     ) {
-        progressTracker.track(siteId) { syncSiteInternal(siteId) }
+        progressTracker.track(siteId) { syncSiteInternal(siteId, allowPaused) }
     }
 
-    private suspend fun syncSiteInternal(siteId: String): SyncResult = withContext(Dispatchers.Default) {
+    private suspend fun syncSiteInternal(siteId: String, allowPaused: Boolean = false): SyncResult = withContext(Dispatchers.Default) {
         val site = sitesDao.getSiteById(siteId)
 
         if (site == null) {
@@ -162,7 +162,7 @@ open class SyncEngine(
             return@withContext SyncResult.Skipped(siteId, "Site not found")
         }
 
-        if (!site.isSyncEnabled) {
+        if (!site.isSyncEnabled && !allowPaused) {
             appLog.d("Sync disabled for site: ${site.title}")
             return@withContext SyncResult.Skipped(siteId, "Sync disabled")
         }
@@ -175,7 +175,7 @@ open class SyncEngine(
         appLog.i("Syncing: ${site.title ?: site.url}")
 
         val fetchResult = fetchFromServer(site)
-        processFetchResultUnlocked(site, fetchResult, site.threshold)
+        processFetchResultUnlocked(site, fetchResult, site.threshold, allowPaused = allowPaused)
     }
 
     suspend fun processFetchResult(
@@ -199,13 +199,13 @@ open class SyncEngine(
         recordTimeoutUnlocked(site, timeout)
     }
 
-    private suspend fun recordTimeoutUnlocked(site: Site, timeout: Throwable): SyncResult {
+    private suspend fun recordTimeoutUnlocked(site: Site, timeout: Throwable, allowPaused: Boolean = false): SyncResult {
         val current = sitesDao.getSiteById(site.id)
             ?: return SyncResult.Skipped(site.id, "Page deleted during check")
         if (current.timestamp != site.timestamp) {
             return SyncResult.Skipped(site.id, "A newer result was recorded before the timeout")
         }
-        return processFetchResultUnlocked(site, FetchResult.Error("Page check timed out", timeout), site.threshold)
+        return processFetchResultUnlocked(site, FetchResult.Error("Page check timed out", timeout), site.threshold, allowPaused = allowPaused)
     }
 
     /** Reuses an editor preview only while history is empty; a newer check always wins. */
@@ -224,10 +224,11 @@ open class SyncEngine(
         result: FetchResult,
         threshold: Int = 0,
         firstVersionOnly: Boolean = false,
+        allowPaused: Boolean = false,
     ): SyncResult = withContext(Dispatchers.Default) {
         val currentSite = sitesDao.getSiteById(site.id)
             ?: return@withContext SyncResult.Skipped(site.id, "Page deleted during check")
-        if (!captureStillApplies(currentSite, site)) {
+        if ((!site.isSyncEnabled && !allowPaused) || !captureStillApplies(currentSite, site)) {
             return@withContext SyncResult.Skipped(site.id, "Page changed or paused during check")
         }
         try {
@@ -575,10 +576,10 @@ open class SyncEngine(
     }
 
     /**
-     * True while [stored] is still the page this check captured: same address, same capture settings, still active.
+     * True while [stored] is still the page this check captured: same address, same capture settings and the same pause state.
      * Every place that decides whether a finished check may be recorded must use this one rule.
      */
-    private fun captureStillApplies(stored: Site, captured: Site): Boolean = stored.url == captured.url && stored.isSyncEnabled && stored.threshold == captured.threshold && stored.visualChangeThresholdBps == captured.visualChangeThresholdBps && stored.captureMode == captured.captureMode && stored.capturePolicy() == captured.capturePolicy()
+    private fun captureStillApplies(stored: Site, captured: Site): Boolean = stored.url == captured.url && stored.isSyncEnabled == captured.isSyncEnabled && stored.threshold == captured.threshold && stored.visualChangeThresholdBps == captured.visualChangeThresholdBps && stored.captureMode == captured.captureMode && stored.capturePolicy() == captured.capturePolicy()
 
     private fun FetchResult.Success.isImage(): Boolean = contentType.startsWith("image/", ignoreCase = true)
 

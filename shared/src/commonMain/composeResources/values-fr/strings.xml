@@ -592,7 +592,7 @@
     <string name="detail_check_less">Vérifier moins souvent</string>
     <string name="advice_temporary">Le site est occupé ou descendu.C’est généralement temporaire; nous continuerons à essayer.</string>
     <string name="advice_connection">Vous ne pouvez pas vous connecter à cette page. Vérifiez l’adresse de la page et votre connexion, puis essayez à nouveau.</string>
-    <string name="advice_login">Cette page demande une connexion. Les vérifications par capture d’écran et par texte réutilisent la connexion du navigateur de l’application sur cet appareil. Les vérifications du code source ne le peuvent pas.</string>
+    <string name="advice_login">Les vérifications directes ne peuvent pas utiliser la session du navigateur. Connectez-vous dans le navigateur de l’application et enregistrez la page depuis celui-ci.</string>
     <string name="advice_not_found">La page n’existe plus. vérifiez que le lien est toujours correct.</string>
     <string name="advice_rate">Le site nous demande de ralentir. le vérifier moins souvent corrige généralement cela.</string>
     <string name="advice_region">La partie que vous avez sélectionnée n’est plus sur la page.</string>
@@ -874,4 +874,5 @@
     <string name="editor_direct_empty">L’aperçu direct ne contient aucun texte lisible.</string>
     <string name="check_failure_browser_verification">Vérification du navigateur requise</string>
     <string name="check_failure_browser_verification_detail">Le site a demandé au navigateur de vérifier l’accès. Change Detection ne peut pas effectuer cette vérification en arrière-plan.</string>
+    <string name="use_browser_text">Utiliser le texte du navigateur</string>
 </resources>

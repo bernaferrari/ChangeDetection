@@ -2,6 +2,7 @@
 
 package com.bernaferrari.changedetection.ui.home
 
+import com.bernaferrari.changedetection.util.matchesPageSearch
 import com.bernaferrari.changedetection.ui.kit.avatarIcon
 
 import androidx.compose.animation.AnimatedVisibility
@@ -52,13 +53,13 @@ import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.outlined.ScheduleSend
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.FilledTonalButton
@@ -213,7 +214,6 @@ fun HomeScreen(
     }
 
     val undoText = stringResource(Res.string.undo)
-    val addPageLabel = stringResource(Res.string.add_site)
     val deletedOne = stringResource(Res.string.home_deleted_one)
     val deletedMany = stringResource(Res.string.home_deleted_many)
     fun deleteSelected() {
@@ -233,12 +233,13 @@ fun HomeScreen(
             all.orEmpty()
         } else {
             all.orEmpty().filter {
-                it.site.name().contains(query, ignoreCase = true) || it.site.url.contains(query, ignoreCase = true)
+                it.site.matchesPageSearch(query)
             }
         }
     }
     val unread = filtered.filter { !it.site.isRead && it.snap != null && it.snapshotCount > 1 }.sortedByDescending { it.snap?.timestamp ?: 0 }
-    val fabExpanded by remember { derivedStateOf { listState.firstVisibleItemIndex == 0 } }
+    var showPages by rememberSaveable { mutableStateOf(false) }
+    val showUnread = unread.isNotEmpty() && !showPages && !searching && !selecting
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(state = topBarState)
 
     Scaffold(
@@ -298,29 +299,13 @@ fun HomeScreen(
                         turboAvailable = monitoringCapabilities.turbo && !all.isNullOrEmpty(),
                         onTurbo = { if (turbo.isActive) onOpenTurbo() else onSetUpTurbo(emptySet()) },
                         onSearch = { searching = true },
+                        onAdd = { onAddPage(null) },
                         onCheckAll = viewModel::refreshAllSites,
                         onSelectPages = { selection = selection.enter() },
                         onHowItWorks = onHowItWorks,
                         scrollBehavior = scrollBehavior,
                     )
                 }
-            }
-        },
-        floatingActionButton = {
-            AnimatedVisibility(
-                visible = !all.isNullOrEmpty() && !selecting && !searching,
-                enter = androidx.compose.animation.scaleIn(initialScale = 0.6f) + fadeIn(),
-                exit = androidx.compose.animation.scaleOut(targetScale = 0.6f) + fadeOut(),
-            ) {
-                ExtendedFloatingActionButton(
-                    onClick = { onAddPage(null) },
-                    expanded = fabExpanded,
-                    icon = { Icon(Icons.Rounded.Add, null) },
-                    text = { Text(stringResource(Res.string.home_watch_page)) },
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                    modifier = Modifier.semantics { contentDescription = addPageLabel },
-                )
             }
         },
         snackbarHost = { SnackbarHost(snackbar) },
@@ -343,7 +328,7 @@ fun HomeScreen(
                 LazyColumn(
                     state = listState,
                     modifier = Modifier.align(Alignment.TopCenter).widthIn(max = 720.dp).fillMaxSize().testTag("home-list"),
-                    contentPadding = PaddingValues(top = 4.dp, bottom = 120.dp),
+                    contentPadding = PaddingValues(top = 4.dp, bottom = 24.dp),
                     verticalArrangement = Arrangement.spacedBy(0.dp),
                 ) {
                     if (turbo.isActive && !searching) {
@@ -362,33 +347,36 @@ fun HomeScreen(
                             )
                         }
                     }
-                    if (unread.isNotEmpty()) {
-                        item(key = "unread-header") {
-                            SectionHeader(
-                                title = stringResource(Res.string.home_unread_changes),
-                                count = unread.size,
-                                modifier = Modifier.animateItem(),
+                    if (unread.isNotEmpty() && !searching && !selecting) {
+                        item(key = "home-filter") {
+                            androidx.compose.foundation.layout.FlowRow(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                FilterChip(selected = showUnread, onClick = { showPages = false }, label = { Text(stringResource(Res.string.home_unread_changes)) }, modifier = Modifier.testTag("home-unread"))
+                                FilterChip(selected = !showUnread, onClick = { showPages = true }, label = { Text(stringResource(Res.string.home_pages)) }, modifier = Modifier.testTag("home-pages"))
+                            }
+                        }
+                    }
+                    if (showUnread) {
+                        items(unread, key = { "card-" + it.site.id }) { row ->
+                            ChangeCard(
+                                row = row,
+                                selected = row.site.id in selection.ids,
+                                selecting = selecting,
+                                onOpen = { if (selecting) selection = selection.toggle(row.site.id) else onOpenChange(row.site.id, row.snap?.snapId) },
+                                onLongPress = { selection = selection.toggle(row.site.id) },
+                                onMarkRead = { viewModel.markRead(row) },
+                                query = if (searching) query else "",
+                                modifier = Modifier.animateItem().padding(horizontal = 16.dp, vertical = 6.dp),
                             )
                         }
                     }
-                    items(unread, key = { "card-" + it.site.id }) { row ->
-                        ChangeCard(
-                            row = row,
-                            selected = row.site.id in selection.ids,
-                            selecting = selecting,
-                            onOpen = { if (selecting) selection = selection.toggle(row.site.id) else onOpenChange(row.site.id, row.snap?.snapId) },
-                            onLongPress = { selection = selection.toggle(row.site.id) },
-                            onMarkRead = { viewModel.markRead(row) },
-                            query = if (searching) query else "",
-                            modifier = Modifier.animateItem().padding(horizontal = 16.dp, vertical = 6.dp),
-                        )
-                    }
-                    item(key = "pages-header") {
-                        SectionHeader(
-                            title = stringResource(Res.string.home_pages),
-                            count = filtered.size,
-                            modifier = Modifier.animateItem().padding(top = if (unread.isEmpty()) 0.dp else 10.dp),
-                        )
+                    if (unread.isEmpty() || searching || selecting) {
+                        item(key = "pages-header") {
+                            SectionHeader(
+                                title = stringResource(Res.string.home_pages),
+                                count = filtered.size,
+                                modifier = Modifier.animateItem().padding(top = if (unread.isEmpty()) 0.dp else 10.dp),
+                            )
+                        }
                     }
                     if (filtered.isEmpty()) {
                         item(key = "no-match") {
@@ -400,19 +388,21 @@ fun HomeScreen(
                             )
                         }
                     }
-                    itemsIndexed(filtered, key = { _, it -> "row-" + it.site.id }) { index, row ->
-                        PageRow(
-                            row = row,
-                            shape = segmentShape(index, filtered.size),
-                            checking = row.site.id in loading || row.isSyncing,
-                            selected = row.site.id in selection.ids,
-                            current = row.site.id == selectedSiteId,
-                            selecting = selecting,
-                            onClick = { if (selecting) selection = selection.toggle(row.site.id) else onOpenPage(row.site.id) },
-                            onLongPress = { selection = selection.toggle(row.site.id) },
-                            query = if (searching) query else "",
-                            modifier = Modifier.animateItem().padding(horizontal = 16.dp, vertical = 1.dp),
-                        )
+                    if (!showUnread) {
+                        itemsIndexed(filtered, key = { _, it -> "row-" + it.site.id }) { index, row ->
+                            PageRow(
+                                row = row,
+                                shape = segmentShape(index, filtered.size),
+                                checking = row.site.id in loading || row.isSyncing,
+                                selected = row.site.id in selection.ids,
+                                current = row.site.id == selectedSiteId,
+                                selecting = selecting,
+                                onClick = { if (selecting) selection = selection.toggle(row.site.id) else onOpenPage(row.site.id) },
+                                onLongPress = { selection = selection.toggle(row.site.id) },
+                                query = if (searching) query else "",
+                                modifier = Modifier.animateItem().padding(horizontal = 16.dp, vertical = 1.dp),
+                            )
+                        }
                     }
                 }
             }
@@ -491,6 +481,7 @@ private fun HomeTopBar(
     turboAvailable: Boolean,
     onTurbo: () -> Unit,
     onSearch: () -> Unit,
+    onAdd: () -> Unit,
     onCheckAll: () -> Unit,
     onSelectPages: () -> Unit,
     onHowItWorks: () -> Unit,
@@ -570,6 +561,7 @@ private fun HomeTopBar(
             }
         },
         actions = {
+            if (pages.isNotEmpty()) IconButton(onClick = onAdd) { Icon(Icons.Rounded.Add, stringResource(Res.string.add_site)) }
             if (turboAvailable) {
                 IconButton(onClick = onTurbo) { Icon(Icons.Rounded.Bolt, stringResource(Res.string.turbo_mode)) }
             }

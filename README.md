@@ -19,7 +19,7 @@
 
 - **Compare the way you need.** Screenshots side by side, the text that changed, or the page source.
 - **Focus on one part.** Watch the section that matters and leave out ads and timestamps.
-- **Keep the history.** Every check is saved, so you can go back and compare any two versions.
+- **Keep the history.** The first successful check saves a baseline. Later checks save a version when the page meets your change criteria. Choose a saved version to compare it with the one before it.
 
 ## When timing matters
 
@@ -39,7 +39,7 @@ For a ticket release, a restock or a deadline, **Turbo** checks the pages you pi
 
 Watched pages, settings and history stay on your device. There is no account, no hosted service and no analytics. Websites still see the requests your device makes to check them. [Privacy policy](PRIVACY.md).
 
-Pages that need a sign-in work while their session lasts. A check that lands on a sign-in form stops and keeps your history. On Android, both the in-app browser and scheduled checks block third-party cookies. A sign-in that depends on cookies from another site may require a direct sign-in on the watched site, if it offers one.
+For a page that requires a sign-in, sign in inside Change Detection and save the watch using browser text or screenshots. Those checks can reuse the session while it lasts. Direct text and source checks fetch the address without browser cookies. A check that lands on a sign-in form stops and keeps your history. On Android, both the in-app browser and scheduled checks block third-party cookies. A sign-in that depends on cookies from another site may require a direct sign-in on the watched site, if it offers one.
 
 On Android, Chrome and other external browsers keep separate sessions from Change Detection. A site that opens in Chrome can still block a background check. If the site offers an RSS feed or another URL intended for automated access, watch that instead.
 

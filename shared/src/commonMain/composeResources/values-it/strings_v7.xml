@@ -152,4 +152,5 @@
     <string name="editor_direct_empty">L’anteprima diretta non contiene testo leggibile.</string>
     <string name="check_failure_browser_verification">Verifica del browser richiesta</string>
     <string name="check_failure_browser_verification_detail">Il sito ha chiesto al browser di verificare l’accesso. Change Detection non può completare la verifica in background.</string>
+    <string name="use_browser_text">Usa il testo del browser</string>
 </resources>

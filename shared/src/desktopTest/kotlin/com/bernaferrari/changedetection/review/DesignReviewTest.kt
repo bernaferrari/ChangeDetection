@@ -10,7 +10,6 @@ import androidx.compose.ui.graphics.toAwtImage
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.*
-import androidx.compose.ui.test.v2.runDesktopComposeUiTest
 import androidx.compose.ui.unit.Density
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
@@ -61,7 +60,7 @@ class DesignReviewTest {
         // The screenshot card's crops are in place once their After tag shows.
         waitForText("After", timeout = 15_000)
         shot("readme-home")
-        onNodeWithTag("home-list").performScrollToKey("card-fellowship")
+        openHomeSection("card-fellowship")
         onAllNodesWithText("Fellowship guide").onFirst().performClick()
         waitForText("Change 1 of", substring = true, timeout = 15_000)
         shot("readme-text")
@@ -71,7 +70,7 @@ class DesignReviewTest {
         onAllNodes(hasClickAction() and hasAnyAncestor(hasTestTag("version-list"))).onFirst().performClick()
         onNodeWithContentDescription("Navigate back").performClick()
         waitForTag("home-list")
-        onNodeWithTag("home-list").performScrollToKey("card-studio")
+        openHomeSection("card-studio")
         onAllNodesWithText("Studio Display").onFirst().performClick()
         waitForText("Before", timeout = 15_000)
         shot("readme-comparison")
@@ -105,37 +104,37 @@ class DesignReviewTest {
                     waitForTag("home-list")
                 }
                 waitForText("new changes", substring = true)
-                runCatching { waitForText("of the page changed", substring = true, timeout = 15_000) }
+                waitForText("Only the order changed", timeout = 15_000)
                 step("01-home") {}
-                step("02-home-pages") { onNodeWithTag("home-list").performScrollToKey("row-exam") }
+                step("02-home-pages") { openHomeSection("row-exam") }
                 step("11-detail") {
-                    onNodeWithTag("home-list").performScrollToKey("row-studio")
+                    openHomeSection("row-studio")
                     onAllNodesWithText("Studio Display").onLast().performClick()
                     runCatching { waitForText("of the page", substring = true, timeout = 8_000) }
                 }
                 step("12-detail-settings") { onNodeWithTag("page-details").performScrollToKey("watch") }
                 home()
                 step("10-detail-failing") {
-                    onNodeWithTag("home-list").performScrollToKey("row-exam")
+                    openHomeSection("row-exam")
                     onAllNodesWithText("Exam results").onLast().performClick()
                     waitForIdle()
                 }
                 home()
                 step("13-compare-text") {
-                    onNodeWithTag("home-list").performScrollToKey("card-fellowship")
+                    openHomeSection("card-fellowship")
                     onAllNodesWithText("Fellowship guide").onFirst().performClick()
                     runCatching { waitForText("Change 1 of", substring = true, timeout = 8_000) }
                 }
                 home()
                 step("15-compare-image") {
-                    onNodeWithTag("home-list").performScrollToKey("card-studio")
+                    openHomeSection("card-studio")
                     onAllNodesWithText("Studio Display").onFirst().performClick()
                     runCatching { waitForText("Before", timeout = 15_000) }
                 }
                 home()
                 step("08-activity") {
                     onNodeWithText("Activity").performClick()
-                    runCatching { waitForText("changed", substring = true, timeout = 10_000) }
+                    waitForTag("activity-list")
                 }
                 step("20-settings") { onNodeWithText("Settings").performClick() }
                 step("21-checks") {
@@ -164,6 +163,14 @@ class DesignReviewTest {
         }
     }
 
+    private fun ComposeUiTest.openHomeSection(key: String) {
+        val list = onNodeWithTag("home-list")
+        list.performScrollToIndex(0)
+        val filter = hasTestTag(if (key.startsWith("row-")) "home-pages" else "home-unread")
+        if (onAllNodes(filter).fetchSemanticsNodes().isNotEmpty()) onNode(filter).performClick()
+        list.performScrollToKey(key)
+    }
+
     @Test fun darkTour() = tour(dark = true)
 
     @Test fun largeTextTour() = tour(dark = true, fontScale = 1.8f)
@@ -171,7 +178,7 @@ class DesignReviewTest {
     @Test fun wideReview() = withApp(dark = false, seed = true, width = 1680, height = 1050, density = 1.25f) {
         waitForText("new changes", substring = true)
         shot("wide-01-home")
-        onNodeWithTag("home-list").performScrollToKey("row-fellowship")
+        openHomeSection("row-fellowship")
         onAllNodesWithText("Fellowship guide").onLast().performClick()
         waitForText("Latest change")
         shot("wide-11-detail")
@@ -198,7 +205,7 @@ class DesignReviewTest {
             ""
         }
         waitForText("new changes", substring = true)
-        runCatching { waitForText("of the page changed", substring = true, timeout = 15_000) }
+        waitForText("Only the order changed", timeout = 15_000)
         shot("${p}01-home")
         // Search marks why each result matched: in the name, or in the address when only that matches.
         onNodeWithContentDescription("Search pages").performClick()
@@ -210,7 +217,7 @@ class DesignReviewTest {
         shot("${p}03b-home-search-address")
         onNodeWithContentDescription("Close search").performClick()
         waitForTag("home-list")
-        onNodeWithTag("home-list").performScrollToKey("card-fellowship")
+        openHomeSection("card-fellowship")
         onAllNodesWithText("Fellowship guide").onFirst().performClick()
         waitForLabel("Changes")
         runCatching { waitForText("Change 1 of", substring = true, timeout = 8_000) }
@@ -222,7 +229,7 @@ class DesignReviewTest {
         waitForIdle()
         onNodeWithContentDescription("Navigate back").performClick()
         waitForTag("home-list")
-        onNodeWithTag("home-list").performScrollToKey("card-studio")
+        openHomeSection("card-studio")
         onAllNodesWithText("Studio Display").onFirst().performClick()
         waitForLabel("Slider")
         runCatching { waitForText("Before", timeout = 15_000) }
@@ -249,7 +256,7 @@ class DesignReviewTest {
         onNodeWithText("Done").performClick()
         waitForTag("home-list")
         onNodeWithText("Activity").performClick()
-        runCatching { waitForText("changed", substring = true, timeout = 10_000) }
+        waitForTag("activity-list")
         shot("${p}08-activity")
         onNodeWithText("Settings").performClick()
         waitForIdle()
@@ -261,14 +268,14 @@ class DesignReviewTest {
         waitForIdle()
         onNodeWithText("Home").performClick()
         waitForTag("home-list")
-        onNodeWithTag("home-list").performScrollToKey("row-exam")
+        openHomeSection("row-exam")
         shot("${p}02-home-pages")
         onAllNodesWithText("Exam results").onLast().performScrollTo().performClick()
         waitForIdle()
         shot("${p}10-detail-failing")
         onNodeWithContentDescription("Navigate back").performClick()
         waitForTag("home-list")
-        onNodeWithTag("home-list").performScrollToKey("row-studio")
+        openHomeSection("row-studio")
         onAllNodesWithText("Studio Display").onLast().performClick()
         waitForTag("page-details")
         onNodeWithTag("page-details").performScrollToKey("latest")
@@ -291,7 +298,7 @@ class DesignReviewTest {
         shot("${p}32-added")
         waitForIdle()
         waitForTag("home-list")
-        onNodeWithTag("home-list").performScrollToKey("row-roles")
+        openHomeSection("row-roles")
         onAllNodesWithText("Design roles").onLast().performClick()
         waitForText("First version saved")
         shot("${p}17-detail-first")
@@ -358,7 +365,13 @@ class DesignReviewTest {
                 }
                 if (seed) seedFixtures(db, koin.get(), cleanFixtures)
             }
-            runDesktopComposeUiTest(width = width, height = height, testTimeout = kotlin.time.Duration.parse("4m")) {
+            // Screenshot tours include real rendering and disk I/O. Use their configured deadline for the whole tour.
+            DesktopComposeUiTest(
+                width = width,
+                height = height,
+                testTimeout = kotlin.time.Duration.parse("4m"),
+                useStandardTestDispatcherForComposition = true,
+            ).runTest {
                 setContent {
                     CompositionLocalProvider(
                         LocalViewModelStoreOwner provides owner,

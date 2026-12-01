@@ -1,5 +1,6 @@
 package com.bernaferrari.changedetection.ui.logs
 
+import com.bernaferrari.changedetection.util.matchesPageSearch
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.Pager
@@ -93,22 +94,32 @@ class LogsViewModel(
             )
 
     // Typing is debounced; the unfiltered feed (first load, cleared search) is not.
-    val pagedSnaps: Flow<PagingData<LogUiModel>> = searchQuery
+    private val matchingPages = searchQuery
         .debounce { if (it.isBlank()) 0L else 250L }
         .distinctUntilChanged()
         .flatMapLatest { query ->
-            Pager(
-                // Rows come from one local query each page; larger pages keep a fling from reaching the end and
-                // watching the list grow under the finger.
-                config = PagingConfig(
-                    pageSize = 40,
-                    prefetchDistance = 30,
-                    initialLoadSize = 60,
-                    enablePlaceholders = false,
-                ),
-                pagingSourceFactory = { snapsDao.getSnapsPagedSource(query.trim()) },
-            ).flow
+            if (query.isBlank()) {
+                kotlinx.coroutines.flow.flowOf(null)
+            } else {
+                siteMap.map { sites ->
+                    matchingHistoryPageIds(sites.values, query)
+                }.distinctUntilChanged()
+            }
         }
+
+    val pagedSnaps: Flow<PagingData<LogUiModel>> = matchingPages.flatMapLatest { pageIds ->
+        Pager(
+            // Rows come from one local query each page; larger pages keep a fling from reaching the end and
+            // watching the list grow under the finger.
+            config = PagingConfig(
+                pageSize = 40,
+                prefetchDistance = 30,
+                initialLoadSize = 60,
+                enablePlaceholders = false,
+            ),
+            pagingSourceFactory = { if (pageIds == null) snapsDao.getSnapsPagedSource() else snapsDao.historyForPages(pageIds) },
+        ).flow
+    }
         .map { pagingData ->
             pagingData
                 .map { LogUiModel.Item(it) }
@@ -216,5 +227,8 @@ class LogsViewModel(
         super.onCleared()
     }
 }
+
+/** Match names before paging versions so search uses Unicode case folding on every SQLite build. */
+internal fun matchingHistoryPageIds(sites: Collection<Site>, query: String): String = kotlinx.serialization.json.Json.encodeToString(sites.filter { it.matchesPageSearch(query) }.map { it.id }.sorted())
 
 private val appLog = com.bernaferrari.changedetection.logging.AppLog.tagged("LogsViewModel")

@@ -152,6 +152,7 @@ internal fun PageDetailScreen(
     onEnableNotifications: (onGranted: () -> Unit) -> Unit = { it() },
     repository: SnapsRepository = koinInject(),
     previewer: CapturePreviewer = koinInject(),
+    onSignIn: () -> Unit = onEdit,
 ) {
     val rows by viewModel.sitesFlow.collectAsStateWithLifecycle()
     val schedule by viewModel.monitoringSchedule.collectAsStateWithLifecycle()
@@ -182,6 +183,7 @@ internal fun PageDetailScreen(
             }
         },
         onDelete = { confirmDelete = true },
+        onSignIn = onSignIn.takeIf { monitoringCapabilities.browserText },
         // Where Text is fetched the same way as everything else, it is not another route and would only repeat the failure.
         textRecovery = if (monitoringCapabilities.browserText) {
             TextRecovery(
@@ -239,6 +241,7 @@ internal fun PageDetailContent(
     onSetNotify: (Boolean) -> Unit,
     onDelete: () -> Unit,
     textRecovery: TextRecovery? = null,
+    onSignIn: (() -> Unit)? = onEdit,
     onHistory: (String) -> Unit = onCompare,
     onIconShapeChange: (PageIconShape) -> Unit = {},
     onIconColorChange: (com.bernaferrari.changedetection.repo.ColorGroup) -> Unit = {},
@@ -260,7 +263,15 @@ internal fun PageDetailContent(
                 title = item?.site?.name()?.takeIf { showBarTitle },
                 onBack = onBack,
                 actions = if (item != null) listOf(com.bernaferrari.changedetection.ui.navigation.BarAction(stringResource(Res.string.edit), Icons.Outlined.Edit, "pencil", onClick = onEdit)) else emptyList(),
-                menu = if (item != null) listOf(com.bernaferrari.changedetection.ui.navigation.BarAction(stringResource(Res.string.detail_delete), Icons.Outlined.DeleteOutline, "trash", destructive = true, onClick = onDelete)) else emptyList(),
+                menu = buildList {
+                    if (item != null) {
+                        if (item.site.isSyncEnabled && !item.site.isSuccessful) {
+                            if (!item.isSyncing) add(com.bernaferrari.changedetection.ui.navigation.BarAction(stringResource(Res.string.home_check_now), Icons.Rounded.Refresh, "arrow.clockwise", onClick = onCheck))
+                            if (monitoringCapabilities.turbo) add(com.bernaferrari.changedetection.ui.navigation.BarAction(stringResource(Res.string.turbo_mode), Icons.Rounded.Bolt, "bolt", onClick = onTurbo))
+                        }
+                        add(com.bernaferrari.changedetection.ui.navigation.BarAction(stringResource(Res.string.detail_delete), Icons.Outlined.DeleteOutline, "trash", destructive = true, onClick = onDelete))
+                    }
+                },
             )
         },
     ) { insets ->
@@ -274,7 +285,7 @@ internal fun PageDetailContent(
                     TextButton(onClick = onBack) { Text(stringResource(Res.string.nav_home)) }
                 }
 
-                else -> DetailList(item, versions, schedule, turbo, onCompare, onEdit, onTurbo, onSchedule, onOpenUrl, onCheck, onMarkRead, onSetPaused, onSetNotify, onHistory, notificationsAvailable, errorContent, onChooseShape = { choosingShape = true }, listState = listState, onNameMeasured = { nameBottom = it }, textRecovery = textRecovery)
+                else -> DetailList(item, versions, schedule, turbo, onCompare, onEdit, onTurbo, onSchedule, onOpenUrl, onCheck, onMarkRead, onSetPaused, onSetNotify, onHistory, notificationsAvailable, errorContent, onChooseShape = { choosingShape = true }, listState = listState, onNameMeasured = { nameBottom = it }, textRecovery = textRecovery, onSignIn = onSignIn)
             }
         }
     }
@@ -324,6 +335,7 @@ private fun DetailList(
     listState: LazyListState,
     onNameMeasured: (Int) -> Unit,
     textRecovery: TextRecovery?,
+    onSignIn: (() -> Unit)?,
 ) {
     val site = item.site
     val paused = !site.isSyncEnabled
@@ -338,7 +350,7 @@ private fun DetailList(
                 val iconInteractions = remember { MutableInteractionSource() }
                 val iconMotion = rememberPageIconMotion(iconInteractions)
                 Box(Modifier.clickable(interactionSource = iconInteractions, indication = null, role = androidx.compose.ui.semantics.Role.Button, onClickLabel = stringResource(Res.string.editor_icon_shape_title), onClick = onChooseShape).padding(8.dp)) {
-                    PageAvatar(site.name(), site.id, modifier = iconMotion.modifier, size = 88.dp, dimmed = paused, icon = site.avatarIcon(), iconShape = site.iconShape, colors = site.colors, selectionProgress = iconMotion.outlineProgress, selectionColor = if (iconMotion.focused) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline)
+                    PageAvatar(site.name(), site.id, modifier = iconMotion.modifier, size = if (failing) 40.dp else 88.dp, dimmed = paused, icon = site.avatarIcon(), iconShape = site.iconShape, colors = site.colors, selectionProgress = iconMotion.outlineProgress, selectionColor = if (iconMotion.focused) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline)
                 }
                 Spacer(Modifier.height(16.dp))
                 Text(
@@ -370,8 +382,8 @@ private fun DetailList(
                     if (item.isSyncing) LoadingIndicator(Modifier.size(16.dp)) else Box(Modifier.size(8.dp).background(dot, CircleShape))
                     Text(
                         when {
-                            paused -> stringResource(Res.string.detail_status_paused)
                             item.isSyncing -> stringResource(Res.string.home_row_checking)
+                            paused -> stringResource(Res.string.detail_status_paused)
                             failing -> stringResource(Res.string.detail_status_failed, getRelativeTimeLabel(site.timestamp).replaceFirstChar { it.lowercase() })
                             site.timestamp <= 0 -> stringResource(Res.string.home_row_waiting)
                             schedule.enabled -> stringResource(Res.string.detail_status_checked, getRelativeTimeLabel(site.timestamp).replaceFirstChar { it.lowercase() }, cadence(schedule.intervalMinutes))
@@ -381,15 +393,19 @@ private fun DetailList(
                         color = if (failing) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                Row(Modifier.fillMaxWidth().padding(top = 20.dp, bottom = 20.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    HeroAction(Icons.Rounded.Refresh, stringResource(if (item.isSyncing) Res.string.home_row_checking else Res.string.home_check_now), onCheck, Modifier.weight(1f), enabled = !item.isSyncing, filled = true, busy = item.isSyncing)
-                    if (paused) {
-                        HeroAction(Icons.Rounded.PlayArrow, stringResource(Res.string.home_resume_checks), { onSetPaused(false) }, Modifier.weight(1f), filled = true)
-                    } else if (monitoringCapabilities.turbo) {
-                        val running = turbo.isActive && site.id in turbo.siteIds
-                        HeroAction(Icons.Rounded.Bolt, stringResource(if (running) Res.string.detail_turbo_on else Res.string.turbo_mode), onTurbo, Modifier.weight(1f), filled = running)
+                if (failing) {
+                    Spacer(Modifier.height(12.dp))
+                } else {
+                    Row(Modifier.fillMaxWidth().padding(top = 20.dp, bottom = 20.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        HeroAction(Icons.Rounded.Refresh, stringResource(if (item.isSyncing) Res.string.home_row_checking else Res.string.home_check_now), onCheck, Modifier.weight(1f), enabled = !item.isSyncing, filled = true, busy = item.isSyncing)
+                        if (paused) {
+                            HeroAction(Icons.Rounded.PlayArrow, stringResource(Res.string.home_resume_checks), { onSetPaused(false) }, Modifier.weight(1f), filled = true)
+                        } else if (monitoringCapabilities.turbo) {
+                            val running = turbo.isActive && site.id in turbo.siteIds
+                            HeroAction(Icons.Rounded.Bolt, stringResource(if (running) Res.string.detail_turbo_on else Res.string.turbo_mode), onTurbo, Modifier.weight(1f), filled = running)
+                        }
+                        HeroAction(Icons.AutoMirrored.Outlined.OpenInNew, stringResource(Res.string.detail_open_short), onOpenUrl, Modifier.weight(1f))
                     }
-                    HeroAction(Icons.AutoMirrored.Outlined.OpenInNew, stringResource(Res.string.detail_open_short), onOpenUrl, Modifier.weight(1f))
                 }
                 errorContent()
             }
@@ -398,7 +414,7 @@ private fun DetailList(
             item(key = "failure") {
                 val failure = CheckFailure.fromCode(site.lastFailureCode)
                 Column {
-                    FailureCallout(failure, site.lastSuccessfulCheck, site.failureCount, item.isSyncing, onCheck, onOpenUrl, onEdit, onSchedule)
+                    FailureCallout(failure, site.lastSuccessfulCheck, site.failureCount, item.isSyncing, onCheck, onOpenUrl, onEdit, onSchedule, onSignIn)
                     if (textRecovery != null && textMayWork(site.captureMode, failure, repeated = site.failureCount > 1)) TextRecoveryOffer(site.id, site.captureMode, failure, item.isSyncing, textRecovery)
                     com.bernaferrari.changedetection.diagnostics.DiagnosticsEntry(
                         site.id,
@@ -409,7 +425,7 @@ private fun DetailList(
             }
         }
         item(key = "latest") {
-            LatestChange(item, onCompare, onMarkRead, onCheck)
+            LatestChange(item, onCompare, onMarkRead)
         }
         if (versions.size > 1) {
             item(key = "calendar-h") {
@@ -489,10 +505,10 @@ private fun DetailList(
 
 /** What went wrong, how long it has been going on, and the one thing most likely to fix it. */
 @Composable
-internal fun FailureCallout(failure: CheckFailure, lastSuccess: Long?, failedInARow: Int, checking: Boolean, onCheck: () -> Unit, onOpenUrl: () -> Unit, onEdit: () -> Unit, onSchedule: () -> Unit) {
+internal fun FailureCallout(failure: CheckFailure, lastSuccess: Long?, failedInARow: Int, checking: Boolean, onCheck: () -> Unit, onOpenUrl: () -> Unit, onEdit: () -> Unit, onSchedule: () -> Unit, onSignIn: (() -> Unit)? = onEdit) {
     Callout(
         title = checkFailureTitle(failure.name),
-        body = stringResource(failureAdvice(failure)) +
+        body = stringResource(if (failure == CheckFailure.LOGIN && onSignIn == null) Res.string.text_http_capability_note else failureAdvice(failure)) +
             (lastSuccess?.let { "\n" + stringResource(Res.string.detail_last_success, friendlyDateTime(it)) } ?: "") +
             // One failed check is an event; a run of them is a page that is no longer being watched.
             (if (failedInARow > 1) "\n" + stringResource(Res.string.detail_failed_in_a_row, failedInARow) else ""),
@@ -507,12 +523,12 @@ internal fun FailureCallout(failure: CheckFailure, lastSuccess: Long?, failedInA
 
                 CheckFailure.RATE_LIMITED -> Button(onClick = onSchedule) { Text(stringResource(Res.string.detail_check_less)) }
 
-                CheckFailure.LOGIN -> Button(onClick = onEdit) { Text(stringResource(Res.string.detail_sign_in)) }
+                CheckFailure.LOGIN -> if (onSignIn != null) Button(onClick = onSignIn) { Text(stringResource(Res.string.detail_sign_in)) }
 
                 else -> Button(onClick = onCheck, enabled = !checking) { Text(stringResource(if (checking) Res.string.home_row_checking else Res.string.retry)) }
             }
             // A refusal is often a wall for automated visits, not a missing sign-in, so signing in is offered, not urged.
-            if (failure == CheckFailure.ACCESS_DENIED) OutlinedButton(onClick = onEdit) { Text(stringResource(Res.string.detail_sign_in)) }
+            if (failure == CheckFailure.ACCESS_DENIED && onSignIn != null) OutlinedButton(onClick = onSignIn) { Text(stringResource(Res.string.detail_sign_in)) }
             OutlinedButton(onClick = onOpenUrl) { Text(stringResource(Res.string.open_in_browser)) }
         },
     )
@@ -560,7 +576,7 @@ private fun TextRecoveryOffer(siteId: String, mode: CaptureMode, failure: CheckF
                             }
                         }
                     },
-                ) { Text(stringResource(Res.string.recovery_text_switch)) }
+                ) { Text(stringResource(if (mode == CaptureMode.DIRECT_TEXT) Res.string.use_browser_text else Res.string.recovery_text_switch)) }
             },
         )
 
@@ -611,7 +627,7 @@ private fun failureAdvice(failure: CheckFailure) = when (failure) {
 }
 
 @Composable
-private fun LatestChange(item: SiteAndLastSnap, onCompare: (String) -> Unit, onMarkRead: () -> Unit, onCheck: () -> Unit) {
+private fun LatestChange(item: SiteAndLastSnap, onCompare: (String) -> Unit, onMarkRead: () -> Unit) {
     val snap = item.snap
     val unread = !item.site.isRead && item.snapshotCount > 1
     Surface(
@@ -624,7 +640,6 @@ private fun LatestChange(item: SiteAndLastSnap, onCompare: (String) -> Unit, onM
                 snap == null -> {
                     Text(stringResource(Res.string.detail_no_version), style = MaterialTheme.typography.titleMedium)
                     Text(stringResource(Res.string.detail_first_check), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Button(onClick = onCheck, enabled = !item.isSyncing) { Text(stringResource(Res.string.home_check_now)) }
                 }
 
                 item.snapshotCount <= 1 -> {

@@ -31,6 +31,7 @@ fun AddEditFlow(
     onSaveComplete: () -> Unit,
     onOpenSite: (String) -> Unit,
     onPageAdded: (siteId: String, name: String) -> Unit = { _, _ -> onSaveComplete() },
+    signIn: Boolean = false,
     viewModel: AddEditViewModel = koinViewModel { parametersOf(siteId) },
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -80,6 +81,7 @@ fun AddEditFlow(
 
         else -> {
             AddEditConfirmScreen(
+                signIn = signIn,
                 url = uiState.url,
                 urlError = uiState.urlError,
                 title = uiState.title,

@@ -326,7 +326,7 @@ class MainViewModel(
             }
             if (sites.isEmpty()) return@launch
 
-            sites.forEach { site ->
+            sites.filter(Site::isSyncEnabled).forEach { site ->
                 scheduleSiteReload(site)
             }
         }
