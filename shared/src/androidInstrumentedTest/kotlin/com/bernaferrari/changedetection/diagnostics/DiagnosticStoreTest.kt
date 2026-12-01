@@ -79,6 +79,7 @@ class DiagnosticStoreTest {
                 try {
                     recordDiagnostic(CaptureMode.SCREENSHOT, false, false, DiagnosticTrigger.CHECK, "http-$privateValue") {
                         diagnosticStage(DiagnosticStage.NAVIGATE) {
+                            diagnosticNavigationEngine(DiagnosticNavigationEngine.DIRECT_HTTP)
                             diagnosticMetric(DiagnosticStage.NAVIGATE, DiagnosticMetric.HTTP_STATUS, 503)
                             throw NetworkError(503, privateValue)
                         }
@@ -100,6 +101,11 @@ class DiagnosticStoreTest {
                     assertTrue(fontJson.contains("rebuiltShorthand"))
                     assertFalse(fontJson.contains("HTTP 503"))
                     assertTrue(navJson.contains(navExplanation))
+                    val navigation = Json.parseToJsonElement(navJson).jsonObject.getValue("attempts").jsonArray.single()
+                        .jsonObject.getValue("attempt").jsonObject.getValue("navigation").jsonObject
+                    assertEquals("DIRECT_HTTP", navigation.getValue("engine").jsonPrimitive.content)
+                    assertEquals(503, navigation.getValue("httpStatus").jsonPrimitive.int)
+                    assertEquals("UNKNOWN", navigation.getValue("verification").jsonPrimitive.content)
                     assertFalse(navJson.contains("INVALID_QUERY"))
                     assertFalse(fontJson.contains("SECRET"))
                     assertFalse(navJson.contains("SECRET"))

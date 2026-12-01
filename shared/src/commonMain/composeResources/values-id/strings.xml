@@ -808,4 +808,6 @@
     <string name="editor_direct_browser_hint">Ada teks yang hilang atau perlu masuk?</string>
     <string name="editor_use_direct_preview">Gunakan pratinjau langsung</string>
     <string name="editor_direct_empty">Tidak ada teks yang dapat dibaca di pratinjau langsung.</string>
+    <string name="check_failure_browser_verification">Verifikasi browser diperlukan</string>
+    <string name="check_failure_browser_verification_detail">Situs meminta browser memverifikasi akses. Change Detection tidak dapat menyelesaikan verifikasi ini di latar belakang.</string>
 </resources>

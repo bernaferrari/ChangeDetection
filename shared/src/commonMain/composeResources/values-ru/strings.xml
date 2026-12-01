@@ -904,4 +904,6 @@
     <string name="editor_direct_browser_hint">Не хватает текста или нужно войти?</string>
     <string name="editor_use_direct_preview">Использовать прямой предпросмотр</string>
     <string name="editor_direct_empty">В прямом предпросмотре нет читаемого текста.</string>
+    <string name="check_failure_browser_verification">Требуется проверка браузера</string>
+    <string name="check_failure_browser_verification_detail">Сайт попросил браузер подтвердить доступ. Change Detection не может выполнить эту проверку в фоновом режиме.</string>
 </resources>

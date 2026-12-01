@@ -150,4 +150,6 @@
     <string name="editor_direct_browser_hint">Missing text or need to sign in?</string>
     <string name="editor_use_direct_preview">Use direct preview</string>
     <string name="editor_direct_empty">No readable text in the direct preview.</string>
+    <string name="check_failure_browser_verification">Browser verification required</string>
+    <string name="check_failure_browser_verification_detail">The site asked the browser to verify access. Change Detection can’t complete this verification in the background.</string>
 </resources>

@@ -150,4 +150,6 @@
     <string name="editor_direct_browser_hint">Manca del testo o devi accedere?</string>
     <string name="editor_use_direct_preview">Usa l’anteprima diretta</string>
     <string name="editor_direct_empty">L’anteprima diretta non contiene testo leggibile.</string>
+    <string name="check_failure_browser_verification">Verifica del browser richiesta</string>
+    <string name="check_failure_browser_verification_detail">Il sito ha chiesto al browser di verificare l’accesso. Change Detection non può completare la verifica in background.</string>
 </resources>

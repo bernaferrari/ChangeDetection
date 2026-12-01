@@ -599,7 +599,13 @@ class SnapshotStorageError(val lowSpace: Boolean, cause: Throwable? = null) :
 class NetworkError(
     val code: Int,
     message: String,
+    internal val browserVerification: Boolean = false,
 ) : Exception(message)
+
+internal const val BROWSER_VERIFICATION_HEADER = "cf-mitigated"
+
+/** Retain only the explicit challenge signal, never the response headers or body. */
+internal fun httpFailure(code: Int, verificationHeader: String?): NetworkError = NetworkError(code, "HTTP $code", verificationHeader.equals("challenge", ignoreCase = true))
 
 class ValidationError(
     val field: String,

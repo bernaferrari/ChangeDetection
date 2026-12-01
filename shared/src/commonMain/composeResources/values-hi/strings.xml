@@ -841,4 +841,6 @@
     <string name="editor_direct_browser_hint">टेक्स्ट नहीं दिख रहा या साइन इन करना है?</string>
     <string name="editor_use_direct_preview">सीधा प्रीव्यू इस्तेमाल करें</string>
     <string name="editor_direct_empty">सीधे प्रीव्यू में पढ़ने लायक टेक्स्ट नहीं है।</string>
+    <string name="check_failure_browser_verification">ब्राउज़र की पुष्टि ज़रूरी है</string>
+    <string name="check_failure_browser_verification_detail">साइट ने ब्राउज़र से पहुँच की पुष्टि करने को कहा है। Change Detection बैकग्राउंड में यह पुष्टि नहीं कर सकता।</string>
 </resources>

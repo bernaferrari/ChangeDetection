@@ -271,6 +271,7 @@ class AndroidDiagnosticStore internal constructor(
         val failure = attempt.failure ?: return null
         val status = attempt.events.lastOrNull { it.stage == DiagnosticStage.NAVIGATE && it.metric == DiagnosticMetric.HTTP_STATUS }?.code
         if (failure.stage == DiagnosticStage.NAVIGATE) {
+            if (failure.category == CheckFailure.BROWSER_VERIFICATION) return "The site requested browser verification. Capture did not start."
             return if (status != null && status in 400..599) "The page returned HTTP $status. Capture did not start." else "Page navigation failed. Capture did not start."
         }
         if (failure.stage != DiagnosticStage.CAPTURE_PIXELS || failure.category != CheckFailure.CAPTURE_INCOMPLETE) return null
@@ -419,6 +420,8 @@ class AndroidDiagnosticStore internal constructor(
                     remove("watchToken")
                     remove("startedAt")
                     remove("attemptId")
+                    remove("navigationEngine")
+                    put("navigation", compact.encodeToJsonElement(value.attempt.navigationEvidence()))
                     put("watch", JsonPrimitive(alias))
                     put("ageMinutes", JsonPrimitive(((now() - value.attempt.startedAt) / 60_000).coerceIn(0, 10_080)))
                 }

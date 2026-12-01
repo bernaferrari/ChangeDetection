@@ -968,4 +968,6 @@
     <string name="editor_direct_browser_hint">هل هناك نص مفقود أو تحتاج إلى تسجيل الدخول؟</string>
     <string name="editor_use_direct_preview">استخدام المعاينة المباشرة</string>
     <string name="editor_direct_empty">لا يوجد نص مقروء في المعاينة المباشرة.</string>
+    <string name="check_failure_browser_verification">يلزم التحقق من المتصفح</string>
+    <string name="check_failure_browser_verification_detail">طلب الموقع من المتصفح التحقق من الوصول. لا يمكن لـ Change Detection إكمال هذا التحقق في الخلفية.</string>
 </resources>

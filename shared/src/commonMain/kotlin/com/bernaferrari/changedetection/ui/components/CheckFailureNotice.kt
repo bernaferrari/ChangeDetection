@@ -18,6 +18,7 @@ fun checkFailureTitle(code: String?): String = stringResource(
         CheckFailure.DOCUMENT_CHANGED -> Res.string.check_failure_document_changed
         CheckFailure.TIMEOUT -> Res.string.check_failure_timeout
         CheckFailure.LOGIN -> Res.string.check_failure_login
+        CheckFailure.BROWSER_VERIFICATION -> Res.string.check_failure_browser_verification
         CheckFailure.ACCESS_DENIED -> Res.string.check_failure_access_denied
         CheckFailure.NOT_FOUND -> Res.string.check_failure_not_found
         CheckFailure.RATE_LIMITED -> Res.string.check_failure_rate_limited
@@ -46,6 +47,7 @@ fun CheckFailureNotice(code: String?, modifier: Modifier = Modifier, actions: @C
             CheckFailure.DOCUMENT_CHANGED -> Res.string.check_failure_document_changed_detail
             CheckFailure.TIMEOUT -> Res.string.check_failure_timeout_detail
             CheckFailure.LOGIN -> Res.string.check_failure_login_detail
+            CheckFailure.BROWSER_VERIFICATION -> Res.string.check_failure_browser_verification_detail
             CheckFailure.ACCESS_DENIED -> Res.string.check_failure_access_denied_detail
             CheckFailure.NOT_FOUND -> Res.string.check_failure_not_found_detail
             CheckFailure.RATE_LIMITED -> Res.string.check_failure_rate_limited_detail

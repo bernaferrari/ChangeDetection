@@ -1,5 +1,7 @@
 package com.bernaferrari.changedetection.browser
 
+import com.bernaferrari.changedetection.error.BROWSER_VERIFICATION_HEADER
+import com.bernaferrari.changedetection.error.httpFailure
 import com.bernaferrari.changedetection.diagnostics.*
 import android.net.http.SslError
 import android.view.Choreographer
@@ -510,6 +512,7 @@ internal class AndroidPageCapture(private val view: WebView) {
     }
 
     private suspend fun navigate(url: String) = withTimeout(30_000) {
+        diagnosticNavigationEngine(DiagnosticNavigationEngine.WEBVIEW)
         val trace = currentCoroutineContext()[DiagnosticSpan]
         val loaded = CompletableDeferred<Unit>()
         navigationFailure = null
@@ -550,7 +553,9 @@ internal class AndroidPageCapture(private val view: WebView) {
                 if (!request.isForMainFrame) health.resourceError(request.url.toString(), httpStatus = response.statusCode)
                 if (request.isForMainFrame) {
                     trace?.callback(DiagnosticStage.NAVIGATE, DiagnosticMetric.HTTP_STATUS, response.statusCode)
-                    fail(com.bernaferrari.changedetection.error.NetworkError(response.statusCode, "HTTP ${response.statusCode}"))
+                    val verification = response.responseHeaders?.entries
+                        ?.firstOrNull { it.key.equals(BROWSER_VERIFICATION_HEADER, ignoreCase = true) }?.value
+                    fail(httpFailure(response.statusCode, verification))
                 }
             }
 

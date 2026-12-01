@@ -35,6 +35,13 @@ class CheckFailureTest {
         }
     }
 
+    @Test fun onlyTheExplicitChallengeSignalDistinguishesAChallengeFromAnOrdinaryError() {
+        assertEquals(CheckFailure.ACCESS_DENIED, classify(httpFailure(403, null)))
+        assertEquals(CheckFailure.ACCESS_DENIED, classify(httpFailure(403, "other")))
+        assertEquals(CheckFailure.BROWSER_VERIFICATION, classify(httpFailure(403, "challenge")))
+        assertEquals(CheckFailure.BROWSER_VERIFICATION, classify(httpFailure(503, "Challenge")))
+    }
+
     @Test fun storageAndCaptureLimitsStayDistinct() {
         assertEquals(CheckFailure.STORAGE_FULL, classify(SnapshotStorageError(true)))
         assertEquals(CheckFailure.SAVE_FAILED, classify(SnapshotStorageError(false)))
