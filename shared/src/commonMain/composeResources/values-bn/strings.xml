@@ -841,4 +841,6 @@
     <string name="editor_direct_browser_hint">লেখা নেই বা সাইন ইন করতে হবে?</string>
     <string name="editor_use_direct_preview">সরাসরি প্রিভিউ ব্যবহার করুন</string>
     <string name="editor_direct_empty">সরাসরি প্রিভিউতে পড়ার মতো লেখা নেই।</string>
+    <string name="check_failure_browser_verification">ব্রাউজার যাচাই প্রয়োজন</string>
+    <string name="check_failure_browser_verification_detail">সাইটটি ব্রাউজারকে প্রবেশ যাচাই করতে বলেছে। Change Detection পটভূমিতে এই যাচাই শেষ করতে পারে না।</string>
 </resources>

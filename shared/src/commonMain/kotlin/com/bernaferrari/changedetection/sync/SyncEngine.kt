@@ -656,6 +656,7 @@ open class SyncEngine(
      * Fetch content from a website URL using Ktor.
      */
     suspend fun fetchFromServer(site: Site): FetchResult = diagnosticStage(DiagnosticStage.NAVIGATE) {
+        diagnosticNavigationEngine(DiagnosticNavigationEngine.DIRECT_HTTP)
         withContext(Dispatchers.Default) {
             try {
                 httpClient.prepareGet(site.url) {
@@ -669,16 +670,18 @@ open class SyncEngine(
                     }
                 }.execute { response ->
                     diagnosticMetric(DiagnosticStage.NAVIGATE, DiagnosticMetric.HTTP_STATUS, response.status.value)
-                    if (!response.status.isSuccess()) {
+                    val verification = response.headers[BROWSER_VERIFICATION_HEADER]
+                    if (!response.status.isSuccess() || verification.equals("challenge", ignoreCase = true)) {
+                        val error = httpFailure(response.status.value, verification)
                         val errorResult = errorHandler.handleError(
-                            NetworkError(response.status.value, "HTTP ${response.status.value}"),
+                            error,
                             ErrorContext.SYNC_WORKER,
                             "fetch_${site.id}",
                             site.id,
                         )
                         return@execute FetchResult.Error(
                             "HTTP ${response.status.value}: ${response.status.description}",
-                            throwable = NetworkError(response.status.value, "HTTP ${response.status.value}"),
+                            throwable = error,
                             errorResult = errorResult,
                         )
                     }

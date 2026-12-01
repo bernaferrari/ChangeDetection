@@ -98,6 +98,23 @@ class TextCaptureRobustnessTest {
         }
     }
 
+    @Test fun browserChallengeIsNotSavedAsAChangeAndTheBaselineSurvives() = watch("") {
+        server.response = { _, _ -> Response("Verification fixture", 403, mapOf("Cf-Mitigated" to "challenge")) }
+        val result = runner.check(site.id)
+        failedWithoutVersion(result)
+        val failure = result as SyncResult.Failed
+        assertEquals(
+            com.bernaferrari.changedetection.error.CheckFailure.BROWSER_VERIFICATION,
+            com.bernaferrari.changedetection.error.CheckFailure.from(failure.error, failure.exception),
+        )
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val report = com.bernaferrari.changedetection.diagnostics.AndroidDiagnostics.install(context).report(site.id)
+        assertTrue(report.json.contains("BROWSER_VERIFICATION"))
+        assertFalse(report.json.contains("Verification fixture"))
+        server.response = { _, _ -> Response(PAGE) }
+        unchanged(runner.check(site.id))
+    }
+
     @Test fun httpErrorPreservesBaselineAndRetryWorks() = watch("") {
         server.response = { _, _ -> Response("Unavailable", 503) }
         failedWithoutVersion(runner.check(site.id))

@@ -41,6 +41,8 @@ Watched pages, settings and history stay on your device. There is no account, no
 
 Pages that need a sign-in work while their session lasts. A check that lands on a sign-in form stops and keeps your history. On Android, both the in-app browser and scheduled checks block third-party cookies. A sign-in that depends on cookies from another site may require a direct sign-in on the watched site, if it offers one.
 
+On Android, Chrome and other external browsers keep separate sessions from Change Detection. A site that opens in Chrome can still block a background check. If the site offers an RSS feed or another URL intended for automated access, watch that instead.
+
 On Android and iOS, page screenshots are captured with [KMPwright](https://github.com/bernaferrari/kmpwright).
 
 ## Where it runs

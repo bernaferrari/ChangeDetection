@@ -39,6 +39,7 @@ enum class CheckFailure(val urgency: FailureUrgency = FailureUrgency.MAY_PASS) {
 
     /** The page answered but never held still (images, fonts or layout kept arriving); a slow site is [TIMEOUT]. */
     PAGE_UNSETTLED,
+    BROWSER_VERIFICATION,
     ;
 
     companion object {
@@ -64,28 +65,12 @@ enum class CheckFailure(val urgency: FailureUrgency = FailureUrgency.MAY_PASS) {
             if (error is ContentError && error.reason == ContentError.Reason.CAPTURE_UNAVAILABLE) return CAPTURE_UNAVAILABLE
             if (error is com.bernaferrari.changedetection.detection.TextRegionException) return if (error.issue == com.bernaferrari.changedetection.detection.TextRegionIssue.MULTIPLE_MATCHES) MULTIPLE_VISUAL_REGIONS else REGION
             if (isTlsFailure(error)) return TLS
-            val responseCode = when (error) {
-                is NetworkError -> error.code
-                is ResponseException -> error.response.status.value
-                else -> null
-            }
-            if (responseCode != null) {
-                return when (responseCode) {
-                    401 -> LOGIN
-
-                    403 -> ACCESS_DENIED
-
-                    404, 410 -> NOT_FOUND
-
-                    429 -> RATE_LIMITED
-
-                    in 500..599 -> SERVER
-
-                    // The site answered and said no (bad request, gone for legal reasons, method refused): not a connection problem.
-                    in 400..499 -> ACCESS_DENIED
-
-                    else -> CONNECTION
-                }
+            if (error is NetworkError) return error.checkFailure()
+            if (error is ResponseException) {
+                return httpFailure(
+                    error.response.status.value,
+                    error.response.headers[BROWSER_VERIFICATION_HEADER],
+                ).checkFailure()
             }
             if (error is SnapshotStorageError) return if (error.lowSpace) STORAGE_FULL else SAVE_FAILED
             // SQLite reports a full disk as a database error; say what it is.
@@ -103,6 +88,16 @@ enum class CheckFailure(val urgency: FailureUrgency = FailureUrgency.MAY_PASS) {
             }
         }
     }
+}
+
+internal fun NetworkError.checkFailure(): CheckFailure = when {
+    browserVerification -> CheckFailure.BROWSER_VERIFICATION
+    code == 401 -> CheckFailure.LOGIN
+    code == 404 || code == 410 -> CheckFailure.NOT_FOUND
+    code == 429 -> CheckFailure.RATE_LIMITED
+    code in 500..599 -> CheckFailure.SERVER
+    code in 400..499 -> CheckFailure.ACCESS_DENIED
+    else -> CheckFailure.CONNECTION
 }
 
 private fun isDiskFull(error: Throwable): Boolean {

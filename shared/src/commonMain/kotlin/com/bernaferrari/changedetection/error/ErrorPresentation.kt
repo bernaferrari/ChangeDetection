@@ -27,6 +27,7 @@ internal fun errorPresentation(result: ErrorResult, error: Throwable?): ErrorPre
         CheckFailure.DOCUMENT_CHANGED -> Res.string.check_failure_document_changed to Res.string.check_failure_document_changed_detail
         CheckFailure.TIMEOUT -> Res.string.check_failure_timeout to Res.string.check_failure_timeout_detail
         CheckFailure.LOGIN -> Res.string.check_failure_login to Res.string.advice_login
+        CheckFailure.BROWSER_VERIFICATION -> Res.string.check_failure_browser_verification to Res.string.check_failure_browser_verification_detail
         CheckFailure.ACCESS_DENIED -> Res.string.check_failure_access_denied to Res.string.check_failure_access_denied_detail
         CheckFailure.NOT_FOUND -> Res.string.check_failure_not_found to Res.string.check_failure_not_found_detail
         CheckFailure.RATE_LIMITED -> Res.string.check_failure_rate_limited to Res.string.check_failure_rate_limited_detail

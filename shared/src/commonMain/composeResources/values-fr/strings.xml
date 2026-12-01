@@ -872,4 +872,6 @@
     <string name="editor_direct_browser_hint">Il manque du texte ou vous devez vous connecter ?</string>
     <string name="editor_use_direct_preview">Utiliser l’aperçu direct</string>
     <string name="editor_direct_empty">L’aperçu direct ne contient aucun texte lisible.</string>
+    <string name="check_failure_browser_verification">Vérification du navigateur requise</string>
+    <string name="check_failure_browser_verification_detail">Le site a demandé au navigateur de vérifier l’accès. Change Detection ne peut pas effectuer cette vérification en arrière-plan.</string>
 </resources>

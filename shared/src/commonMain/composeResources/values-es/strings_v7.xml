@@ -150,4 +150,6 @@
     <string name="editor_direct_browser_hint">¿Falta texto o necesitas iniciar sesión?</string>
     <string name="editor_use_direct_preview">Usar vista previa directa</string>
     <string name="editor_direct_empty">La vista previa directa no contiene texto legible.</string>
+    <string name="check_failure_browser_verification">Se requiere verificar el navegador</string>
+    <string name="check_failure_browser_verification_detail">El sitio pidió al navegador que verificara el acceso. Change Detection no puede completar esta verificación en segundo plano.</string>
 </resources>

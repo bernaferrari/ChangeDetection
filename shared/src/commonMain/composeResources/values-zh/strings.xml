@@ -811,4 +811,6 @@
     <string name="editor_direct_browser_hint">看不到文字或需要登录？</string>
     <string name="editor_use_direct_preview">使用直接预览</string>
     <string name="editor_direct_empty">直接预览中没有可读文字。</string>
+    <string name="check_failure_browser_verification">需要确认浏览器访问权限</string>
+    <string name="check_failure_browser_verification_detail">网站要求浏览器确认访问权限。Change Detection 无法在后台完成此操作。</string>
 </resources>

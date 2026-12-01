@@ -1,5 +1,6 @@
 package com.bernaferrari.changedetection.diagnostics
 
+import com.bernaferrari.changedetection.error.checkFailure
 import com.bernaferrari.changedetection.browser.CaptureNotReadyException
 import com.bernaferrari.changedetection.browser.CaptureResourceFailure
 import com.bernaferrari.changedetection.browser.CaptureResourceKind
@@ -98,7 +99,7 @@ import kotlin.time.TimeSource
     val stage: AppEventStage? = null,
 )
 
-@Serializable data class DiagnosticAttempt(val attemptId: String = diagnosticId(), val schema: Int = 1, val startedAt: Long, val mode: CaptureMode, val selected: Boolean, val excluded: Boolean, val trigger: DiagnosticTrigger, val watchToken: String = "", val outcome: DiagnosticOutcome, val events: List<DiagnosticEvent>, val failure: DiagnosticFailure? = null)
+@Serializable data class DiagnosticAttempt(val attemptId: String = diagnosticId(), val schema: Int = 1, val startedAt: Long, val mode: CaptureMode, val selected: Boolean, val excluded: Boolean, val trigger: DiagnosticTrigger, val watchToken: String = "", val outcome: DiagnosticOutcome, val events: List<DiagnosticEvent>, val failure: DiagnosticFailure? = null, val navigationEngine: DiagnosticNavigationEngine? = null)
 
 interface DiagnosticSink {
     suspend fun watchToken(watchId: String?): String
@@ -174,6 +175,8 @@ internal class DiagnosticSpan : AbstractCoroutineContextElement(Key) {
     @kotlin.concurrent.Volatile private var active = DiagnosticStage.QUEUED
     private var failure: DiagnosticFailure? = null
     private var cancelled = false
+
+    @kotlin.concurrent.Volatile var navigationEngine: DiagnosticNavigationEngine? = null
     var checkpoint: (suspend () -> Unit)? = null
 
     suspend fun persistCheckpoint() {
@@ -272,6 +275,10 @@ internal fun exceptionKind(error: Throwable): DiagnosticException = when {
 suspend fun diagnosticFailure(error: Throwable, category: CheckFailure? = null) {
     currentCoroutineContext()[DiagnosticSpan]?.failed(error, category)
 }
+internal suspend fun diagnosticNavigationEngine(engine: DiagnosticNavigationEngine) {
+    currentCoroutineContext()[DiagnosticSpan]?.navigationEngine = engine
+}
+
 suspend fun diagnosticMetric(stage: DiagnosticStage, metric: DiagnosticMetric, code: Int) {
     currentCoroutineContext()[DiagnosticSpan]?.event(stage, metric = metric, code = code)
 }
@@ -307,7 +314,7 @@ suspend fun <T> recordDiagnostic(mode: CaptureMode, selected: Boolean, excluded:
     val id = diagnosticId()
     span.checkpoint = {
         val (events, failure, _) = span.snapshot()
-        sink.append(DiagnosticAttempt(attemptId = id, startedAt = now, mode = mode, selected = selected, excluded = excluded, trigger = trigger, watchToken = token, outcome = DiagnosticOutcome.INCOMPLETE, events = events, failure = failure))
+        sink.append(DiagnosticAttempt(attemptId = id, startedAt = now, mode = mode, selected = selected, excluded = excluded, trigger = trigger, watchToken = token, outcome = DiagnosticOutcome.INCOMPLETE, events = events, failure = failure, navigationEngine = span.navigationEngine))
     }
     span.persistCheckpoint()
     var skipped = false
@@ -327,7 +334,7 @@ suspend fun <T> recordDiagnostic(mode: CaptureMode, selected: Boolean, excluded:
                     skipped -> DiagnosticOutcome.SKIPPED
                     else -> DiagnosticOutcome.SUCCESS
                 }
-                withTimeoutOrNull(1_000) { sink.append(DiagnosticAttempt(attemptId = id, startedAt = now, mode = mode, selected = selected, excluded = excluded, trigger = trigger, watchToken = token, outcome = outcome, events = events, failure = failure)) }
+                withTimeoutOrNull(1_000) { sink.append(DiagnosticAttempt(attemptId = id, startedAt = now, mode = mode, selected = selected, excluded = excluded, trigger = trigger, watchToken = token, outcome = outcome, events = events, failure = failure, navigationEngine = span.navigationEngine)) }
             } catch (_: Exception) { /* Local diagnostics must never fail monitoring. */ }
         }
     }
@@ -346,15 +353,7 @@ private fun diagnosticCategory(error: Throwable): CheckFailure = when {
 
     error is TimeoutCancellationException -> CheckFailure.TIMEOUT
 
-    error is com.bernaferrari.changedetection.error.NetworkError -> when (error.code) {
-        401 -> CheckFailure.LOGIN
-        403 -> CheckFailure.ACCESS_DENIED
-        404, 410 -> CheckFailure.NOT_FOUND
-        429 -> CheckFailure.RATE_LIMITED
-        in 500..599 -> CheckFailure.SERVER
-        in 400..499 -> CheckFailure.ACCESS_DENIED
-        else -> CheckFailure.CONNECTION
-    }
+    error is com.bernaferrari.changedetection.error.NetworkError -> error.checkFailure()
 
     error is com.bernaferrari.changedetection.detection.TextRegionException -> CheckFailure.REGION
 

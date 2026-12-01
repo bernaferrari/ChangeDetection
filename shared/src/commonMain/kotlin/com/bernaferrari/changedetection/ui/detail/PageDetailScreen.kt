@@ -579,6 +579,8 @@ private fun failureAdvice(failure: CheckFailure) = when (failure) {
 
     CheckFailure.LOGIN -> Res.string.advice_login
 
+    CheckFailure.BROWSER_VERIFICATION -> Res.string.check_failure_browser_verification_detail
+
     CheckFailure.ACCESS_DENIED -> Res.string.advice_access_denied
 
     // "Usually temporary" would be false comfort: a page that never holds still fails the same way next time.

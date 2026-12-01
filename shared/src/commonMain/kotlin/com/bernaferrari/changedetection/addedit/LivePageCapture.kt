@@ -26,6 +26,7 @@ internal suspend fun captureLivePagePreview(
     withTimeout(90_000) {
         // Source monitoring needs the original HTTP response, rather than the browser's modified DOM.
         if (!reusesLivePageCapture(mode)) return@withTimeout null
+        diagnosticNavigationEngine(DiagnosticNavigationEngine.IN_APP_BROWSER_REUSE)
         val validate = loadedPageCaptureValidator(state, textOnly = mode != CaptureMode.SCREENSHOT)
         validate()
         com.bernaferrari.changedetection.browser.validateBrowserSessionState(url, navigator.readScript(com.bernaferrari.changedetection.browser.RenderedCaptureScripts.SESSION))

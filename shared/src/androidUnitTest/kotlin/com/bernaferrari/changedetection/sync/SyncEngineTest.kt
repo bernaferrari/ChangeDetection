@@ -73,6 +73,20 @@ class SyncEngineTest {
 
     // ========== Content Fetching Tests ==========
 
+    @Test fun `source fetch rejects a challenge page before using its content`() = runTest {
+        mockHttpClient = HttpClient(
+            MockEngine { respond("Verification fixture", HttpStatusCode.Forbidden, headersOf("Cf-Mitigated", "challenge")) },
+        )
+        try {
+            syncEngine = makeSyncEngine()
+            val result = syncEngine.fetchFromServer(createTestSite()) as SyncEngine.FetchResult.Error
+            assertEquals(CheckFailure.BROWSER_VERIFICATION, (result.throwable as NetworkError).checkFailure())
+            assertFalse(result.throwable.toString().contains("Verification fixture"))
+        } finally {
+            mockHttpClient.close()
+        }
+    }
+
     @Test fun `binary responses remain unchanged by text decoding`() = runTest {
         val bytes = byteArrayOf(0, 1, 127, 128.toByte(), 195.toByte(), 255.toByte())
         for (type in listOf("image/png", "application/pdf", "application/octet-stream")) {

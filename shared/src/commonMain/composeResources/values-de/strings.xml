@@ -841,4 +841,6 @@
     <string name="editor_direct_browser_hint">Fehlt Text oder musst du dich anmelden?</string>
     <string name="editor_use_direct_preview">Direkte Vorschau verwenden</string>
     <string name="editor_direct_empty">Die direkte Vorschau enthält keinen lesbaren Text.</string>
+    <string name="check_failure_browser_verification">Browserprüfung erforderlich</string>
+    <string name="check_failure_browser_verification_detail">Die Website verlangt eine Browserprüfung. Change Detection kann diese Prüfung nicht im Hintergrund abschließen.</string>
 </resources>
