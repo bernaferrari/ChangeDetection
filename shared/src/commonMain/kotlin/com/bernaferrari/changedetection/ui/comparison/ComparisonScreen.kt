@@ -4,22 +4,16 @@ package com.bernaferrari.changedetection.ui.comparison
 
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.ToggleButton
-import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.SpanStyle
 
-import androidx.compose.material.icons.automirrored.rounded.Article
-import androidx.compose.material.icons.automirrored.rounded.Notes
-import androidx.compose.material.icons.rounded.Difference
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Update
 import androidx.compose.material.icons.rounded.ViewAgenda
 import androidx.compose.material.icons.outlined.Description
-import androidx.compose.material.icons.rounded.Code
 import androidx.compose.material3.FilledIconToggleButton
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.ui.semantics.role
@@ -41,6 +35,8 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -80,9 +76,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material3.FloatingToolbarDefaults
-import androidx.compose.material3.HorizontalFloatingToolbar
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
@@ -109,7 +102,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.bernaferrari.changedetection.util.formatTimestamp
 import com.bernaferrari.changedetection.util.formatTime
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import com.bernaferrari.changedetection.ui.kit.friendlyDay
 import androidx.compose.ui.draw.clip
@@ -490,10 +482,10 @@ private fun SavedVersionHeader(snap: Snap, modes: List<ComparisonMode>, mode: Co
 @Composable
 private fun ReaderHeader(modes: List<ComparisonMode>, mode: ComparisonMode, onMode: (ComparisonMode) -> Unit, versions: @Composable (Modifier) -> Unit) {
     androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
-        if (maxWidth < 480.dp || LocalDensity.current.fontScale > 1.3f) {
+        if (maxWidth < 600.dp || LocalDensity.current.fontScale > 1.3f) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 versions(Modifier.fillMaxWidth())
-                if (modes.size > 1) ModeSwitcher(modes, mode, onMode)
+                if (modes.size > 1) ModeSwitcher(modes, mode, onMode, Modifier.fillMaxWidth())
             }
         } else {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -546,115 +538,75 @@ private fun VersionPill(label: String, description: String, onClick: (() -> Unit
     }
 }
 
-/** Name the active view and keep the other modes available in one tap. */
+/** Keep mode names visible without changing button positions when the reader switches views. */
 @Composable
-private fun ModeSwitcher(modes: List<ComparisonMode>, selected: ComparisonMode, onSelect: (ComparisonMode) -> Unit) {
-    Row(Modifier.widthIn(max = 360.dp).selectableGroup(), horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween)) {
+private fun ModeSwitcher(
+    modes: List<ComparisonMode>,
+    selected: ComparisonMode,
+    onSelect: (ComparisonMode) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(modifier.widthIn(max = 360.dp).selectableGroup(), horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween)) {
         modes.forEachIndexed { index, mode ->
             val label = modeLabel(mode)
             ToggleButton(
                 checked = mode == selected,
                 onCheckedChange = { if (it) onSelect(mode) },
-                modifier = (if (mode == selected) Modifier.weight(1f, fill = false) else Modifier.width(52.dp)).heightIn(min = 52.dp).semantics {
+                modifier = Modifier.weight(1f).heightIn(min = 52.dp).semantics {
                     role = Role.RadioButton
                     this.selected = mode == selected
                     contentDescription = label
                 },
-                shapes = when {
-                    modes.size == 1 -> ToggleButtonDefaults.shapesFor(ToggleButtonDefaults.size)
-                    index == 0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
-                    index == modes.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
+                shapes = when (index) {
+                    0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
+                    modes.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
                     else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
                 },
                 colors = com.bernaferrari.changedetection.ui.kit.connectedToggleColors(),
-                contentPadding = PaddingValues(0.dp),
+                contentPadding = PaddingValues(horizontal = 6.dp, vertical = 8.dp),
             ) {
-                if (mode == selected) {
-                    Text(label, Modifier.padding(horizontal = 12.dp), style = MaterialTheme.typography.labelLarge)
-                } else {
-                    Icon(modeIcon(mode), null, Modifier.size(22.dp))
-                }
+                Text(label, style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center)
             }
         }
     }
-}
-
-private fun modeIcon(mode: ComparisonMode): androidx.compose.ui.graphics.vector.ImageVector = when (mode) {
-    ComparisonMode.Text, ComparisonMode.ImageChanges -> Icons.Rounded.Difference
-    ComparisonMode.Html, ComparisonMode.ImageDiff -> Icons.AutoMirrored.Rounded.Article
-    ComparisonMode.Source -> Icons.Rounded.Code
-    ComparisonMode.ImageSwipe -> ModeIcons.Slider
-    ComparisonMode.SavedText -> Icons.AutoMirrored.Rounded.Notes
 }
 
 @Composable
 private fun ReaderBar(reader: ChangeCursor, showNav: Boolean, canMarkRead: Boolean, onMarkRead: () -> Unit) {
     val scope = rememberCoroutineScope()
-    val markRead = stringResource(Res.string.mark_read_short)
-    // The M3 Expressive floating toolbar: stepping through changes in a vibrant pill, Mark read as its FAB.
-    // Mark read alone is a labelled extended FAB, the same colour, so the action reads the same in every mode.
-    Box(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 12.dp), contentAlignment = Alignment.Center) {
-        if (!showNav) {
+    Surface(color = MaterialTheme.colorScheme.surfaceContainerLow) {
+        FlowRow(
+            Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+            itemVerticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (showNav) {
+                Surface(shape = CircleShape, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        IconButton(onClick = { scope.launch { reader.go(-1) } }, enabled = reader.current > 0) {
+                            Icon(Icons.Rounded.KeyboardArrowUp, stringResource(Res.string.reader_previous))
+                        }
+                        val position = stringResource(Res.string.reader_position, reader.current + 1, reader.changeCount)
+                        Text(
+                            position,
+                            Modifier.widthIn(max = 140.dp).padding(horizontal = 4.dp),
+                            style = MaterialTheme.typography.labelLarge,
+                            textAlign = TextAlign.Center,
+                        )
+                        IconButton(onClick = { scope.launch { reader.go(1) } }, enabled = reader.current < reader.changeCount - 1) {
+                            Icon(Icons.Rounded.KeyboardArrowDown, stringResource(Res.string.reader_next))
+                        }
+                    }
+                }
+            }
             if (canMarkRead) {
-                ExtendedFloatingActionButton(
-                    onClick = onMarkRead,
-                    modifier = Modifier.semantics { contentDescription = markRead },
-                    icon = { Icon(Icons.Rounded.Check, null) },
-                    text = { Text(markRead) },
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary,
-                    elevation = readerFabElevation(),
-                )
-            }
-            return@Box
-        }
-        val compact = LocalDensity.current.fontScale > 1.3f
-        // An explicit row: without a FAB the toolbar stacks its content instead of laying it out in a line.
-        val toolbar: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit = {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = { scope.launch { reader.go(-1) } }, enabled = reader.current > 0) {
-                    Icon(Icons.Rounded.KeyboardArrowUp, stringResource(Res.string.reader_previous))
-                }
-                val position = stringResource(Res.string.reader_position, reader.current + 1, reader.changeCount)
-                Text(
-                    if (compact) "${reader.current + 1} / ${reader.changeCount}" else position,
-                    Modifier.padding(horizontal = 4.dp).semantics { contentDescription = position },
-                    maxLines = 1,
-                    style = MaterialTheme.typography.labelLarge,
-                    textAlign = TextAlign.Center,
-                )
-                IconButton(onClick = { scope.launch { reader.go(1) } }, enabled = reader.current < reader.changeCount - 1) {
-                    Icon(Icons.Rounded.KeyboardArrowDown, stringResource(Res.string.reader_next))
+                Button(onClick = onMarkRead, modifier = Modifier.heightIn(min = 48.dp)) {
+                    Icon(Icons.Rounded.Check, null, Modifier.size(ButtonDefaults.IconSize))
+                    Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+                    Text(stringResource(Res.string.mark_read_short))
                 }
             }
-        }
-        if (canMarkRead) {
-            HorizontalFloatingToolbar(
-                expanded = true,
-                floatingActionButton = {
-                    androidx.compose.material3.FloatingActionButton(
-                        onClick = onMarkRead,
-                        containerColor = MaterialTheme.colorScheme.primary,
-                        contentColor = MaterialTheme.colorScheme.onPrimary,
-                        elevation = readerFabElevation(),
-                    ) { Icon(Icons.Rounded.Check, markRead) }
-                },
-                colors = FloatingToolbarDefaults.vibrantFloatingToolbarColors(),
-                // As tall as the FAB beside it (the default 64dp bar towers over the 56dp button).
-                modifier = Modifier.height(56.dp),
-                content = toolbar,
-            )
-        } else {
-            HorizontalFloatingToolbar(expanded = true, colors = FloatingToolbarDefaults.vibrantFloatingToolbarColors(), modifier = Modifier.height(56.dp), content = toolbar)
         }
     }
 }
-
-/** The reader's FAB floats at the toolbar's own with-FAB level, so the pair (and Mark read alone) sit at one height. */
-@Composable
-private fun readerFabElevation() = androidx.compose.material3.FloatingActionButtonDefaults.elevation(
-    defaultElevation = FloatingToolbarDefaults.ContainerExpandedElevationWithFab,
-    pressedElevation = FloatingToolbarDefaults.ContainerExpandedElevationWithFab,
-    focusedElevation = FloatingToolbarDefaults.ContainerExpandedElevationWithFab,
-    hoveredElevation = FloatingToolbarDefaults.ContainerExpandedElevationWithFab,
-)

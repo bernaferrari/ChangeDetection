@@ -404,9 +404,6 @@
     <string name="home_watch_page">Pantau halaman</string>
     <string name="home_pages">Halaman</string>
     <string name="home_nothing_new">Tidak ada yang baru</string>
-    <plurals name="home_new_changes">
-        <item quantity="other">%1$d perubahan baru</item>
-    </plurals>
     <plurals name="home_checking">
         <item quantity="other">Memeriksa %1$d halaman…</item>
     </plurals>
@@ -537,13 +534,12 @@
     <string name="mode_default">Aplikasi default</string>
     <string name="mode_text">Teks</string>
     <string name="mode_code">Kode</string>
-    <string name="detail_how_often">App check jadwal</string>
+    <string name="detail_how_often">Jadwal pemeriksaan aplikasi</string>
     <string name="detail_notify">Pemberitahukan Saya</string>
     <string name="detail_paused">Pemeriksaan istirahat</string>
     <string name="detail_paused_body">Sejarah disimpan selama istirahat</string>
     <string name="detail_last_success">Pemeriksaan yang berhasil terakhir: %1$s</string>
     <string name="detail_fix_settings">Tetap seting</string>
-    <string name="detail_check_less">Periksa lebih sering</string>
     <string name="advice_temporary">Situs ini sibuk atau turun. ini biasanya sementara; kami akan terus mencoba.</string>
     <string name="advice_connection">Anda tidak bisa terhubung ke halaman ini. periksa alamat halaman dan koneksi Anda, kemudian coba lagi.</string>
     <string name="advice_login">Pemeriksaan langsung tidak dapat menggunakan sesi masuk browser. Masuk melalui browser aplikasi dan simpan halaman dari sana.</string>
@@ -811,4 +807,8 @@
     <string name="check_failure_browser_verification">Verifikasi browser diperlukan</string>
     <string name="check_failure_browser_verification_detail">Situs meminta browser memverifikasi akses. Change Detection tidak dapat menyelesaikan verifikasi ini di latar belakang.</string>
     <string name="use_browser_text">Gunakan teks browser</string>
+    <string name="home_all_pages_paused">Semua halaman dijeda</string>
+    <plurals name="home_pages_with_changes">
+        <item quantity="other">%1$d halaman dengan perubahan</item>
+    </plurals>
 </resources>

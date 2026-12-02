@@ -26,6 +26,7 @@ import com.bernaferrari.changedetection.PlatformActions
 import com.bernaferrari.changedetection.background.MonitoringManager
 import com.bernaferrari.changedetection.background.MonitoringSchedule
 import com.bernaferrari.changedetection.di.ChangeDetectionKoinApp
+import com.bernaferrari.changedetection.error.CheckFailure
 import com.bernaferrari.changedetection.repo.CaptureMode
 import com.bernaferrari.changedetection.repo.Site
 import com.bernaferrari.changedetection.repo.Snap
@@ -56,7 +57,7 @@ import org.koin.plugin.module.dsl.startKoin
 class DesignReviewTest {
     /** Repeatable README captures of the real shared app UI; all page content is local sample data. */
     @Test fun readmeTour() = withApp(dark = false, seed = true, cleanFixtures = true) {
-        waitForText("new changes", substring = true)
+        waitForText("pages with changes", substring = true)
         // The screenshot card's crops are in place once their After tag shows.
         waitForText("After", timeout = 15_000)
         shot("readme-home")
@@ -87,6 +88,31 @@ class DesignReviewTest {
         shot("readme-turbo")
     }
 
+    @Test fun failedManualCheckOnPausedPageDoesNotLookHealthy() = withApp(dark = false, seed = false, prepare = { db ->
+        val page = Site("Paused page", "https://paused.example", System.currentTimeMillis(), "", "paused", 0 to 0)
+        db.siteDao().insertSite(page.copy(isSyncEnabled = false, isSuccessful = false, lastFailureCode = CheckFailure.TIMEOUT.name, failureCount = 1))
+    }) {
+        waitForTag("home-list")
+        onNodeWithText("All pages paused").assertIsDisplayed()
+        onAllNodesWithText("Checked", substring = true).assertCountEquals(0)
+        onNodeWithText("Paused page").performClick()
+        waitForTag("page-details")
+        onNodeWithText("Paused · history is kept").assertIsDisplayed()
+        onNodeWithText("Check timed out").assertIsDisplayed()
+        onNodeWithText("Retry").assertIsEnabled()
+    }
+
+    @Test fun selectingAnUnreadCardKeepsItInTheFeed() = withApp(dark = false, seed = true, cleanFixtures = true) {
+        val list = onNodeWithTag("home-list", useUnmergedTree = true)
+        // Find the lazy list itself while Home's navigation transition settles.
+        waitUntil(timeoutMillis = 30_000) { onAllNodesWithTag("home-list", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+        list.performScrollToKey("card-fellowship")
+        onNodeWithText("Fellowship guide").performTouchInput { longClick() }
+        waitForLabel("1 page selected")
+        list.performScrollToKey("card-fellowship")
+        onNodeWithText("Fellowship guide").assertIsSelected().assertIsDisplayed()
+    }
+
     @Test fun lightTour() = tour(dark = false)
 
     /** Fast loop for visual work: the main screens in light and dark, each step independent. */
@@ -103,7 +129,7 @@ class DesignReviewTest {
                     if (onAllNodesWithTag("home-list").fetchSemanticsNodes().isEmpty()) onNodeWithText("Home").performClick()
                     waitForTag("home-list")
                 }
-                waitForText("new changes", substring = true)
+                waitForText("pages with changes", substring = true)
                 waitForText("Only the order changed", timeout = 15_000)
                 step("01-home") {}
                 step("02-home-pages") { openHomeSection("row-exam") }
@@ -176,7 +202,7 @@ class DesignReviewTest {
     @Test fun largeTextTour() = tour(dark = true, fontScale = 1.8f)
 
     @Test fun wideReview() = withApp(dark = false, seed = true, width = 1680, height = 1050, density = 1.25f) {
-        waitForText("new changes", substring = true)
+        waitForText("pages with changes", substring = true)
         shot("wide-01-home")
         openHomeSection("row-fellowship")
         onAllNodesWithText("Fellowship guide").onLast().performClick()
@@ -204,7 +230,7 @@ class DesignReviewTest {
         } else {
             ""
         }
-        waitForText("new changes", substring = true)
+        waitForText("pages with changes", substring = true)
         waitForText("Only the order changed", timeout = 15_000)
         shot("${p}01-home")
         // Search marks why each result matched: in the name, or in the address when only that matches.
@@ -335,7 +361,7 @@ class DesignReviewTest {
 
     private var fixtureUrl = ""
 
-    private fun withApp(dark: Boolean, seed: Boolean, cleanFixtures: Boolean = false, fontScale: Float = 1f, width: Int = WIDTH_PX, height: Int = HEIGHT_PX, density: Float = DENSITY, block: ComposeUiTest.() -> Unit) {
+    private fun withApp(dark: Boolean, seed: Boolean, cleanFixtures: Boolean = false, fontScale: Float = 1f, width: Int = WIDTH_PX, height: Int = HEIGHT_PX, density: Float = DENSITY, prepare: suspend (ChangeDatabase) -> Unit = {}, block: ComposeUiTest.() -> Unit) {
         val server = com.sun.net.httpserver.HttpServer.create(java.net.InetSocketAddress("127.0.0.1", 0), 0)
         server.createContext("/open-call") { exchange ->
             val bytes = String(fellowship("30 November", "€22,000")).encodeToByteArray()
@@ -364,6 +390,7 @@ class DesignReviewTest {
                     it[MonitoringSchedule.ENABLED] = true
                 }
                 if (seed) seedFixtures(db, koin.get(), cleanFixtures)
+                prepare(db)
             }
             // Screenshot tours include real rendering and disk I/O. Use their configured deadline for the whole tour.
             DesktopComposeUiTest(

@@ -85,7 +85,7 @@ class LocalizationTest {
                 assertEquals(12, getStringArray(Res.array.month_names).size)
             }
             Locale.setDefault(Locale.CHINESE)
-            assertEquals("0 changes uses other in Chinese", "0 处新变化", getPluralString(Res.plurals.home_new_changes, 0, 0))
+            assertEquals("0 pages uses other in Chinese", "0 个页面有变化", getPluralString(Res.plurals.home_pages_with_changes, 0, 0))
         } finally {
             Locale.setDefault(previous)
         }
@@ -119,7 +119,7 @@ class LocalizationTest {
                 Locale.setDefault(Locale.forLanguageTag(language))
                 val number = localizedInteger(12)
                 assertTrue(getString(Res.string.comparison_passage_position, 12, 45).contains(number))
-                assertTrue(getPluralString(Res.plurals.home_new_changes, 12, 12).contains(number))
+                assertTrue(getPluralString(Res.plurals.home_pages_with_changes, 12, 12).contains(number))
                 val page = "Studio Display 2026 · https://apple.com/2026"
                 assertTrue(getString(Res.string.alert_title, page).contains(page))
                 assertTrue(getString(Res.string.home_deleted_many).contains("%1\$d"))
@@ -191,9 +191,9 @@ class LocalizationTest {
                 )
             }
             Locale.setDefault(Locale.forLanguageTag("ru"))
-            assertEquals("1 новое изменение", getPluralString(Res.plurals.home_new_changes, 1, 1))
-            assertEquals("2 новых изменения", getPluralString(Res.plurals.home_new_changes, 2, 2))
-            assertEquals("5 новых изменений", getPluralString(Res.plurals.home_new_changes, 5, 5))
+            assertEquals("1 страница с изменениями", getPluralString(Res.plurals.home_pages_with_changes, 1, 1))
+            assertEquals("2 страницы с изменениями", getPluralString(Res.plurals.home_pages_with_changes, 2, 2))
+            assertEquals("5 страниц с изменениями", getPluralString(Res.plurals.home_pages_with_changes, 5, 5))
             Locale.setDefault(Locale.forLanguageTag("ar"))
             assertEquals("قبل ${localizedInteger(3)} أيام", getPluralString(Res.plurals.logs_days_ago, 3, 3))
             assertEquals("قبل ${localizedInteger(12)} يومًا", getPluralString(Res.plurals.logs_days_ago, 12, 12))

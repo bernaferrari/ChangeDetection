@@ -437,12 +437,6 @@
     <string name="home_watch_page">Следить за страницей</string>
     <string name="home_pages">Страницы</string>
     <string name="home_nothing_new">Ничего нового</string>
-    <plurals name="home_new_changes">
-        <item quantity="one">%1$d новое изменение</item>
-        <item quantity="few">%1$d новых изменения</item>
-        <item quantity="many">%1$d новых изменений</item>
-        <item quantity="other">%1$d новых изменений</item>
-    </plurals>
     <plurals name="home_checking">
         <item quantity="one">Проверяется %1$d страница…</item>
         <item quantity="few">Проверяются %1$d страницы…</item>
@@ -606,13 +600,12 @@
     <string name="mode_default">App дефолт</string>
     <string name="mode_text">Текст</string>
     <string name="mode_code">Код</string>
-    <string name="detail_how_often">App Check график</string>
+    <string name="detail_how_often">Расписание проверок приложения</string>
     <string name="detail_notify">Уведомить меня</string>
     <string name="detail_paused">Перерыв проверка</string>
     <string name="detail_paused_body">История сохраняется во время перерыва</string>
     <string name="detail_last_success">Последний успешный чек: %1$s</string>
     <string name="detail_fix_settings">Фиксированные настройки</string>
-    <string name="detail_check_less">Проверьте реже</string>
     <string name="advice_temporary">Сайт занят или упал. это обычно временное; мы будем продолжать стараться.</string>
     <string name="advice_connection">Проверьте адрес страницы и связь, а затем попробуйте еще раз.</string>
     <string name="advice_login">Прямая проверка не использует сеанс браузера. Войдите на сайт в браузере приложения и сохраните страницу там.</string>
@@ -907,4 +900,11 @@
     <string name="check_failure_browser_verification">Требуется проверка браузера</string>
     <string name="check_failure_browser_verification_detail">Сайт попросил браузер подтвердить доступ. Change Detection не может выполнить эту проверку в фоновом режиме.</string>
     <string name="use_browser_text">Использовать текст из браузера</string>
+    <string name="home_all_pages_paused">Все страницы на паузе</string>
+    <plurals name="home_pages_with_changes">
+        <item quantity="one">%1$d страница с изменениями</item>
+        <item quantity="few">%1$d страницы с изменениями</item>
+        <item quantity="many">%1$d страниц с изменениями</item>
+        <item quantity="other">%1$d страницы с изменениями</item>
+    </plurals>
 </resources>

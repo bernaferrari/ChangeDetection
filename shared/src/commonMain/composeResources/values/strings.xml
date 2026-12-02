@@ -434,10 +434,6 @@
     <string name="home_watch_page">Watch a page</string>
     <string name="home_pages">Pages</string>
     <string name="home_nothing_new">Nothing new</string>
-    <plurals name="home_new_changes">
-        <item quantity="one">%1$d new change</item>
-        <item quantity="other">%1$d new changes</item>
-    </plurals>
     <plurals name="home_checking">
         <item quantity="one">Checking %1$d page…</item>
         <item quantity="other">Checking %1$d pages…</item>
@@ -585,7 +581,6 @@
     <string name="detail_paused_body">History is kept while paused</string>
     <string name="detail_last_success">Last successful check: %1$s</string>
     <string name="detail_fix_settings">Fix settings</string>
-    <string name="detail_check_less">Check less often</string>
     <string name="advice_temporary">The site is busy or down. This is usually temporary; we’ll keep trying.</string>
     <string name="advice_connection">Could not connect to this page. Check the page address and your connection, then try again.</string>
     <string name="advice_login">Direct checks cannot use a browser sign-in. Sign in inside the app and save the page from its browser.</string>

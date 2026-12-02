@@ -93,6 +93,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bernaferrari.changedetection.background.MonitoringSchedule
 import com.bernaferrari.changedetection.background.TurboState
+import com.bernaferrari.changedetection.background.MonitoringExecution
 import com.bernaferrari.changedetection.background.monitoringCapabilities
 import com.bernaferrari.changedetection.error.CheckFailure
 import com.bernaferrari.changedetection.error.textMayWork
@@ -339,7 +340,8 @@ private fun DetailList(
 ) {
     val site = item.site
     val paused = !site.isSyncEnabled
-    val failing = !paused && !site.isSuccessful
+    // A manual check can fail while automatic checks for this page are paused.
+    val failing = !site.isSuccessful
     LazyColumn(
         Modifier.widthIn(max = 720.dp).fillMaxSize().testTag("page-details"),
         contentPadding = PaddingValues(bottom = 32.dp),
@@ -390,7 +392,7 @@ private fun DetailList(
                             else -> stringResource(Res.string.detail_status_checked_manual, getRelativeTimeLabel(site.timestamp).replaceFirstChar { it.lowercase() })
                         },
                         style = MaterialTheme.typography.labelLarge,
-                        color = if (failing) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = if (failing && !paused) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
                 if (failing) {
@@ -506,9 +508,11 @@ private fun DetailList(
 /** What went wrong, how long it has been going on, and the one thing most likely to fix it. */
 @Composable
 internal fun FailureCallout(failure: CheckFailure, lastSuccess: Long?, failedInARow: Int, checking: Boolean, onCheck: () -> Unit, onOpenUrl: () -> Unit, onEdit: () -> Unit, onSchedule: () -> Unit, onSignIn: (() -> Unit)? = onEdit) {
+    val canChangeSchedule = monitoringCapabilities.execution != MonitoringExecution.Unavailable
     Callout(
         title = checkFailureTitle(failure.name),
         body = stringResource(if (failure == CheckFailure.LOGIN && onSignIn == null) Res.string.text_http_capability_note else failureAdvice(failure)) +
+            (if (failure == CheckFailure.RATE_LIMITED && canChangeSchedule) "\n" + stringResource(Res.string.checks_own_schedule_note) else "") +
             (lastSuccess?.let { "\n" + stringResource(Res.string.detail_last_success, friendlyDateTime(it)) } ?: "") +
             // One failed check is an event; a run of them is a page that is no longer being watched.
             (if (failedInARow > 1) "\n" + stringResource(Res.string.detail_failed_in_a_row, failedInARow) else ""),
@@ -521,7 +525,9 @@ internal fun FailureCallout(failure: CheckFailure, lastSuccess: Long?, failedInA
                 CheckFailure.REGION, CheckFailure.MULTIPLE_VISUAL_REGIONS, CheckFailure.CONTENT, CheckFailure.CONTENT_TOO_LARGE, CheckFailure.CAPTURE_UNAVAILABLE ->
                     Button(onClick = onEdit) { Text(stringResource(Res.string.detail_fix_settings)) }
 
-                CheckFailure.RATE_LIMITED -> Button(onClick = onSchedule) { Text(stringResource(Res.string.detail_check_less)) }
+                CheckFailure.RATE_LIMITED -> if (canChangeSchedule) {
+                    Button(onClick = onSchedule) { Text(stringResource(Res.string.detail_how_often)) }
+                }
 
                 CheckFailure.LOGIN -> if (onSignIn != null) Button(onClick = onSignIn) { Text(stringResource(Res.string.detail_sign_in)) }
 

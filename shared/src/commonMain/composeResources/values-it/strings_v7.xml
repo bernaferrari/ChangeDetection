@@ -153,4 +153,9 @@
     <string name="check_failure_browser_verification">Verifica del browser richiesta</string>
     <string name="check_failure_browser_verification_detail">Il sito ha chiesto al browser di verificare l’accesso. Change Detection non può completare la verifica in background.</string>
     <string name="use_browser_text">Usa il testo del browser</string>
+    <string name="home_all_pages_paused">Tutte le pagine sono in pausa</string>
+    <plurals name="home_pages_with_changes">
+        <item quantity="one">%1$d pagina con modifiche</item>
+        <item quantity="other">%1$d pagine con modifiche</item>
+    </plurals>
 </resources>

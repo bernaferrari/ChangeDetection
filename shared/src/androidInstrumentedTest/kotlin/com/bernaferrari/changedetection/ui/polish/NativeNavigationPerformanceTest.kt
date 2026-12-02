@@ -154,7 +154,7 @@ class NativeNavigationPerformanceTest {
                 }
                 error("Visible $text node not found")
             }
-            waitNode("new changes", false)
+            waitNode("pages with changes", false)
             if (capture) {
                 server = TestPageServer(200, "<body><h1>Concurrent check</h1><div style='height:5000px;background:#ddd'>Page content</div></body>")
                 val url = requireNotNull(server).url
@@ -197,7 +197,7 @@ class NativeNavigationPerformanceTest {
                 val totals = window.map { it[1] / 1_000_000.0 }.sorted()
                 println("NATIVE_NAV $label index=$index accessibilityTitleMs=${(accessibleAt - start) / 1_000_000.0} firstFrameMs=${window.firstOrNull()?.let { (it[0] - start) / 1_000_000.0 }} frames=${window.size} p95Ms=${totals.getOrNull((totals.size * 0.95).toInt().coerceAtMost(totals.lastIndex.coerceAtLeast(0)))} maxMs=${totals.lastOrNull()} maxQueueMs=${window.maxOfOrNull { it[2] / 1_000_000.0 }} maxLayoutMs=${window.maxOfOrNull { it[3] / 1_000_000.0 }} maxDrawMs=${window.maxOfOrNull { it[4] / 1_000_000.0 }} maxSyncMs=${window.maxOfOrNull { it[5] / 1_000_000.0 }} maxGpuMs=${window.maxOfOrNull { it[6] / 1_000_000.0 }}")
                 tap(homeBounds)
-                waitNode("new changes", false)
+                waitNode("pages with changes", false)
                 Thread.sleep(400)
             }
             captureJob?.let {

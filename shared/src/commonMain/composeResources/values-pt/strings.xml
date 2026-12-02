@@ -434,10 +434,6 @@
     <string name="home_watch_page">Monitorar uma página</string>
     <string name="home_pages">Páginas</string>
     <string name="home_nothing_new">Nenhuma novidade</string>
-    <plurals name="home_new_changes">
-        <item quantity="one">%1$d nova alteração</item>
-        <item quantity="other">%1$d novas alterações</item>
-    </plurals>
     <plurals name="home_checking">
         <item quantity="one">Verificando %1$d página…</item>
         <item quantity="other">Verificando %1$d páginas…</item>
@@ -585,7 +581,6 @@
     <string name="detail_paused_body">O histórico é preservado durante a pausa</string>
     <string name="detail_last_success">Última verificação bem-sucedida: %1$s</string>
     <string name="detail_fix_settings">Ajustar configurações</string>
-    <string name="detail_check_less">Verificar com menos frequência</string>
     <string name="advice_temporary">O site está ocupado ou fora do ar. Isso costuma ser temporário; continuaremos tentando.</string>
     <string name="advice_connection">Não foi possível conectar a esta página. Confira o endereço e a conexão e tente novamente.</string>
     <string name="advice_login">As verificações diretas não usam a sessão do navegador. Entre pelo navegador do app e salve a página por ele.</string>

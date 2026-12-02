@@ -368,10 +368,6 @@
     <string name="home_watch_page">पेज की निगरानी करें</string>
     <string name="home_pages">पेज</string>
     <string name="home_nothing_new">कुछ नया नहीं</string>
-    <plurals name="home_new_changes">
-        <item quantity="one">%1$d नया बदलाव</item>
-        <item quantity="other">%1$d नए बदलाव</item>
-    </plurals>
     <plurals name="home_checking">
         <item quantity="one">%1$d पेज जाँचा जा रहा है…</item>
         <item quantity="other">%1$d पेज जाँचे जा रहे हैं…</item>
@@ -519,7 +515,6 @@
     <string name="detail_paused_body">रुकने पर भी इतिहास रहेगा</string>
     <string name="detail_last_success">आखिरी सफल जाँच: %1$s</string>
     <string name="detail_fix_settings">सेटिंग ठीक करें</string>
-    <string name="detail_check_less">कम बार जाँचें</string>
     <string name="advice_temporary">वेबसाइट व्यस्त या बंद है। यह अक्सर अस्थायी होता है; हम कोशिश करते रहेंगे।</string>
     <string name="advice_connection">इस पेज से कनेक्ट नहीं हो सका। पेज का पता और अपना कनेक्शन जाँचें, फिर दोबारा कोशिश करें।</string>
     <string name="advice_login">सीधी जाँच ब्राउज़र के लॉग इन का इस्तेमाल नहीं कर सकती। ऐप के ब्राउज़र में लॉग इन करें और वहीं से पेज सेव करें।</string>
@@ -844,4 +839,9 @@
     <string name="check_failure_browser_verification">ब्राउज़र की पुष्टि ज़रूरी है</string>
     <string name="check_failure_browser_verification_detail">साइट ने ब्राउज़र से पहुँच की पुष्टि करने को कहा है। Change Detection बैकग्राउंड में यह पुष्टि नहीं कर सकता।</string>
     <string name="use_browser_text">ब्राउज़र का टेक्स्ट इस्तेमाल करें</string>
+    <string name="home_all_pages_paused">सभी पेज रुके हुए हैं</string>
+    <plurals name="home_pages_with_changes">
+        <item quantity="one">%1$d पेज में बदलाव</item>
+        <item quantity="other">%1$d पेजों में बदलाव</item>
+    </plurals>
 </resources>

@@ -237,9 +237,9 @@ fun HomeScreen(
             }
         }
     }
-    val unread = filtered.filter { !it.site.isRead && it.snap != null && it.snapshotCount > 1 }.sortedByDescending { it.snap?.timestamp ?: 0 }
+    val unread = all.orEmpty().filter { !it.site.isRead && it.snap != null && it.snapshotCount > 1 }.sortedByDescending { it.snap?.timestamp ?: 0 }
     var showPages by rememberSaveable { mutableStateOf(false) }
-    val showUnread = unread.isNotEmpty() && !showPages && !searching && !selecting
+    val showUnread = unread.isNotEmpty() && !showPages && !searching
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(state = topBarState)
 
     Scaffold(
@@ -294,7 +294,7 @@ fun HomeScreen(
 
                     TopMode.Normal -> HomeTopBar(
                         rows = all,
-                        unreadCount = all.orEmpty().count { !it.site.isRead && it.snap != null && it.snapshotCount > 1 },
+                        unreadCount = unread.size,
                         checking = loading.size,
                         turboAvailable = monitoringCapabilities.turbo && !all.isNullOrEmpty(),
                         onTurbo = { if (turbo.isActive) onOpenTurbo() else onSetUpTurbo(emptySet()) },
@@ -347,7 +347,7 @@ fun HomeScreen(
                             )
                         }
                     }
-                    if (unread.isNotEmpty() && !searching && !selecting) {
+                    if (unread.isNotEmpty() && !searching) {
                         item(key = "home-filter") {
                             androidx.compose.foundation.layout.FlowRow(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 FilterChip(selected = showUnread, onClick = { showPages = false }, label = { Text(stringResource(Res.string.home_unread_changes)) }, modifier = Modifier.testTag("home-unread"))
@@ -364,12 +364,11 @@ fun HomeScreen(
                                 onOpen = { if (selecting) selection = selection.toggle(row.site.id) else onOpenChange(row.site.id, row.snap?.snapId) },
                                 onLongPress = { selection = selection.toggle(row.site.id) },
                                 onMarkRead = { viewModel.markRead(row) },
-                                query = if (searching) query else "",
                                 modifier = Modifier.animateItem().padding(horizontal = 16.dp, vertical = 6.dp),
                             )
                         }
                     }
-                    if (unread.isEmpty() || searching || selecting) {
+                    if (unread.isEmpty() || searching) {
                         item(key = "pages-header") {
                             SectionHeader(
                                 title = stringResource(Res.string.home_pages),
@@ -499,8 +498,10 @@ private fun HomeTopBar(
         TopAppBarDefaults.LargeFlexibleAppBarWithSubtitleExpandedHeight
     }
     val checkAllLabel = stringResource(Res.string.refresh_all)
-    val failing = pages.count { it.site.isSyncEnabled && !it.site.isSuccessful }
-    val lastCheck = pages.maxOfOrNull { it.site.timestamp }?.takeIf { it > 0 }
+    val active = pages.filter { it.site.isSyncEnabled }
+    val failing = active.count { !it.site.isSuccessful }
+    // Only a successful check or a saved version can establish that monitoring worked.
+    val lastSuccess = active.mapNotNull { it.site.lastSuccessfulCheck ?: it.snap?.timestamp }.maxOrNull()?.takeIf { it > 0 }
     if (rows != null && pages.isEmpty()) {
         TopAppBar(
             title = {},
@@ -520,7 +521,9 @@ private fun HomeTopBar(
 
                     pages.isEmpty() -> AnnotatedString(stringResource(Res.string.app_name))
 
-                    unreadCount > 0 -> highlightedCount(pluralStringResource(Res.plurals.home_new_changes, unreadCount, unreadCount), unreadCount)
+                    unreadCount > 0 -> highlightedCount(pluralStringResource(Res.plurals.home_pages_with_changes, unreadCount, unreadCount), unreadCount)
+
+                    failing > 0 || lastSuccess == null -> AnnotatedString(stringResource(Res.string.home_pages))
 
                     else -> AnnotatedString(stringResource(Res.string.home_nothing_new))
                 },
@@ -541,7 +544,9 @@ private fun HomeTopBar(
                         failing > 0 -> MaterialTheme.colorScheme.error to pluralStringResource(Res.plurals.home_failing, failing, failing)
 
                         // The page count is already in the Pages section; this line answers "is it working?".
-                        lastCheck != null -> MaterialTheme.marks.healthy to stringResource(Res.string.home_status_checked, getRelativeTimeLabel(lastCheck).replaceFirstChar { it.lowercase() })
+                        active.isEmpty() -> MaterialTheme.colorScheme.outline to stringResource(Res.string.home_all_pages_paused)
+
+                        lastSuccess != null -> MaterialTheme.marks.healthy to stringResource(Res.string.home_status_checked, getRelativeTimeLabel(lastSuccess).replaceFirstChar { it.lowercase() })
 
                         else -> MaterialTheme.colorScheme.outline to stringResource(Res.string.home_status_first_check)
                     }
@@ -561,7 +566,9 @@ private fun HomeTopBar(
             }
         },
         actions = {
-            if (pages.isNotEmpty()) IconButton(onClick = onAdd) { Icon(Icons.Rounded.Add, stringResource(Res.string.add_site)) }
+            if (pages.isNotEmpty()) {
+                FilledTonalIconButton(onClick = onAdd) { Icon(Icons.Rounded.Add, stringResource(Res.string.add_site)) }
+            }
             if (turboAvailable) {
                 IconButton(onClick = onTurbo) { Icon(Icons.Rounded.Bolt, stringResource(Res.string.turbo_mode)) }
             }
@@ -690,8 +697,6 @@ private fun ChangeCard(
     onOpen: () -> Unit,
     onLongPress: () -> Unit,
     onMarkRead: () -> Unit,
-    /** The search being typed; matches are highlighted in the name and address. */
-    query: String = "",
     modifier: Modifier = Modifier,
 ) {
     val preview = rememberLatestPreview(row.site.id, row.snap?.snapId)
@@ -719,11 +724,10 @@ private fun ChangeCard(
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (selecting) SelectMark(selected) else PageAvatar(row.site.name(), row.site.id, size = 44.dp, icon = row.site.avatarIcon(), iconShape = row.site.iconShape, colors = row.site.colors)
                 Column(Modifier.weight(1f)) {
-                    Text(highlightMatches(row.site.name(), query), style = MaterialTheme.typography.titleMedium, maxLines = if (largeText) 3 else 1, overflow = TextOverflow.Ellipsis)
-                    // The address shown is the full one while searching, so a match anywhere in it is visible.
-                    val address = if (query.isNotBlank() && !matchesQuery(row.site.name(), query)) row.site.url.displayPageAddress() else row.site.domain()
+                    Text(row.site.name(), style = MaterialTheme.typography.titleMedium, maxLines = if (largeText) 3 else 1, overflow = TextOverflow.Ellipsis)
+                    val address = row.site.domain()
                     Text(
-                        highlightMatches(if (largeText) address else address + " · " + getRelativeTimeLabel(row.snap?.timestamp ?: row.site.timestamp), query),
+                        if (largeText) address else address + " · " + getRelativeTimeLabel(row.snap?.timestamp ?: row.site.timestamp),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = if (largeText) 3 else 1,
