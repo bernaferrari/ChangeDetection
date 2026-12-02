@@ -153,4 +153,9 @@
     <string name="check_failure_browser_verification">Browser verification required</string>
     <string name="check_failure_browser_verification_detail">The site asked the browser to verify access. Change Detection can’t complete this verification in the background.</string>
     <string name="use_browser_text">Use browser text</string>
+    <string name="home_all_pages_paused">All pages paused</string>
+    <plurals name="home_pages_with_changes">
+        <item quantity="one">%1$d page with changes</item>
+        <item quantity="other">%1$d pages with changes</item>
+    </plurals>
 </resources>

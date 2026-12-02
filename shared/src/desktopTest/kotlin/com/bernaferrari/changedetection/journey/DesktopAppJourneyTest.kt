@@ -87,7 +87,7 @@ class DesktopAppJourneyTest {
             compose.waitUntil(10_000) {
                 runBlocking { db.snapsDao().getLastSnapForSiteId(page.id)?.snapId != first.snapId }
             }
-            compose.waitUntil(10_000) { compose.onAllNodesWithText("1 new change").fetchSemanticsNodes().isNotEmpty() }
+            compose.waitUntil(10_000) { compose.onAllNodesWithText("1 page with changes").fetchSemanticsNodes().isNotEmpty() }
             // Page details are reached from the watchlist; unread cards open the change directly.
             compose.onNodeWithTag("home-pages").performClick()
             compose.onAllNodes(hasText("Journey schedule") and hasClickAction()).onLast().performClick()
@@ -102,8 +102,7 @@ class DesktopAppJourneyTest {
             assertFalse(runBlocking { requireNotNull(db.siteDao().getSiteById(page.id)).isRead })
             compose.onNode(before).assertIsDisplayed()
             capture("app-journey-comparison")
-            // Labelled with text when it stands alone, or as the toolbar's check FAB when changes can be stepped through.
-            compose.onAllNodes((hasText("Mark read") or hasContentDescription("Mark read")) and hasClickAction()).onLast().performClick()
+            compose.onNode(hasText("Mark read") and hasClickAction()).performClick()
             compose.waitUntil(10_000) { runBlocking { db.siteDao().getSiteById(page.id)?.isRead == true } }
             assertEquals(2, runBlocking { db.snapsDao().getAllSnapsForSiteId(page.id).size })
             compose.onNodeWithText("Activity").performClick()

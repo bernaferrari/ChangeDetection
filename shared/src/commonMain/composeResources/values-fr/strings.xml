@@ -426,11 +426,6 @@
     <string name="home_watch_page">Surveiller une page</string>
     <string name="home_pages">Pages</string>
     <string name="home_nothing_new">Rien de nouveau</string>
-    <plurals name="home_new_changes">
-        <item quantity="one">%1$d nouveau changement</item>
-        <item quantity="many">%1$d nouveaux changements</item>
-        <item quantity="other">%1$d nouveaux changements</item>
-    </plurals>
     <plurals name="home_checking">
         <item quantity="one">Vérification de %1$d page…</item>
         <item quantity="many">Vérification de %1$d pages…</item>
@@ -583,13 +578,12 @@
     <string name="mode_default">App Défaut</string>
     <string name="mode_text">Texte</string>
     <string name="mode_code">Code</string>
-    <string name="detail_how_often">App check calendrier</string>
+    <string name="detail_how_often">Planning des vérifications</string>
     <string name="detail_notify">Notez-moi</string>
     <string name="detail_paused">Vérification de pause</string>
     <string name="detail_paused_body">L’histoire se maintient pendant la pause</string>
     <string name="detail_last_success">Dernière vérification réussie : %1$s</string>
     <string name="detail_fix_settings">Fixer les paramètres</string>
-    <string name="detail_check_less">Vérifier moins souvent</string>
     <string name="advice_temporary">Le site est occupé ou descendu.C’est généralement temporaire; nous continuerons à essayer.</string>
     <string name="advice_connection">Vous ne pouvez pas vous connecter à cette page. Vérifiez l’adresse de la page et votre connexion, puis essayez à nouveau.</string>
     <string name="advice_login">Les vérifications directes ne peuvent pas utiliser la session du navigateur. Connectez-vous dans le navigateur de l’application et enregistrez la page depuis celui-ci.</string>
@@ -875,4 +869,9 @@
     <string name="check_failure_browser_verification">Vérification du navigateur requise</string>
     <string name="check_failure_browser_verification_detail">Le site a demandé au navigateur de vérifier l’accès. Change Detection ne peut pas effectuer cette vérification en arrière-plan.</string>
     <string name="use_browser_text">Utiliser le texte du navigateur</string>
+    <string name="home_all_pages_paused">Toutes les pages sont en pause</string>
+    <plurals name="home_pages_with_changes">
+        <item quantity="one">%1$d page avec des changements</item>
+        <item quantity="other">%1$d pages avec des changements</item>
+    </plurals>
 </resources>

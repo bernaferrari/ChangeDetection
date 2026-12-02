@@ -368,10 +368,6 @@
     <string name="home_watch_page">Seite beobachten</string>
     <string name="home_pages">Seiten</string>
     <string name="home_nothing_new">Nichts Neues</string>
-    <plurals name="home_new_changes">
-        <item quantity="one">%1$d neue Änderung</item>
-        <item quantity="other">%1$d neue Änderungen</item>
-    </plurals>
     <plurals name="home_checking">
         <item quantity="one">%1$d Seite wird geprüft…</item>
         <item quantity="other">%1$d Seiten werden geprüft…</item>
@@ -519,7 +515,6 @@
     <string name="detail_paused_body">Verlauf bleibt während der Pause erhalten</string>
     <string name="detail_last_success">Letzte erfolgreiche Prüfung: %1$s</string>
     <string name="detail_fix_settings">Einstellungen korrigieren</string>
-    <string name="detail_check_less">Seltener prüfen</string>
     <string name="advice_temporary">Die Website ist ausgelastet oder nicht erreichbar. Das ist meist vorübergehend. Wir versuchen es weiter.</string>
     <string name="advice_connection">Die Verbindung zu dieser Seite konnte nicht hergestellt werden. Prüfe die Adresse und deine Verbindung und versuche es erneut.</string>
     <string name="advice_login">Direkte Prüfungen können die Anmeldung im Browser nicht nutzen. Melde dich im Browser der App an und speichere die Seite dort.</string>
@@ -844,4 +839,9 @@
     <string name="check_failure_browser_verification">Browserprüfung erforderlich</string>
     <string name="check_failure_browser_verification_detail">Die Website verlangt eine Browserprüfung. Change Detection kann diese Prüfung nicht im Hintergrund abschließen.</string>
     <string name="use_browser_text">Browsertext verwenden</string>
+    <string name="home_all_pages_paused">Alle Seiten sind pausiert</string>
+    <plurals name="home_pages_with_changes">
+        <item quantity="one">%1$d Seite mit Änderungen</item>
+        <item quantity="other">%1$d Seiten mit Änderungen</item>
+    </plurals>
 </resources>

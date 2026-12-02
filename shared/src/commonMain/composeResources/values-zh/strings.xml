@@ -361,9 +361,6 @@
     <string name="home_watch_page">关注页面</string>
     <string name="home_pages">页面</string>
     <string name="home_nothing_new">暂无更新</string>
-    <plurals name="home_new_changes">
-        <item quantity="other">%1$d 处新变化</item>
-    </plurals>
     <plurals name="home_checking">
         <item quantity="other">正在检查 %1$d 个页面…</item>
     </plurals>
@@ -500,7 +497,6 @@
     <string name="detail_paused_body">暂停期间保留历史</string>
     <string name="detail_last_success">上次成功检查：%1$s</string>
     <string name="detail_fix_settings">调整设置</string>
-    <string name="detail_check_less">降低检查频率</string>
     <string name="advice_temporary">网站繁忙或无法访问，通常是暂时的，我们会继续尝试。</string>
     <string name="advice_connection">无法连接此页面。请检查页面地址和网络连接，然后重试。</string>
     <string name="advice_login">直接检查无法使用浏览器的登录状态。请在应用内浏览器中登录并保存页面。</string>
@@ -814,4 +810,8 @@
     <string name="check_failure_browser_verification">需要确认浏览器访问权限</string>
     <string name="check_failure_browser_verification_detail">网站要求浏览器确认访问权限。Change Detection 无法在后台完成此操作。</string>
     <string name="use_browser_text">使用浏览器中的文本</string>
+    <string name="home_all_pages_paused">所有页面已暂停</string>
+    <plurals name="home_pages_with_changes">
+        <item quantity="other">%1$d 个页面有变化</item>
+    </plurals>
 </resources>

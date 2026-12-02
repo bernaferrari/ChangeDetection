@@ -434,10 +434,6 @@
     <string name="home_watch_page">Monitora una pagina</string>
     <string name="home_pages">Pagine</string>
     <string name="home_nothing_new">Nessuna novità</string>
-    <plurals name="home_new_changes">
-        <item quantity="one">%1$d nuova modifica</item>
-        <item quantity="other">%1$d nuove modifiche</item>
-    </plurals>
     <plurals name="home_checking">
         <item quantity="one">Controllo di %1$d pagina…</item>
         <item quantity="other">Controllo di %1$d pagine…</item>
@@ -585,7 +581,6 @@
     <string name="detail_paused_body">La cronologia viene conservata durante la pausa</string>
     <string name="detail_last_success">Ultimo controllo riuscito: %1$s</string>
     <string name="detail_fix_settings">Correggi le impostazioni</string>
-    <string name="detail_check_less">Controlla meno spesso</string>
     <string name="advice_temporary">Il sito è occupato o non disponibile. Di solito è temporaneo: continueremo a riprovare.</string>
     <string name="advice_connection">Impossibile connettersi a questa pagina. Controlla l’indirizzo e la connessione, poi riprova.</string>
     <string name="advice_login">I controlli diretti non possono usare la sessione del browser. Accedi nel browser dell’app e salva la pagina da lì.</string>

@@ -459,14 +459,6 @@
     <string name="home_watch_page">راقب صفحة</string>
     <string name="home_pages">صفحة</string>
     <string name="home_nothing_new">لا شيء جديد</string>
-    <plurals name="home_new_changes">
-        <item quantity="zero">التغييرات الجديدة (%1$d)</item>
-        <item quantity="one">التغييرات الجديدة (%1$d)</item>
-        <item quantity="two">التغييرات الجديدة (%1$d)</item>
-        <item quantity="few">التغييرات الجديدة (%1$d)</item>
-        <item quantity="many">التغييرات الجديدة (%1$d)</item>
-        <item quantity="other">التغييرات الجديدة (%1$d)</item>
-    </plurals>
     <plurals name="home_checking">
         <item quantity="zero">جارٍ فحص الصفحات (%1$d)…</item>
         <item quantity="one">جارٍ فحص الصفحات (%1$d)…</item>
@@ -652,13 +644,12 @@
     <string name="mode_default">التطبيق الافتراضي</string>
     <string name="mode_text">النص</string>
     <string name="mode_code">الرمز</string>
-    <string name="detail_how_often">تطبيق التحقق من الجدول الزمني</string>
+    <string name="detail_how_often">جدول الفحص في التطبيق</string>
     <string name="detail_notify">إشعار لي</string>
     <string name="detail_paused">استراحة التحقق</string>
     <string name="detail_paused_body">التاريخ يُحفظ أثناء استراحة</string>
     <string name="detail_last_success">آخر فحص ناجح: %1$s</string>
     <string name="detail_fix_settings">إعدادات ثابتة</string>
-    <string name="detail_check_less">انظر أقل في كثير من الأحيان</string>
     <string name="advice_temporary">الموقع مشغول أو أسفل.هذا عادة مؤقت؛ سنستمر في محاولة.</string>
     <string name="advice_connection">لا يمكنك الاتصال بهذه الصفحة.تحقق من عنوان الصفحة والاتصال الخاص بك، ثم حاول مرة أخرى.</string>
     <string name="advice_login">لا تستخدم عمليات الفحص المباشر جلسة المتصفح. سجّل الدخول في متصفح التطبيق واحفظ الصفحة من هناك.</string>
@@ -971,4 +962,13 @@
     <string name="check_failure_browser_verification">يلزم التحقق من المتصفح</string>
     <string name="check_failure_browser_verification_detail">طلب الموقع من المتصفح التحقق من الوصول. لا يمكن لـ Change Detection إكمال هذا التحقق في الخلفية.</string>
     <string name="use_browser_text">استخدام نص المتصفح</string>
+    <string name="home_all_pages_paused">كل الصفحات متوقفة مؤقتًا</string>
+    <plurals name="home_pages_with_changes">
+        <item quantity="zero">لا صفحات بها تغييرات (%1$d)</item>
+        <item quantity="one">صفحة واحدة بها تغييرات (%1$d)</item>
+        <item quantity="two">صفحتان بهما تغييرات (%1$d)</item>
+        <item quantity="few">%1$d صفحات بها تغييرات</item>
+        <item quantity="many">%1$d صفحة بها تغييرات</item>
+        <item quantity="other">%1$d صفحة بها تغييرات</item>
+    </plurals>
 </resources>
