@@ -1,5 +1,6 @@
 package com.bernaferrari.changedetection.util
 
+import java.text.Collator
 import java.text.DateFormat
 import java.text.NumberFormat
 import java.util.Date
@@ -21,3 +22,8 @@ internal actual fun localizedPercent(value: Double, maxFractionDigits: Int, minF
 }.format(value / 100)
 
 internal actual fun localizedShortWeekday(timestamp: Long): String = java.text.SimpleDateFormat("EEE", Locale.getDefault()).format(Date(timestamp))
+
+internal actual fun localizedNameComparator(): Comparator<String> {
+    val collator = Collator.getInstance(Locale.getDefault()).apply { strength = Collator.SECONDARY }
+    return Comparator { first, second -> collator.compare(first, second) }
+}

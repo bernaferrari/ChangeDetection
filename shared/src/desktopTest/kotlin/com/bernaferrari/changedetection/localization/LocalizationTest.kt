@@ -32,6 +32,18 @@ class LocalizationTest {
     private val nativeRoot = File("src/androidMain/res")
     private val placeholders = Regex("%[1-9]\\$[dsf]")
 
+    @Test fun `name order follows the locale and ignores case`() {
+        val previous = Locale.getDefault()
+        try {
+            Locale.setDefault(Locale.forLanguageTag("pt-BR"))
+            val comparator = com.bernaferrari.changedetection.util.localizedNameComparator()
+            assertEquals(listOf("Água", "Brisa", "vento"), listOf("vento", "Brisa", "Água").sortedWith(comparator))
+            assertEquals(0, comparator.compare("Brisa", "brisa"))
+        } finally {
+            Locale.setDefault(previous)
+        }
+    }
+
     @Test fun `every supported language has all keys, arguments, array items and plural fallbacks`() {
         for (root in listOf(sharedRoot, nativeRoot)) {
             val source = resources(File(root, "values"))

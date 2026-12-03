@@ -814,4 +814,7 @@
     <plurals name="home_pages_with_changes">
         <item quantity="other">%1$d 个页面有变化</item>
     </plurals>
+    <string name="home_sort">排序</string>
+    <string name="home_sort_name">按名称</string>
+    <string name="home_sort_new_changes">新变化在前</string>
 </resources>

@@ -811,4 +811,7 @@
     <plurals name="home_pages_with_changes">
         <item quantity="other">%1$d halaman dengan perubahan</item>
     </plurals>
+    <string name="home_sort">Urutkan</string>
+    <string name="home_sort_name">Nama (A–Z)</string>
+    <string name="home_sort_new_changes">Perubahan baru di atas</string>
 </resources>

@@ -907,4 +907,7 @@
         <item quantity="many">%1$d страниц с изменениями</item>
         <item quantity="other">%1$d страницы с изменениями</item>
     </plurals>
+    <string name="home_sort">Сортировать</string>
+    <string name="home_sort_name">По имени</string>
+    <string name="home_sort_new_changes">Сначала новые изменения</string>
 </resources>

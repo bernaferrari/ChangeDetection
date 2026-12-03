@@ -874,4 +874,7 @@
         <item quantity="one">%1$d page avec des changements</item>
         <item quantity="other">%1$d pages avec des changements</item>
     </plurals>
+    <string name="home_sort">Trier</string>
+    <string name="home_sort_name">Nom (A–Z)</string>
+    <string name="home_sort_new_changes">Nouveaux changements en premier</string>
 </resources>

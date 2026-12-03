@@ -844,4 +844,7 @@
         <item quantity="one">%1$d পেজে পরিবর্তন</item>
         <item quantity="other">%1$d পেজে পরিবর্তন</item>
     </plurals>
+    <string name="home_sort">সাজান</string>
+    <string name="home_sort_name">নাম অনুযায়ী</string>
+    <string name="home_sort_new_changes">নতুন পরিবর্তন আগে</string>
 </resources>

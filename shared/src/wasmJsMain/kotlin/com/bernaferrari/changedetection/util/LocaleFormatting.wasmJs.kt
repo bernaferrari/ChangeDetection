@@ -17,3 +17,7 @@ internal actual fun localizedPercent(value: Double, maxFractionDigits: Int, minF
 
 internal actual fun localizedShortWeekday(timestamp: Long): String = formatShortWeekdayJs(timestamp.toDouble()).toString()
 private fun formatShortWeekdayJs(timestamp: Double): JsString = js("new Intl.DateTimeFormat(navigator.language, {weekday: 'short'}).format(new Date(timestamp))")
+
+private fun compareNamesJs(first: String, second: String): Int = js("first.localeCompare(second, navigator.language, {sensitivity: 'accent'})")
+
+internal actual fun localizedNameComparator(): Comparator<String> = Comparator(::compareNamesJs)

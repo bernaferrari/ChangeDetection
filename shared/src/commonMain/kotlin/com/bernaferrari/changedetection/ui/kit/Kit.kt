@@ -472,6 +472,7 @@ fun SectionHeader(
     actionLabel: String? = null,
     onAction: (() -> Unit)? = null,
     trailingText: String? = null,
+    trailing: (@Composable () -> Unit)? = null,
 ) {
     Row(
         modifier.fillMaxWidth().heightIn(min = 48.dp).padding(start = 24.dp, end = 12.dp, top = 12.dp),
@@ -497,6 +498,7 @@ fun SectionHeader(
         if (actionLabel != null && onAction != null) {
             TextButton(onClick = onAction) { Text(actionLabel, style = MaterialTheme.typography.labelLarge) }
         }
+        trailing?.invoke()
     }
 }
 

@@ -158,4 +158,7 @@
         <item quantity="one">%1$d pagina con modifiche</item>
         <item quantity="other">%1$d pagine con modifiche</item>
     </plurals>
+    <string name="home_sort">Ordina</string>
+    <string name="home_sort_name">Nome (A–Z)</string>
+    <string name="home_sort_new_changes">Prima le nuove modifiche</string>
 </resources>

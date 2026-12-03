@@ -1,5 +1,6 @@
 package com.bernaferrari.changedetection.util
 
+import kotlinx.cinterop.ExperimentalForeignApi
 import platform.Foundation.*
 
 private fun displayLocale(): NSLocale {
@@ -37,3 +38,17 @@ internal actual fun localizedShortWeekday(timestamp: Long): String = NSDateForma
     locale = displayLocale()
     setLocalizedDateFormatFromTemplate("EEE")
 }.stringFromDate(NSDate.dateWithTimeIntervalSince1970(timestamp / 1000.0))
+
+@OptIn(ExperimentalForeignApi::class)
+internal actual fun localizedNameComparator(): Comparator<String> {
+    val locale = displayLocale()
+    return Comparator { first, second ->
+        @Suppress("CAST_NEVER_SUCCEEDS")
+        (first as NSString).compare(
+            second,
+            options = NSCaseInsensitiveSearch,
+            range = NSMakeRange(0u, first.length.toULong()),
+            locale = locale,
+        ).toInt()
+    }
+}
