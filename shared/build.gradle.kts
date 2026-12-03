@@ -214,7 +214,9 @@ compose.desktop {
         nativeDistributions {
             targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb, TargetFormat.Rpm)
             packageName = "Change Detection"
-            packageVersion = providers.gradleProperty("appVersion").map { "$it.0" }.get()
+            packageVersion = providers.gradleProperty("appVersion").map { version ->
+                if (version.count { it == '.' } == 1) "$version.0" else version
+            }.get()
             modules("java.sql", "java.net.http", "jdk.unsupported", "jdk.crypto.ec")
             macOS {
                 bundleID = "com.bernaferrari.changedetection.desktop"

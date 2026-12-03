@@ -844,4 +844,7 @@
         <item quantity="one">%1$d पेज में बदलाव</item>
         <item quantity="other">%1$d पेजों में बदलाव</item>
     </plurals>
+    <string name="home_sort">क्रम बदलें</string>
+    <string name="home_sort_name">नाम के अनुसार</string>
+    <string name="home_sort_new_changes">नए बदलाव पहले</string>
 </resources>

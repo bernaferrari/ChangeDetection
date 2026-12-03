@@ -971,4 +971,7 @@
         <item quantity="many">%1$d صفحة بها تغييرات</item>
         <item quantity="other">%1$d صفحة بها تغييرات</item>
     </plurals>
+    <string name="home_sort">ترتيب</string>
+    <string name="home_sort_name">الاسم (أ–ي)</string>
+    <string name="home_sort_new_changes">التغييرات الجديدة أولاً</string>
 </resources>

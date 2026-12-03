@@ -9,6 +9,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toAwtImage
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.*
 import androidx.compose.ui.unit.Density
 import androidx.datastore.core.DataStore
@@ -107,10 +108,31 @@ class DesignReviewTest {
         // Find the lazy list itself while Home's navigation transition settles.
         waitUntil(timeoutMillis = 30_000) { onAllNodesWithTag("home-list", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
         list.performScrollToKey("card-fellowship")
-        onNodeWithText("Fellowship guide").performTouchInput { longClick() }
+        onAllNodesWithText("Fellowship guide").onFirst().performTouchInput { longClick() }
         waitForLabel("1 page selected")
         list.performScrollToKey("card-fellowship")
-        onNodeWithText("Fellowship guide").assertIsSelected().assertIsDisplayed()
+        onAllNodesWithText("Fellowship guide").onFirst().assertIsSelected().assertIsDisplayed()
+    }
+
+    @Test fun sortingPagesKeepsTheUnreadPreviewsAboveThem() = withApp(dark = false, seed = true, cleanFixtures = true, prepare = { db ->
+        db.siteDao().insertSite(Site("About page", "https://read.example", 0, "", "read", 0 to 0).copy(isRead = true))
+    }) {
+        val list = onNodeWithTag("home-list", useUnmergedTree = true)
+        waitForText("3 pages with changes", timeout = 30_000)
+        fun index(key: String): Int = list.fetchSemanticsNode().config[SemanticsProperties.IndexForKey](key)
+        org.junit.Assert.assertTrue(index("row-read") in 0 until index("row-apartments"))
+        val previews = listOf("card-studio", "card-apartments", "card-fellowship")
+        val previewOrder = previews.map(::index)
+        org.junit.Assert.assertTrue(previewOrder.all { it in 0 until index("pages-header") })
+        onNodeWithTag("home-pages").performClick()
+        waitForText("Sort")
+        onNodeWithText("Sort").performClick()
+        onNodeWithText("Name (A–Z)").assertIsSelected()
+        onNodeWithText("New changes first").performClick()
+        waitUntil(timeoutMillis = 10_000) { index("row-read") > index("row-studio") }
+        org.junit.Assert.assertEquals(previewOrder, previews.map(::index))
+        org.junit.Assert.assertTrue(index("row-apartments") < index("row-fellowship"))
+        org.junit.Assert.assertTrue(index("row-fellowship") < index("row-studio"))
     }
 
     @Test fun lightTour() = tour(dark = false)
@@ -190,11 +212,7 @@ class DesignReviewTest {
     }
 
     private fun ComposeUiTest.openHomeSection(key: String) {
-        val list = onNodeWithTag("home-list")
-        list.performScrollToIndex(0)
-        val filter = hasTestTag(if (key.startsWith("row-")) "home-pages" else "home-unread")
-        if (onAllNodes(filter).fetchSemanticsNodes().isNotEmpty()) onNode(filter).performClick()
-        list.performScrollToKey(key)
+        onNodeWithTag("home-list", useUnmergedTree = true).performScrollToKey(key)
     }
 
     @Test fun darkTour() = tour(dark = true)

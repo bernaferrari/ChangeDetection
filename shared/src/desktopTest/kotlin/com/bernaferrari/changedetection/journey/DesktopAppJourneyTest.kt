@@ -89,8 +89,8 @@ class DesktopAppJourneyTest {
             }
             compose.waitUntil(10_000) { compose.onAllNodesWithText("1 page with changes").fetchSemanticsNodes().isNotEmpty() }
             // Page details are reached from the watchlist; unread cards open the change directly.
-            compose.onNodeWithTag("home-pages").performClick()
-            compose.onAllNodes(hasText("Journey schedule") and hasClickAction()).onLast().performClick()
+            compose.onNodeWithTag("home-list", useUnmergedTree = true).performScrollToKey("row-" + page.id)
+            compose.onNodeWithTag("row-" + page.id).performClick()
             compose.waitUntil(10_000) { compose.onAllNodesWithText("Latest change").fetchSemanticsNodes().isNotEmpty() }
             assertFalse(runBlocking { requireNotNull(db.siteDao().getSiteById(page.id)).isRead })
             capture("app-journey-detail")
@@ -147,7 +147,6 @@ class DesktopAppJourneyTest {
             }
             compose.onNodeWithText("Home").performClick()
             compose.waitUntil(10_000) { compose.onAllNodesWithTag("home-unread").fetchSemanticsNodes().isNotEmpty() }
-            compose.onNodeWithTag("home-unread").performClick()
             compose.waitUntil(10_000) { compose.onAllNodesWithText("Before").fetchSemanticsNodes().isNotEmpty() && compose.onAllNodesWithText("After").fetchSemanticsNodes().isNotEmpty() }
             compose.onNodeWithText("No visual change detected").assertDoesNotExist()
             compose.onNodeWithText("Activity").performClick()

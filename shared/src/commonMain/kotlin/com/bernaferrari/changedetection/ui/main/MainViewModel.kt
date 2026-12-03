@@ -26,6 +26,7 @@ import com.bernaferrari.changedetection.repo.SiteAndLastSnap
 import com.bernaferrari.changedetection.repo.source.SitesRepository
 import com.bernaferrari.changedetection.repo.source.SnapsRepository
 import com.bernaferrari.changedetection.sync.SyncProgressTracker
+import com.bernaferrari.changedetection.ui.home.HomePageOrder
 import com.bernaferrari.changedetection.util.ApplicationScope
 import kotlin.time.Clock
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -37,6 +38,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -236,6 +238,28 @@ class MainViewModel(
         started = SharingStarted.WhileSubscribed(5000),
         initialValue = null,
     )
+
+    private val pageOrderKey = stringPreferencesKey("home_page_order")
+
+    internal val pageOrder = dataStore.data
+        .map { preferences -> HomePageOrder.entries.firstOrNull { it.name == preferences[pageOrderKey] } ?: HomePageOrder.Name }
+        .catch { error ->
+            if (error is CancellationException || error !is Exception) throw error
+            emit(HomePageOrder.Name)
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), HomePageOrder.Name)
+
+    internal fun setPageOrder(order: HomePageOrder) {
+        viewModelScope.launch {
+            try {
+                dataStore.edit { it[pageOrderKey] = order.name }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                showError(error, ErrorContext.GENERAL, retryAction = { setPageOrder(order) })
+            }
+        }
+    }
 
     val monitoringSchedule = dataStore.data.map { com.bernaferrari.changedetection.background.MonitoringSchedule.from(it) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), com.bernaferrari.changedetection.background.MonitoringSchedule())

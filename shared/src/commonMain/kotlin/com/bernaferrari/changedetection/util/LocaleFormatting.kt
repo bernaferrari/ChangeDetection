@@ -9,3 +9,5 @@ internal expect fun localizedNumber(value: Double, maxFractionDigits: Int = 1, m
 internal expect fun localizedPercent(value: Double, maxFractionDigits: Int = 1, minFractionDigits: Int = 0): String
 
 internal expect fun localizedShortWeekday(timestamp: Long): String
+
+internal expect fun localizedNameComparator(): Comparator<String>
