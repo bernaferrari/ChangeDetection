@@ -146,7 +146,7 @@
     <string name="how_it_works_hero_subtitle">Change Detection проверяет выбранные вами страницы и сохраняет местную историю, которую вы можете сравнить.</string>
     <string name="how_it_works_steps_header">Проток →</string>
     <string name="how_it_works_step_add_title">Добавить любую страницу</string>
-    <string name="how_it_works_step_add_description">Откройте страницу в встроенном браузере (или поделитесь этим с вашего браузера), зарегистрируйтесь, если это необходимо, и выберите части для просмотра.</string>
+    <string name="how_it_works_step_add_description">Вставьте ссылку или поделитесь страницей. Сначала попробуйте прямую проверку текста. Если текст не виден или нужен вход, откройте браузер.</string>
     <string name="how_it_works_step_add_highlight">Первая успешная проверка сохраняет исходную точку.Аларты начинаются с следующей перемены.</string>
     <string name="how_it_works_step_monitor_title">Выберите, как часто проверять</string>
     <string name="how_it_works_step_monitor_description">Используйте аккумуляторно-приятные фоновые проверки для повседневного отслеживания.</string>
@@ -479,7 +479,7 @@
         <item quantity="other">Ещё %1$d изменений</item>
     </plurals>
     <string name="empty_title">Больше не нужно обновлять страницы вручную. Мы сообщим, что изменилось.</string>
-    <string name="empty_body">Откройте любую страницу и войдите в аккаунт сайта при необходимости. Изменения будут видны прямо на странице. Аккаунт Change Detection не нужен, а данные остаются на этом устройстве.</string>
+    <string name="empty_body">Вставьте ссылку, чтобы следить за ценой, датой или другим текстом. Аккаунт не нужен. История хранится на устройстве.</string>
     <string name="empty_clipboard_label">Копированный линк</string>
     <string name="empty_watch">Следить</string>
     <string name="turbo_hours_left">%1$d ч %2$d мин left</string>
@@ -693,7 +693,7 @@
     <string name="editor_little_text_body">Он, вероятно, загружает свой контент с помощью JavaScript, поэтому проверка текста пропустит реальные изменения.</string>
     <string name="editor_use_screenshot">Используйте экран</string>
     <string name="editor_baseline_note">Изменение того, что наблюдается, начинается свежим с следующего чек. Ваша история остается, и сам переключатель не посылает предупреждения.</string>
-    <string name="editor_text_body">Читает слова на странице. Быстрый и светлый на батареи. Лучший для цен, дат, рабочих статей и списков.</string>
+    <string name="editor_text_body">Загружает страницу в браузере приложения, если для показа текста нужны скрипты или вход. Обычно расходует больше трафика.</string>
     <string name="editor_screenshot_body">Сравнивает, как выглядит страница. поймает изображения, расположение и страницы, построенные с помощью JavaScript. замедляет и использует больше данных.</string>
     <string name="editor_source_body">Любые изменения в источнике страницы считаются, включая скрипты и белый простор.</string>
     <string name="editor_html_body">Сравнить страницу HTML после очистки. поймать изменения маркировки вы не можете видеть.</string>
@@ -893,7 +893,7 @@
     <string name="backup_skipped_pages">Пропущенные страницы</string>
     <string name="backup_duplicate_versions">Пропущенные дубликаты версий</string>
     <string name="android_browser_start_failed">Не удалось запустить браузер. Если ошибка повторится, перезапустите приложение.</string>
-    <string name="editor_direct_text_body">Отслеживайте цены, даты и другой текст. В предпросмотре видно, что можно проверить напрямую.</string>
+    <string name="editor_direct_text_body">Если нужный текст виден, оставьте прямую проверку. Обычно она быстрее и расходует меньше трафика.</string>
     <string name="editor_direct_browser_hint">Не хватает текста или нужно войти?</string>
     <string name="editor_use_direct_preview">Использовать прямой предпросмотр</string>
     <string name="editor_direct_empty">В прямом предпросмотре нет читаемого текста.</string>
@@ -910,4 +910,13 @@
     <string name="home_sort">Сортировать</string>
     <string name="home_sort_name">По имени</string>
     <string name="home_sort_new_changes">Сначала новые изменения</string>
+    <string name="home_check_coverage">За %3$s проверено %1$d из %2$d</string>
+    <string name="check_direct_text">Текст напрямую</string>
+    <string name="check_browser_text">Текст в браузере</string>
+    <string name="try_browser_text">Проверить текст в браузере</string>
+    <string name="watch_history">История страниц</string>
+    <string name="detail_verify_action">Проверить в приложении</string>
+    <string name="detail_verify_in_app">Проверка в обычном браузере сюда не переносится. Пройдите проверку здесь и нажмите «%1$s».</string>
+    <string name="detail_check_succeeded">Страница успешно проверена</string>
+    <string name="detail_check_delayed">Через 2 минуты результата ещё нет. Проверьте состояние страницы позже.</string>
 </resources>

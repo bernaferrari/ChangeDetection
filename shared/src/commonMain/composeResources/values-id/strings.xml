@@ -134,7 +134,7 @@
     <string name="how_it_works_hero_subtitle">Change Detection memeriksa halaman yang Anda pilih dan mempertahankan sejarah lokal yang dapat Anda bandingkan.</string>
     <string name="how_it_works_steps_header">Aliran yang</string>
     <string name="how_it_works_step_add_title">Menambahkan halaman apa pun</string>
-    <string name="how_it_works_step_add_description">Buka halaman dalam browser terintegrasi (atau berbagi dari milik Anda), masuk jika perlu, dan pilih bagian untuk menonton.</string>
+    <string name="how_it_works_step_add_description">Tempel tautan atau bagikan halaman. Coba periksa teks secara langsung dahulu. Gunakan browser jika teks tidak muncul atau Anda perlu login.</string>
     <string name="how_it_works_step_add_highlight">Pemeriksaan yang sukses pertama menyimpan titik permulaan. peringatan dimulai dengan perubahan berikutnya.</string>
     <string name="how_it_works_step_monitor_title">Pilih seberapa sering Anda harus memeriksa</string>
     <string name="how_it_works_step_monitor_description">Gunakan verifikasi latar belakang yang ramah baterai untuk pengesanan sehari-hari.</string>
@@ -437,7 +437,7 @@
         <item quantity="other">+%1$d perubahan lain</item>
     </plurals>
     <string name="empty_title">Tak perlu terus memuat ulang. Kami akan memberi tahu Anda apa yang berubah.</string>
-    <string name="empty_body">Buka halaman apa saja dan login jika diperlukan. Anda bisa melihat perubahannya langsung pada halaman. Anda tidak perlu akun Change Detection dan semuanya tetap di perangkat ini.</string>
+    <string name="empty_body">Tempel tautan untuk memantau harga, tanggal, atau teks apa pun. Tidak perlu akun. Riwayat tetap di perangkat ini.</string>
     <string name="empty_clipboard_label">Kopi link</string>
     <string name="empty_watch">Pantau</string>
     <string name="turbo_hours_left">%1$d h %2$d min tinggalkan</string>
@@ -621,7 +621,7 @@
     <string name="editor_little_text_body">Ini mungkin memuat kontennya dengan JavaScript, jadi cek teks akan hilang perubahan nyata. screenshot melihat halaman dengan cara yang Anda lakukan.</string>
     <string name="editor_use_screenshot">Gunakan screenshot</string>
     <string name="editor_baseline_note">Mengubah apa yang dilihat mulai segar dari cek berikutnya. sejarah Anda tetap, dan switch itu sendiri tidak akan mengirim peringatan.</string>
-    <string name="editor_text_body">Membaca kata-kata di halaman. cepat dan ringan pada baterai. terbaik untuk harga, tanggal, posting pekerjaan dan daftar.</string>
+    <string name="editor_text_body">Memuat halaman di browser aplikasi jika teks memerlukan skrip atau login. Biasanya memakai lebih banyak data.</string>
     <string name="editor_screenshot_body">Membandingkan bagaimana halaman terlihat. menangkap gambar, tataletak dan halaman yang dibangun dengan JavaScript. melambatkan dan menggunakan lebih banyak data.</string>
     <string name="editor_source_body">Setiap perubahan dalam sumber halaman menghitung, termasuk skrip dan ruang putih.</string>
     <string name="editor_html_body">Bandingkan halaman HTML setelah pembersihan. menangkap perubahan penanda yang tidak dapat Anda lihat.</string>
@@ -800,7 +800,7 @@
     <string name="backup_skipped_pages">Halaman dilewati</string>
     <string name="backup_duplicate_versions">Versi duplikat dilewati</string>
     <string name="android_browser_start_failed">Browser tidak dapat dimulai. Jika masih gagal, mulai ulang aplikasi.</string>
-    <string name="editor_direct_text_body">Pantau harga, tanggal, dan teks lain. Pratinjau menampilkan apa yang bisa diperiksa secara langsung.</string>
+    <string name="editor_direct_text_body">Jika pratinjau sudah sesuai, gunakan pemeriksaan langsung. Biasanya lebih cepat dan hemat data.</string>
     <string name="editor_direct_browser_hint">Ada teks yang hilang atau perlu masuk?</string>
     <string name="editor_use_direct_preview">Gunakan pratinjau langsung</string>
     <string name="editor_direct_empty">Tidak ada teks yang dapat dibaca di pratinjau langsung.</string>
@@ -814,4 +814,13 @@
     <string name="home_sort">Urutkan</string>
     <string name="home_sort_name">Nama (A–Z)</string>
     <string name="home_sort_new_changes">Perubahan baru di atas</string>
+    <string name="home_check_coverage">%3$s terakhir · %1$d dari %2$d diperiksa</string>
+    <string name="check_direct_text">Teks langsung</string>
+    <string name="check_browser_text">Teks browser</string>
+    <string name="try_browser_text">Coba teks browser</string>
+    <string name="watch_history">Riwayat halaman</string>
+    <string name="detail_verify_action">Verifikasi di aplikasi</string>
+    <string name="detail_verify_in_app">Verifikasi di browser biasa tidak berlaku di sini. Selesaikan verifikasi di sini, lalu ketuk “%1$s”.</string>
+    <string name="detail_check_succeeded">Halaman berhasil diperiksa</string>
+    <string name="detail_check_delayed">Belum ada hasil setelah 2 menit. Lihat lagi status halaman nanti.</string>
 </resources>

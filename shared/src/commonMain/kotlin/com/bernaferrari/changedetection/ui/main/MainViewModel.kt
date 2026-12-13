@@ -426,16 +426,16 @@ class MainViewModel(
     fun stopQuickMonitor() = monitoringManager.stopQuickMonitor()
 
     /** Clears the "new" state for exactly the version shown, so a newer change stays unread. */
-    fun markRead(row: SiteAndLastSnap) {
+    internal suspend fun markRead(row: SiteAndLastSnap, chooseUndo: suspend () -> Boolean) {
         val snapId = row.snap?.snapId ?: return
-        viewModelScope.launch {
-            try {
-                mSitesRepository.markSiteRead(row.site.id, snapId)
-            } catch (cancelled: CancellationException) {
-                throw cancelled
-            } catch (error: Exception) {
-                showError(error, ErrorContext.EDIT_SITE, row.site.id)
+        try {
+            if (mSitesRepository.markSiteRead(row.site.id, snapId) && chooseUndo()) {
+                mSitesRepository.undoSiteRead(row.site.id, snapId)
             }
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            showError(error, ErrorContext.EDIT_SITE, row.site.id)
         }
     }
 
@@ -487,6 +487,6 @@ class MainViewModel(
     }
 }
 
-private fun getNow() = kotlin.time.Clock.System.now().toEpochMilliseconds()
+private fun getNow() = Clock.System.now().toEpochMilliseconds()
 
 private val appLog = com.bernaferrari.changedetection.logging.AppLog.tagged("MainViewModel")

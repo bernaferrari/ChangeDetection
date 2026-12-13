@@ -45,7 +45,15 @@ class PageDetailUiTest {
     private var turboOpened = 0
     private var browserOpened = 0
 
-    private fun show(item: SiteAndLastSnap?, versions: List<Snap> = listOf(latest, older), fontScale: Float = 1f, schedule: MonitoringSchedule = MonitoringSchedule(), height: Int = 1600, textRecovery: TextRecovery? = null) {
+    private fun show(
+        item: SiteAndLastSnap?,
+        versions: List<Snap> = listOf(latest, older),
+        fontScale: Float = 1f,
+        schedule: MonitoringSchedule = MonitoringSchedule(),
+        height: Int = 1600,
+        textRecovery: TextRecovery? = null,
+        onSignIn: (() -> Unit)? = { edited++ }
+    ) {
         compose.setContent {
             val density = LocalDensity.current
             CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale)) {
@@ -55,7 +63,12 @@ class PageDetailUiTest {
                             item = item, isLoading = false, versions = versions, schedule = schedule, turbo = turbo,
                             onBack = {}, onCompare = { opened = it }, onEdit = { edited++ }, onTurbo = { turboOpened++ }, onSchedule = { schedules++ },
                             onOpenUrl = { browserOpened++ }, onCheck = { checks++ }, onMarkRead = { read++ }, onSetPaused = { paused = it },
-                            onSetNotify = { notify = it }, notificationsAvailable = true, onDelete = {}, onHistory = { historyOpened = it }, textRecovery = textRecovery,
+                            onSetNotify = { notify = it },
+                            notificationsAvailable = true,
+                            onDelete = {},
+                            onHistory = { historyOpened = it },
+                            textRecovery = textRecovery,
+                            onSignIn = onSignIn,
                         )
                     }
                 }
@@ -121,6 +134,39 @@ class PageDetailUiTest {
         compose.onNodeWithText("Failed checks in a row", substring = true).assertDoesNotExist()
     }
 
+    @Test
+    fun verificationOffersOneInAppActionWithoutEditorInstructions() {
+        val failed =
+            site.copy(lastFailureCode = "BROWSER_VERIFICATION", captureMode = CaptureMode.TEXT)
+        show(SiteAndLastSnap(failed, latest, 2))
+        compose.onNodeWithText("Retry").assertDoesNotExist()
+        compose.onNodeWithText("Open in browser").assertDoesNotExist()
+        compose.onNodeWithText("“Save”", substring = true).assertDoesNotExist()
+        compose.onNodeWithText("tap “Check now”", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("Verify in app").assertIsDisplayed()
+    }
+
+    @Test
+    fun verificationExplainsTheSwitchForDirectChecks() {
+        val failed = site.copy(
+            lastFailureCode = "BROWSER_VERIFICATION",
+            captureMode = CaptureMode.DIRECT_TEXT
+        )
+        show(SiteAndLastSnap(failed, latest, 2))
+        compose.onNodeWithText("Use browser text", substring = true).assertIsDisplayed()
+    }
+
+    @Test
+    fun verificationKeepsRetryWhenTheAppBrowserIsUnavailable() {
+        show(
+            SiteAndLastSnap(site.copy(lastFailureCode = "BROWSER_VERIFICATION"), latest, 2),
+            onSignIn = null
+        )
+        compose.onNodeWithText("Verify in app").assertDoesNotExist()
+        compose.onNodeWithText("Retry").performClick()
+        compose.runOnIdle { assertEquals(1, checks) }
+    }
+
     @Test fun aRefusedCheckOffersRetryFirstAndSignInSecond() {
         show(SiteAndLastSnap(site.copy(lastFailureCode = "ACCESS_DENIED"), latest, 2))
         compose.onNodeWithText("Some sites block automated visits", substring = true).assertIsDisplayed()
@@ -131,6 +177,32 @@ class PageDetailUiTest {
             assertEquals(1, checks)
             assertEquals(1, edited)
         }
+    }
+
+    @Test
+    fun openingAFailedDirectWatchDoesNotRunABrowserCheck() {
+        var trials = 0
+        var switches = 0
+        val direct = site.copy(captureMode = CaptureMode.DIRECT_TEXT, lastFailureCode = "CONTENT")
+        show(
+            SiteAndLastSnap(direct, latest, 2),
+            textRecovery = TextRecovery(works = {
+                trials++
+                true
+            }, switch = {
+                switches++
+                true
+            }),
+        )
+        compose.runOnIdle { assertEquals(0, trials) }
+        compose.onNodeWithText("Try browser text").performClick()
+        compose.onNodeWithText("Use browser text").assertIsDisplayed()
+        compose.runOnIdle {
+            assertEquals(1, trials)
+            assertEquals(0, switches)
+        }
+        compose.onNodeWithText("Use browser text").performClick()
+        compose.runOnIdle { assertEquals(1, switches) }
     }
 
     @Test fun aWorkingRouteIsFoundQuietlyAndTakenOnlyWhenChosen() {

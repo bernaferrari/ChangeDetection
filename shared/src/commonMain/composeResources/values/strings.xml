@@ -138,7 +138,7 @@
     <string name="how_it_works_hero_subtitle">Change Detection checks the pages you choose and keeps a local history you can compare.</string>
     <string name="how_it_works_steps_header">The flow</string>
     <string name="how_it_works_step_add_title">Add any page</string>
-    <string name="how_it_works_step_add_description">Open the page in the built-in browser (or share it from yours), sign in if needed, and pick the parts to watch.</string>
+    <string name="how_it_works_step_add_description">Paste a link or share a page. Try a direct text check first. Use the browser if text is missing or you need to sign in.</string>
     <string name="how_it_works_step_add_highlight">The first successful check saves a starting point. Alerts begin with the next change.</string>
     <string name="how_it_works_step_monitor_title">Choose how often to check</string>
     <string name="how_it_works_step_monitor_description">Use battery-friendly background checks for everyday tracking.</string>
@@ -470,7 +470,7 @@
         <item quantity="other">+%1$d more changes</item>
     </plurals>
     <string name="empty_title">Stop refreshing. We’ll tell you what changed.</string>
-    <string name="empty_body">Open any page, sign in if it needs it, and we’ll show you exactly what changed, right on the page. No account needed: everything stays on this device.</string>
+    <string name="empty_body">Paste a link to watch a price, a date or any text on a page. No account needed. Your history stays on this device.</string>
     <string name="empty_clipboard_label">Copied link</string>
     <string name="empty_watch">Watch</string>
     <string name="turbo_hours_left">%1$d h %2$d min left</string>
@@ -664,7 +664,7 @@
     <string name="editor_little_text_body">It probably loads its content with JavaScript, so a text check would miss real changes. A screenshot sees the page the way you do.</string>
     <string name="editor_use_screenshot">Use Screenshot</string>
     <string name="editor_baseline_note">Changing what’s watched starts fresh from the next check. Your history stays, and the switch itself won’t send an alert.</string>
-    <string name="editor_text_body">Reads the words on the page. Fast and light on battery. Best for prices, dates, job posts and listings.</string>
+    <string name="editor_text_body">Loads the page in the app’s browser for text that needs scripts or a sign-in. This usually uses more data.</string>
     <string name="editor_screenshot_body">Compares how the page looks. Catches images, layout and pages built with JavaScript. Slower and uses more data.</string>
     <string name="editor_source_body">Any change in the page’s source counts, including scripts and whitespace. Noisy on most sites.</string>
     <string name="editor_html_body">Compares the page’s HTML after cleanup. Catches markup changes you can’t see.</string>

@@ -39,7 +39,6 @@ import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.PauseCircle
 import androidx.compose.material.icons.outlined.Schedule
-import androidx.compose.material.icons.outlined.TextSnippet
 import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.MoreVert
@@ -71,6 +70,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -98,6 +101,7 @@ import com.bernaferrari.changedetection.background.monitoringCapabilities
 import com.bernaferrari.changedetection.error.CheckFailure
 import com.bernaferrari.changedetection.error.textMayWork
 import com.bernaferrari.changedetection.repo.CaptureMode
+import com.bernaferrari.changedetection.repo.Site
 import com.bernaferrari.changedetection.repo.SiteAndLastSnap
 import com.bernaferrari.changedetection.repo.Snap
 import com.bernaferrari.changedetection.repo.source.SnapsRepository
@@ -128,12 +132,15 @@ import com.bernaferrari.changedetection.util.displayPageAddress
 import com.bernaferrari.changedetection.util.getCurrentTimeMillis
 import com.bernaferrari.changedetection.util.getRelativeTimeLabel
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.first
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.minus
 import com.bernaferrari.changedetection.localization.pluralStringResource
 import com.bernaferrari.changedetection.ui.comparison.isImageSnapshot
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.TextSnippet
 import com.bernaferrari.changedetection.localization.stringResource
 import com.bernaferrari.changedetection.addedit.PageIconShapePicker
 import com.bernaferrari.changedetection.repo.PageIconShape
@@ -161,7 +168,12 @@ internal fun PageDetailScreen(
     val versions by remember(siteId) { repository.getSnaps(siteId) }.collectAsStateWithLifecycle(null)
     val item = rows?.firstOrNull { it.site.id == siteId }
     var confirmDelete by remember(siteId) { mutableStateOf(false) }
+    val snackbar = remember(siteId) { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    val markedRead = stringResource(Res.string.comparison_marked_read)
+    val undo = stringResource(Res.string.undo)
     PageDetailContent(
+        snackbar = snackbar,
         item = item,
         isLoading = rows == null,
         versions = versions.orEmpty(),
@@ -175,7 +187,19 @@ internal fun PageDetailScreen(
         onOpenUrl = { item?.site?.url?.let(onOpenUrl) },
         onHistory = onHistory,
         onCheck = { item?.site?.let(viewModel::reloadSite) },
-        onMarkRead = { item?.let(viewModel::markRead) },
+        onMarkRead = {
+            if (item != null) {
+                scope.launch {
+                    viewModel.markRead(item) {
+                        snackbar.showSnackbar(
+                            markedRead,
+                            actionLabel = undo,
+                            duration = SnackbarDuration.Short
+                        ) == SnackbarResult.ActionPerformed
+                    }
+                }
+            }
+        },
         onSetPaused = { paused -> item?.site?.let { viewModel.setMonitoringEnabled(it.id, !paused) } },
         onSetNotify = { on ->
             item?.site?.id?.let { id ->
@@ -247,9 +271,74 @@ internal fun PageDetailContent(
     onIconShapeChange: (PageIconShape) -> Unit = {},
     onIconColorChange: (com.bernaferrari.changedetection.repo.ColorGroup) -> Unit = {},
     notificationsAvailable: Boolean = monitoringCapabilities.notifications,
+    snackbar: SnackbarHostState = remember { SnackbarHostState() },
     errorContent: @Composable () -> Unit = {},
 ) {
+    val site = item?.site
+    var verifying by remember(site?.id, site?.url, site?.captureMode) { mutableStateOf(false) }
+    var pending by remember(site?.id, site?.url) { mutableStateOf<Site?>(null) }
+    val scope = rememberCoroutineScope()
+    val success = stringResource(Res.string.detail_check_succeeded)
+    val failed = stringResource(Res.string.check_failure_unknown)
+    val delayed = stringResource(Res.string.detail_check_delayed)
+    val switchFailed = stringResource(Res.string.capture_text_switch_failed)
+    val latest by rememberUpdatedState(site)
+    LaunchedEffect(pending) {
+        val before = pending ?: return@LaunchedEffect
+        // A queued check may stop showing a spinner before its result reaches Room.
+        val result = kotlinx.coroutines.withTimeoutOrNull(120_000) {
+            androidx.compose.runtime.snapshotFlow { latest }.first { current ->
+                current != null && if (current.isSuccessful) {
+                    current.lastSuccessfulCheck != null && current.lastSuccessfulCheck != before.lastSuccessfulCheck
+                } else {
+                    current.timestamp != before.timestamp || current.failureCount != before.failureCount
+                }
+            }
+        }
+        pending = null
+        scope.launch {
+            // The wait expired, but the scheduled check may still finish.
+            when (result?.isSuccessful) {
+                true -> snackbar.showSnackbar(success)
+                false -> snackbar.showSnackbar(failed)
+                null -> snackbar.showSnackbar(
+                    delayed,
+                    duration = SnackbarDuration.Long,
+                    withDismissAction = true
+                )
+            }
+        }
+    }
     val listState = rememberLazyListState()
+    if (verifying && site != null) {
+        VerificationBrowser(
+            url = site.url,
+            switchToText = site.captureMode.requiresBrowserTextSwitch,
+            onClose = { verifying = false },
+            onCheck = {
+                verifying = false
+                pending = site
+                if (site.captureMode.requiresBrowserTextSwitch) {
+                    scope.launch {
+                        val switched = try {
+                            textRecovery?.switch() == true
+                        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                            throw cancelled
+                        } catch (_: Exception) {
+                            false
+                        }
+                        if (!switched) {
+                            pending = null
+                            snackbar.showSnackbar(switchFailed)
+                        }
+                    }
+                } else {
+                    onCheck()
+                }
+            },
+        )
+        return
+    }
     var nameBottom by remember(item?.site?.id) { mutableIntStateOf(Int.MAX_VALUE) }
     val showBarTitle by remember(listState, item?.site?.id) {
         derivedStateOf { listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset >= nameBottom }
@@ -259,6 +348,7 @@ internal fun PageDetailContent(
         PageIconShapePicker(item.site.name(), item.site.id, item.site.avatarIcon(), item.site.iconShape, onSelect = onIconShapeChange, colors = item.site.colors, onColorSelect = onIconColorChange, onDismiss = { choosingShape = false })
     }
     Scaffold(
+        snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
             com.bernaferrari.changedetection.ui.navigation.AppTopBar(
                 title = item?.site?.name()?.takeIf { showBarTitle },
@@ -286,7 +376,32 @@ internal fun PageDetailContent(
                     TextButton(onClick = onBack) { Text(stringResource(Res.string.nav_home)) }
                 }
 
-                else -> DetailList(item, versions, schedule, turbo, onCompare, onEdit, onTurbo, onSchedule, onOpenUrl, onCheck, onMarkRead, onSetPaused, onSetNotify, onHistory, notificationsAvailable, errorContent, onChooseShape = { choosingShape = true }, listState = listState, onNameMeasured = { nameBottom = it }, textRecovery = textRecovery, onSignIn = onSignIn)
+                else -> DetailList(
+                    item,
+                    versions,
+                    schedule,
+                    turbo,
+                    onCompare,
+                    onEdit,
+                    onTurbo,
+                    onSchedule,
+                    onOpenUrl,
+                    onCheck,
+                    onMarkRead,
+                    onSetPaused,
+                    onSetNotify,
+                    onHistory,
+                    notificationsAvailable,
+                    errorContent,
+                    onChooseShape = { choosingShape = true },
+                    listState = listState,
+                    onNameMeasured = { nameBottom = it },
+                    textRecovery = textRecovery,
+                    onSignIn = onSignIn,
+                    onVerify = {
+                        pending = null
+                        verifying = true
+                    })
             }
         }
     }
@@ -337,6 +452,7 @@ private fun DetailList(
     onNameMeasured: (Int) -> Unit,
     textRecovery: TextRecovery?,
     onSignIn: (() -> Unit)?,
+    onVerify: () -> Unit,
 ) {
     val site = item.site
     val paused = !site.isSyncEnabled
@@ -351,7 +467,7 @@ private fun DetailList(
             Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 val iconInteractions = remember { MutableInteractionSource() }
                 val iconMotion = rememberPageIconMotion(iconInteractions)
-                Box(Modifier.clickable(interactionSource = iconInteractions, indication = null, role = androidx.compose.ui.semantics.Role.Button, onClickLabel = stringResource(Res.string.editor_icon_shape_title), onClick = onChooseShape).padding(8.dp)) {
+                Box(Modifier.clickable(interactionSource = iconInteractions, indication = null, role = Role.Button, onClickLabel = stringResource(Res.string.editor_icon_shape_title), onClick = onChooseShape).padding(8.dp)) {
                     PageAvatar(site.name(), site.id, modifier = iconMotion.modifier, size = if (failing) 40.dp else 88.dp, dimmed = paused, icon = site.avatarIcon(), iconShape = site.iconShape, colors = site.colors, selectionProgress = iconMotion.outlineProgress, selectionColor = if (iconMotion.focused) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline)
                 }
                 Spacer(Modifier.height(16.dp))
@@ -416,7 +532,18 @@ private fun DetailList(
             item(key = "failure") {
                 val failure = CheckFailure.fromCode(site.lastFailureCode)
                 Column {
-                    FailureCallout(failure, site.lastSuccessfulCheck, site.failureCount, item.isSyncing, onCheck, onOpenUrl, onEdit, onSchedule, onSignIn)
+                    FailureCallout(
+                        failure,
+                        site.captureMode,
+                        site.lastSuccessfulCheck,
+                        site.failureCount,
+                        item.isSyncing,
+                        onCheck,
+                        onOpenUrl,
+                        onEdit,
+                        onSchedule,
+                        onSignIn,
+                        onVerify.takeIf { onSignIn != null })
                     if (textRecovery != null && textMayWork(site.captureMode, failure, repeated = site.failureCount > 1)) TextRecoveryOffer(site.id, site.captureMode, failure, item.isSyncing, textRecovery)
                     com.bernaferrari.changedetection.diagnostics.DiagnosticsEntry(
                         site.id,
@@ -430,12 +557,6 @@ private fun DetailList(
             LatestChange(item, onCompare, onMarkRead)
         }
         if (versions.size > 1) {
-            item(key = "calendar-h") {
-                val today = getCurrentTimeMillis().localDate()
-                val start = today.minus(DatePeriod(days = 29))
-                val changes = versions.dropLast(1).count { it.timestamp.localDate() in start..today }
-                SectionHeader(stringResource(Res.string.detail_last_30), trailingText = pluralStringResource(Res.plurals.detail_changes_count, changes, changes))
-            }
             item(key = "calendar") { ChangeCalendar(versions) }
             item(key = "versions-h") {
                 SectionHeader(
@@ -462,16 +583,25 @@ private fun DetailList(
                     supporting = run {
                         // Picked parts apply to every mode, so the summary always says what is watched and what is ignored.
                         val ignored = site.textExcludeSelector.split(", ").count { it.isNotBlank() }
-                        val base = stringResource(
-                            when {
-                                site.textIncludeSelector.isNotBlank() -> Res.string.detail_what_part
-                                site.captureMode == CaptureMode.SCREENSHOT -> Res.string.detail_what_page_screenshot
-                                else -> Res.string.detail_what_page
-                            },
-                        )
-                        if (ignored > 0) base + " · " + pluralStringResource(Res.plurals.parts_ignored, ignored, ignored) else base
+                        val method = when (site.captureMode) {
+                            CaptureMode.DIRECT_TEXT -> Res.string.check_direct_text
+                            CaptureMode.TEXT -> if (monitoringCapabilities.browserText) Res.string.check_browser_text else Res.string.check_direct_text
+                            CaptureMode.DEFAULT -> Res.string.mode_default
+                            CaptureMode.SCREENSHOT -> if (site.textIncludeSelector.isBlank()) Res.string.detail_what_page_screenshot else Res.string.mode_screenshot
+                            CaptureMode.SOURCE -> Res.string.capture_mode_source
+                            CaptureMode.HTML -> Res.string.capture_mode_html
+                        }
+                        listOfNotNull(
+                            stringResource(method),
+                            if (site.textIncludeSelector.isNotBlank()) stringResource(Res.string.detail_what_part) else null,
+                            if (ignored > 0) pluralStringResource(
+                                Res.plurals.parts_ignored,
+                                ignored,
+                                ignored
+                            ) else null,
+                        ).joinToString(" · ")
                     },
-                    icon = if (site.captureMode == CaptureMode.SCREENSHOT) Icons.Outlined.Image else Icons.Outlined.TextSnippet,
+                    icon = if (site.captureMode == CaptureMode.SCREENSHOT) Icons.Outlined.Image else Icons.AutoMirrored.Outlined.TextSnippet,
                     onClick = onEdit,
                 ) { Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.outline) }
                 GroupRow(
@@ -507,11 +637,34 @@ private fun DetailList(
 
 /** What went wrong, how long it has been going on, and the one thing most likely to fix it. */
 @Composable
-internal fun FailureCallout(failure: CheckFailure, lastSuccess: Long?, failedInARow: Int, checking: Boolean, onCheck: () -> Unit, onOpenUrl: () -> Unit, onEdit: () -> Unit, onSchedule: () -> Unit, onSignIn: (() -> Unit)? = onEdit) {
+internal fun FailureCallout(
+    failure: CheckFailure,
+    mode: CaptureMode,
+    lastSuccess: Long?,
+    failedInARow: Int,
+    checking: Boolean,
+    onCheck: () -> Unit,
+    onOpenUrl: () -> Unit,
+    onEdit: () -> Unit,
+    onSchedule: () -> Unit,
+    onSignIn: (() -> Unit)?,
+    onVerify: (() -> Unit)?
+) {
     val canChangeSchedule = monitoringCapabilities.execution != MonitoringExecution.Unavailable
+    val verify = onVerify?.takeIf { failure == CheckFailure.BROWSER_VERIFICATION }
+    val advice = when {
+        verify != null -> stringResource(
+            Res.string.detail_verify_in_app,
+            stringResource(if (mode.requiresBrowserTextSwitch) Res.string.use_browser_text else Res.string.home_check_now),
+        )
+
+        failure == CheckFailure.LOGIN && onSignIn == null -> stringResource(Res.string.text_http_capability_note)
+
+        else -> stringResource(failureAdvice(failure))
+    }
     Callout(
         title = checkFailureTitle(failure.name),
-        body = stringResource(if (failure == CheckFailure.LOGIN && onSignIn == null) Res.string.text_http_capability_note else failureAdvice(failure)) +
+        body = advice +
             (if (failure == CheckFailure.RATE_LIMITED && canChangeSchedule) "\n" + stringResource(Res.string.checks_own_schedule_note) else "") +
             (lastSuccess?.let { "\n" + stringResource(Res.string.detail_last_success, friendlyDateTime(it)) } ?: "") +
             // One failed check is an event; a run of them is a page that is no longer being watched.
@@ -521,6 +674,12 @@ internal fun FailureCallout(failure: CheckFailure, lastSuccess: Long?, failedInA
         container = tileColor,
         modifier = Modifier.padding(bottom = 12.dp),
         actions = {
+            if (verify != null) {
+                Button(onClick = verify, enabled = !checking) {
+                    Text(stringResource(if (checking) Res.string.home_row_checking else Res.string.detail_verify_action))
+                }
+                return@Callout
+            }
             when (failure) {
                 CheckFailure.REGION, CheckFailure.MULTIPLE_VISUAL_REGIONS, CheckFailure.CONTENT, CheckFailure.CONTENT_TOO_LARGE, CheckFailure.CAPTURE_UNAVAILABLE ->
                     Button(onClick = onEdit) { Text(stringResource(Res.string.detail_fix_settings)) }
@@ -540,21 +699,39 @@ internal fun FailureCallout(failure: CheckFailure, lastSuccess: Long?, failedInA
     )
 }
 
-private enum class RecoveryTrial { LOOKING, WORKS, NONE }
+private enum class RecoveryTrial { OFFER, LOOKING, WORKS, NONE }
 
-/** Tries the other route without being asked, and offers it only once it is known to work. Switching stays the person's decision. */
+/** Opening a direct watch must not load scripts or send a browser session on its own. */
 @Composable
 private fun TextRecoveryOffer(siteId: String, mode: CaptureMode, failure: CheckFailure, checking: Boolean, recovery: TextRecovery) {
-    var trial by remember(siteId, mode, failure) { mutableStateOf(RecoveryTrial.LOOKING) }
+    val direct = mode == CaptureMode.DIRECT_TEXT
+    var trial by remember(
+        siteId,
+        mode,
+        failure
+    ) { mutableStateOf(if (direct) RecoveryTrial.OFFER else RecoveryTrial.LOOKING) }
     var switching by remember(siteId) { mutableStateOf(false) }
     val current by rememberUpdatedState(recovery)
     val scope = rememberCoroutineScope()
-    LaunchedEffect(siteId, mode, failure, checking) {
+    LaunchedEffect(siteId, mode, failure, checking, trial) {
         // A running check holds the page; a trial beside it would compete for the same browser.
         if (checking || trial != RecoveryTrial.LOOKING) return@LaunchedEffect
         trial = if (current.works()) RecoveryTrial.WORKS else RecoveryTrial.NONE
     }
     when (trial) {
+        RecoveryTrial.OFFER -> Column(Modifier.padding(horizontal = 32.dp, vertical = 8.dp)) {
+            Text(
+                stringResource(Res.string.editor_text_body),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            TextButton(enabled = !checking, onClick = { trial = RecoveryTrial.LOOKING }) {
+                Text(
+                    stringResource(Res.string.try_browser_text)
+                )
+            }
+        }
+
         RecoveryTrial.LOOKING -> if (!checking) {
             Row(Modifier.padding(start = 36.dp, end = 24.dp, bottom = 12.dp).testTag("recovery-looking"), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
@@ -565,7 +742,7 @@ private fun TextRecoveryOffer(siteId: String, mode: CaptureMode, failure: CheckF
         RecoveryTrial.WORKS -> Callout(
             title = stringResource(Res.string.recovery_text_title),
             body = stringResource(Res.string.recovery_text_body),
-            icon = Icons.Outlined.TextSnippet,
+            icon = Icons.AutoMirrored.Outlined.TextSnippet,
             iconTint = MaterialTheme.colorScheme.primary,
             container = tileColor,
             modifier = Modifier.padding(bottom = 12.dp).testTag("recovery-text"),
@@ -586,7 +763,13 @@ private fun TextRecoveryOffer(siteId: String, mode: CaptureMode, failure: CheckF
             },
         )
 
-        RecoveryTrial.NONE -> Unit
+        RecoveryTrial.NONE -> if (direct) {
+            Text(
+                stringResource(Res.string.browser_load_error_body),
+                Modifier.padding(horizontal = 32.dp, vertical = 8.dp),
+                style = MaterialTheme.typography.bodyMedium
+            )
+        }
     }
 }
 
@@ -732,6 +915,16 @@ private fun ChangeCalendar(versions: List<Snap>) {
     val start = today.minus(DatePeriod(days = 29))
     val changes = remember(versions, today) { versions.dropLast(1).filter { it.timestamp.localDate() in start..today } }
     val changedDays = remember(changes) { changes.mapTo(mutableSetOf()) { it.timestamp.localDate() } }
+    // One active day is already explained by the versions list.
+    if (changedDays.size < 2) return
+    SectionHeader(
+        stringResource(Res.string.detail_last_30),
+        trailingText = pluralStringResource(
+            Res.plurals.detail_changes_count,
+            changes.size,
+            changes.size
+        )
+    )
     val latestDay = versions.firstOrNull()?.timestamp?.localDate()
     val summary = stringResource(Res.string.detail_calendar_summary, pluralStringResource(Res.plurals.detail_changes_count, changes.size, changes.size), pluralStringResource(Res.plurals.detail_calendar_days, changedDays.size, changedDays.size))
     Surface(Modifier.fillMaxWidth().padding(horizontal = 16.dp).clearAndSetSemantics { contentDescription = summary }, shape = MaterialTheme.shapes.extraLarge, color = tileColor) {

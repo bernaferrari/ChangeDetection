@@ -146,7 +146,7 @@
     <string name="backup_skipped_pages">Pagine saltate</string>
     <string name="backup_duplicate_versions">Versioni duplicate saltate</string>
     <string name="android_browser_start_failed">Impossibile avviare il browser. Se il problema persiste, riavvia l’app.</string>
-    <string name="editor_direct_text_body">Monitora prezzi, date e altri testi. L’anteprima mostra cosa possiamo controllare direttamente.</string>
+    <string name="editor_direct_text_body">Se l’anteprima mostra ciò che cerchi, mantieni il controllo diretto. Di solito è più veloce e consuma meno dati.</string>
     <string name="editor_direct_browser_hint">Manca del testo o devi accedere?</string>
     <string name="editor_use_direct_preview">Usa l’anteprima diretta</string>
     <string name="editor_direct_empty">L’anteprima diretta non contiene testo leggibile.</string>
@@ -161,4 +161,13 @@
     <string name="home_sort">Ordina</string>
     <string name="home_sort_name">Nome (A–Z)</string>
     <string name="home_sort_new_changes">Prima le nuove modifiche</string>
+    <string name="home_check_coverage">In %3$s · %1$d di %2$d controllate</string>
+    <string name="check_direct_text">Testo diretto</string>
+    <string name="check_browser_text">Testo del browser</string>
+    <string name="try_browser_text">Prova il testo del browser</string>
+    <string name="watch_history">Cronologia delle pagine</string>
+    <string name="detail_verify_action">Verifica nell’app</string>
+    <string name="detail_verify_in_app">La verifica nel browser abituale non viene condivisa. Completa la verifica qui e tocca «%1$s».</string>
+    <string name="detail_check_succeeded">Pagina controllata con successo</string>
+    <string name="detail_check_delayed">Nessun risultato dopo 2 minuti. Controlla lo stato della pagina più tardi.</string>
 </resources>

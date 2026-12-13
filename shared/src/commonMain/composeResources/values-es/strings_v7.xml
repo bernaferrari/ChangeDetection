@@ -146,7 +146,7 @@
     <string name="backup_skipped_pages">Páginas omitidas</string>
     <string name="backup_duplicate_versions">Versiones duplicadas omitidas</string>
     <string name="android_browser_start_failed">No se pudo iniciar el navegador. Si el problema persiste, reinicia la aplicación.</string>
-    <string name="editor_direct_text_body">Sigue precios, fechas y otros textos. La vista previa muestra qué podemos comprobar directamente.</string>
+    <string name="editor_direct_text_body">Si ves lo que buscas, mantén la revisión directa. Suele ser más rápida y consumir menos datos.</string>
     <string name="editor_direct_browser_hint">¿Falta texto o necesitas iniciar sesión?</string>
     <string name="editor_use_direct_preview">Usar vista previa directa</string>
     <string name="editor_direct_empty">La vista previa directa no contiene texto legible.</string>
@@ -161,4 +161,13 @@
     <string name="home_sort">Ordenar</string>
     <string name="home_sort_name">Nombre (A–Z)</string>
     <string name="home_sort_new_changes">Cambios nuevos primero</string>
+    <string name="home_check_coverage">Últimos %3$s · %1$d de %2$d revisadas</string>
+    <string name="check_direct_text">Texto directo</string>
+    <string name="check_browser_text">Texto del navegador</string>
+    <string name="try_browser_text">Probar texto del navegador</string>
+    <string name="watch_history">Historial de páginas</string>
+    <string name="detail_verify_action">Verificar en la app</string>
+    <string name="detail_verify_in_app">La verificación del navegador habitual no se comparte. Completa la verificación aquí y toca «%1$s».</string>
+    <string name="detail_check_succeeded">Página comprobada correctamente</string>
+    <string name="detail_check_delayed">Aún no hay resultado tras 2 minutos. Consulta el estado de la página más tarde.</string>
 </resources>

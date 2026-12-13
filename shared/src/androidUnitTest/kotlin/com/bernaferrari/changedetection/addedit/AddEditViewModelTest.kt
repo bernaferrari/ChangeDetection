@@ -98,23 +98,23 @@ class AddEditViewModelTest {
         val source = FakeSitesDataSource()
         val editor = createViewModel(dataSource = source)
         editor.setUrl("example.com")
-        editor.setIconShape(com.bernaferrari.changedetection.repo.PageIconShape.CLOVER)
+        editor.setIconShape(PageIconShape.CLOVER)
         editor.setIconColor(com.bernaferrari.changedetection.repo.PageIconColor.TEAL.colors)
         assertEquals(null, source.savedSite)
         editor.saveSite()
         mainDispatcherRule.dispatcher.scheduler.advanceUntilIdle()
-        assertEquals(com.bernaferrari.changedetection.repo.PageIconShape.CLOVER, source.savedSite?.iconShape)
+        assertEquals(PageIconShape.CLOVER, source.savedSite?.iconShape)
         val reopened = createViewModel(siteId = requireNotNull(source.savedSite).id, dataSource = source)
         mainDispatcherRule.dispatcher.scheduler.advanceUntilIdle()
-        assertEquals(com.bernaferrari.changedetection.repo.PageIconShape.CLOVER, reopened.uiState.value.iconShape)
+        assertEquals(PageIconShape.CLOVER, reopened.uiState.value.iconShape)
         assertEquals(com.bernaferrari.changedetection.repo.PageIconColor.TEAL.colors, reopened.uiState.value.selectedColors)
         reopened.setIconColor(com.bernaferrari.changedetection.repo.PageIconColor.BLUE.colors)
         assertEquals(com.bernaferrari.changedetection.repo.PageIconColor.TEAL.colors, source.savedSite?.colors)
-        reopened.setIconShape(com.bernaferrari.changedetection.repo.PageIconShape.CIRCLE)
-        assertEquals(com.bernaferrari.changedetection.repo.PageIconShape.CLOVER, source.savedSite?.iconShape)
+        reopened.setIconShape(PageIconShape.CIRCLE)
+        assertEquals(PageIconShape.CLOVER, source.savedSite?.iconShape)
         reopened.saveSite()
         mainDispatcherRule.dispatcher.scheduler.advanceUntilIdle()
-        assertEquals(com.bernaferrari.changedetection.repo.PageIconShape.CIRCLE, source.savedSite?.iconShape)
+        assertEquals(PageIconShape.CIRCLE, source.savedSite?.iconShape)
         assertEquals(com.bernaferrari.changedetection.repo.PageIconColor.BLUE.colors, source.savedSite?.colors)
     }
 
@@ -189,7 +189,7 @@ class AddEditViewModelTest {
         editor.saveSite()
         mainDispatcherRule.dispatcher.scheduler.advanceUntilIdle()
         assertEquals(0, source.savedSite?.threshold)
-        assertEquals(com.bernaferrari.changedetection.repo.CaptureMode.DEFAULT, source.savedSite?.captureMode)
+        assertEquals(CaptureMode.DEFAULT, source.savedSite?.captureMode)
     }
 
     @Test
@@ -199,12 +199,30 @@ class AddEditViewModelTest {
         }
         val editor = createViewModel(siteId = "page", dataSource = source)
         mainDispatcherRule.dispatcher.scheduler.advanceUntilIdle()
-        editor.setCaptureMode(com.bernaferrari.changedetection.repo.CaptureMode.SOURCE)
+        editor.setCaptureMode(CaptureMode.SOURCE)
         assertEquals(512, source.savedSite?.threshold)
         editor.saveSite()
         mainDispatcherRule.dispatcher.scheduler.advanceUntilIdle()
         assertEquals(0, source.savedSite?.threshold)
-        assertEquals(com.bernaferrari.changedetection.repo.CaptureMode.SOURCE, source.savedSite?.captureMode)
+        assertEquals(CaptureMode.SOURCE, source.savedSite?.captureMode)
+    }
+
+    @Test
+    fun aQuietWatchStaysQuietWhenRenamed() = runTest {
+        val source = FakeSitesDataSource()
+        val editor = createViewModel(dataSource = source)
+        editor.setUrl("example.com")
+        editor.setNotifyOnChange(false)
+        editor.saveSite()
+        mainDispatcherRule.dispatcher.scheduler.advanceUntilIdle()
+        val saved = requireNotNull(source.savedSite)
+        assertEquals(false, saved.isNotificationEnabled)
+        val reopened = createViewModel(siteId = saved.id, dataSource = source)
+        reopened.setTitle("Quiet page")
+        reopened.saveSite()
+        mainDispatcherRule.dispatcher.scheduler.advanceUntilIdle()
+        assertEquals("Quiet page", source.savedSite?.title)
+        assertEquals(false, source.savedSite?.isNotificationEnabled)
     }
 
     @Test
@@ -236,7 +254,7 @@ class AddEditViewModelTest {
     @Test
     fun `preview uses the draft URL and mode without saving a monitor`() = runTest {
         val source = FakeSitesDataSource()
-        var requested: Pair<String, com.bernaferrari.changedetection.repo.CaptureMode>? = null
+        var requested: Pair<String, CaptureMode>? = null
         val editor = createViewModel(
             dataSource = source,
             previewer = CapturePreviewer { url, mode ->
@@ -245,10 +263,10 @@ class AddEditViewModelTest {
             },
         )
         editor.setUrl("example.com/product")
-        editor.setCaptureMode(com.bernaferrari.changedetection.repo.CaptureMode.HTML)
+        editor.setCaptureMode(CaptureMode.HTML)
         editor.requestPreview()
         mainDispatcherRule.dispatcher.scheduler.advanceUntilIdle()
-        assertEquals("https://example.com/product" to com.bernaferrari.changedetection.repo.CaptureMode.HTML, requested)
+        assertEquals("https://example.com/product" to CaptureMode.HTML, requested)
         assertTrue(editor.uiState.value.preview is CapturePreviewState.Ready)
         assertEquals(null, source.savedSite)
         assertFalse(editor.uiState.value.saveComplete)
@@ -256,7 +274,7 @@ class AddEditViewModelTest {
 
     @Test
     fun `switching back to a format shows its preview again without reloading the page`() = runTest {
-        val captures = mutableListOf<com.bernaferrari.changedetection.repo.CaptureMode>()
+        val captures = mutableListOf<CaptureMode>()
         val editor = createViewModel(
             previewer = CapturePreviewer { _, mode ->
                 captures += mode
@@ -264,18 +282,18 @@ class AddEditViewModelTest {
             },
         )
         editor.setUrl("example.com")
-        editor.setCaptureMode(com.bernaferrari.changedetection.repo.CaptureMode.TEXT)
+        editor.setCaptureMode(CaptureMode.TEXT)
         editor.requestPreview()
         mainDispatcherRule.dispatcher.scheduler.advanceUntilIdle()
-        editor.setCaptureMode(com.bernaferrari.changedetection.repo.CaptureMode.HTML)
+        editor.setCaptureMode(CaptureMode.HTML)
         editor.requestPreview()
         mainDispatcherRule.dispatcher.scheduler.advanceUntilIdle()
-        editor.setCaptureMode(com.bernaferrari.changedetection.repo.CaptureMode.TEXT)
+        editor.setCaptureMode(CaptureMode.TEXT)
         // Shown at once, before any new request.
         assertEquals(CapturePreviewState.Ready(CapturePreview.Html("TEXT", 10)), editor.uiState.value.preview)
         editor.requestPreview()
         mainDispatcherRule.dispatcher.scheduler.advanceUntilIdle()
-        assertEquals(listOf(com.bernaferrari.changedetection.repo.CaptureMode.TEXT, com.bernaferrari.changedetection.repo.CaptureMode.HTML), captures)
+        assertEquals(listOf(CaptureMode.TEXT, CaptureMode.HTML), captures)
     }
 
     @Test
@@ -331,7 +349,7 @@ class AddEditViewModelTest {
         editor.requestPreview()
         mainDispatcherRule.dispatcher.scheduler.advanceUntilIdle()
         assertTrue(editor.uiState.value.preview is CapturePreviewState.Ready)
-        editor.setCaptureMode(com.bernaferrari.changedetection.repo.CaptureMode.HTML)
+        editor.setCaptureMode(CaptureMode.HTML)
         assertEquals(CapturePreviewState.Idle, editor.uiState.value.preview)
     }
 
@@ -340,14 +358,14 @@ class AddEditViewModelTest {
         val source = FakeSitesDataSource()
         val editor = createViewModel(dataSource = source)
         editor.setUrl("example.com")
-        editor.setCaptureMode(com.bernaferrari.changedetection.repo.CaptureMode.HTML)
+        editor.setCaptureMode(CaptureMode.HTML)
         assertEquals(null, source.savedSite)
         editor.saveSite()
         mainDispatcherRule.dispatcher.scheduler.advanceUntilIdle()
-        assertEquals(com.bernaferrari.changedetection.repo.CaptureMode.HTML, source.savedSite?.captureMode)
+        assertEquals(CaptureMode.HTML, source.savedSite?.captureMode)
         val reopened = createViewModel(siteId = requireNotNull(source.savedSite).id, dataSource = source)
         mainDispatcherRule.dispatcher.scheduler.advanceUntilIdle()
-        assertEquals(com.bernaferrari.changedetection.repo.CaptureMode.HTML, reopened.uiState.value.captureMode)
+        assertEquals(CaptureMode.HTML, reopened.uiState.value.captureMode)
     }
 
     @Test
@@ -399,11 +417,11 @@ class AddEditViewModelTest {
     @Test
     fun `canonical duplicate is rejected before saving`() = runTest {
         val dataSource = FakeSitesDataSource().apply {
-            savedSite = existingSite("saved-page", "https://example.com/#details").copy(captureMode = com.bernaferrari.changedetection.repo.CaptureMode.TEXT)
+            savedSite = existingSite("saved-page", "https://example.com/#details").copy(captureMode = CaptureMode.TEXT)
         }
         val viewModel = createViewModel(dataSource = dataSource)
 
-        viewModel.setCaptureMode(com.bernaferrari.changedetection.repo.CaptureMode.TEXT)
+        viewModel.setCaptureMode(CaptureMode.TEXT)
         viewModel.setUrl("HTTPS://EXAMPLE.COM:443/#details")
         viewModel.saveSite()
         mainDispatcherRule.dispatcher.scheduler.advanceUntilIdle()
@@ -427,8 +445,8 @@ class AddEditViewModelTest {
         editor.saveSite()
         mainDispatcherRule.dispatcher.scheduler.advanceUntilIdle()
         assertEquals(CaptureMode.DIRECT_TEXT, source.savedSite?.captureMode)
-        editor.setCaptureMode(com.bernaferrari.changedetection.repo.CaptureMode.SOURCE)
-        assertEquals(com.bernaferrari.changedetection.repo.CaptureMode.SOURCE, editor.uiState.value.captureMode)
+        editor.setCaptureMode(CaptureMode.SOURCE)
+        assertEquals(CaptureMode.SOURCE, editor.uiState.value.captureMode)
     }
 
     @Test fun `late preference loading cannot overwrite the users chosen mode`() = runTest {
@@ -439,17 +457,17 @@ class AddEditViewModelTest {
         }
         val editor = createViewModel(preferences = store)
         assertTrue(editor.uiState.value.isLoading)
-        editor.setCaptureMode(com.bernaferrari.changedetection.repo.CaptureMode.SOURCE)
+        editor.setCaptureMode(CaptureMode.SOURCE)
         ready.complete(androidx.datastore.preferences.core.preferencesOf(com.bernaferrari.changedetection.ui.settings.SettingsViewModel.COMPARISON_METHOD_KEY to com.bernaferrari.changedetection.repo.ComparisonMethod.HTML.name))
         mainDispatcherRule.dispatcher.scheduler.advanceUntilIdle()
-        assertEquals(com.bernaferrari.changedetection.repo.CaptureMode.SOURCE, editor.uiState.value.captureMode)
+        assertEquals(CaptureMode.SOURCE, editor.uiState.value.captureMode)
         assertFalse(editor.uiState.value.isLoading)
     }
 
     @Test fun `browser hash routes identify distinct saved pages`() = runTest {
-        val source = FakeSitesDataSource().apply { savedSite = existingSite("first", "https://example.com/#/product/a").copy(captureMode = com.bernaferrari.changedetection.repo.CaptureMode.SCREENSHOT) }
+        val source = FakeSitesDataSource().apply { savedSite = existingSite("first", "https://example.com/#/product/a").copy(captureMode = CaptureMode.SCREENSHOT) }
         val editor = createViewModel(dataSource = source)
-        editor.setCaptureMode(com.bernaferrari.changedetection.repo.CaptureMode.SCREENSHOT)
+        editor.setCaptureMode(CaptureMode.SCREENSHOT)
         editor.setUrl("https://example.com/#/product/b")
         editor.saveSite()
         mainDispatcherRule.dispatcher.scheduler.advanceUntilIdle()
@@ -460,7 +478,7 @@ class AddEditViewModelTest {
     @Test fun `a ready snapshot becomes the new page's first version instead of loading it again`() = runTest {
         val kept = mutableListOf<String>()
         val previewer = object : CapturePreviewer {
-            override suspend fun capture(url: String, mode: com.bernaferrari.changedetection.repo.CaptureMode) = CapturePreview.Html("Sample", 6)
+            override suspend fun capture(url: String, mode: CaptureMode) = CapturePreview.Html("Sample", 6)
             override suspend fun keepAsFirstVersion(site: Site, preview: CapturePreview): Boolean {
                 kept += requireNotNull(site.id)
                 return true
@@ -482,7 +500,7 @@ class AddEditViewModelTest {
         val visible = CapturePreview.Html("Only in the signed-in browser", 30)
         var kept: CapturePreview? = null
         val previewer = object : CapturePreviewer {
-            override suspend fun capture(url: String, mode: com.bernaferrari.changedetection.repo.CaptureMode): CapturePreview = error("Must reuse the browser capture")
+            override suspend fun capture(url: String, mode: CaptureMode): CapturePreview = error("Must reuse the browser capture")
             override suspend fun keepAsFirstVersion(site: Site, preview: CapturePreview): Boolean {
                 kept = preview
                 return true
@@ -505,7 +523,7 @@ class AddEditViewModelTest {
         val visible = CapturePreview.Html("Updated page", 12)
         var kept: CapturePreview? = null
         val previewer = object : CapturePreviewer {
-            override suspend fun capture(url: String, mode: com.bernaferrari.changedetection.repo.CaptureMode) = CapturePreview.Html("Old page", 8)
+            override suspend fun capture(url: String, mode: CaptureMode) = CapturePreview.Html("Old page", 8)
             override suspend fun keepAsFirstVersion(site: Site, preview: CapturePreview): Boolean {
                 kept = preview
                 return true
@@ -584,7 +602,7 @@ class AddEditViewModelTest {
         val visible = CapturePreview.Html("Visible browser state", 21)
         var kept: CapturePreview? = null
         val previewer = object : CapturePreviewer {
-            override suspend fun capture(url: String, mode: com.bernaferrari.changedetection.repo.CaptureMode): CapturePreview = error("Must not load another page")
+            override suspend fun capture(url: String, mode: CaptureMode): CapturePreview = error("Must not load another page")
             override suspend fun keepAsFirstVersion(site: Site, preview: CapturePreview): Boolean {
                 kept = preview
                 return true
@@ -612,7 +630,7 @@ class AddEditViewModelTest {
     @Test fun `save does not finish before the visible preview has been committed`() = runTest {
         val committed = kotlinx.coroutines.CompletableDeferred<Unit>()
         val previewer = object : CapturePreviewer {
-            override suspend fun capture(url: String, mode: com.bernaferrari.changedetection.repo.CaptureMode) = CapturePreview.Html("Visible page", 12)
+            override suspend fun capture(url: String, mode: CaptureMode) = CapturePreview.Html("Visible page", 12)
             override suspend fun keepAsFirstVersion(site: Site, preview: CapturePreview): Boolean {
                 committed.await()
                 return true
@@ -652,7 +670,7 @@ class AddEditViewModelTest {
     @Test fun `known unsupported screenshot selection is not saved`() = runTest {
         val source = FakeSitesDataSource()
         val editor = createViewModel(dataSource = source, previewer = CapturePreviewer { _, _ -> throw com.bernaferrari.changedetection.detection.TextRegionException(com.bernaferrari.changedetection.detection.TextRegionFailure.INVALID_SELECTOR, issue = com.bernaferrari.changedetection.detection.TextRegionIssue.MULTIPLE_MATCHES) })
-        editor.setCaptureMode(com.bernaferrari.changedetection.repo.CaptureMode.SCREENSHOT)
+        editor.setCaptureMode(CaptureMode.SCREENSHOT)
         editor.setUrl("https://example.com/")
         editor.requestPreview()
         mainDispatcherRule.dispatcher.scheduler.advanceUntilIdle()
@@ -714,7 +732,7 @@ class AddEditViewModelTest {
     }
 
     private class FakeSitesDataSource : SitesDataSource {
-        override suspend fun switchToTextIfCurrent(site: Site): Site? = error("Unused in editor tests")
+        override suspend fun switchToTextIfCurrent(site: Site): Site = error("Unused in editor tests")
         var savedSite: Site? = null
 
         override suspend fun getSites(): List<Site> = listOfNotNull(savedSite)

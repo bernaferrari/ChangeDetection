@@ -127,7 +127,7 @@
     <string name="how_it_works_hero_subtitle">Change Detection comprueba las páginas que elijas y guarda un historial local que puedes comparar.</string>
     <string name="how_it_works_steps_header">El flujo</string>
     <string name="how_it_works_step_add_title">Añade cualquier página</string>
-    <string name="how_it_works_step_add_description">Abre la página en el navegador integrado (o compártela desde el tuyo), inicia sesión si hace falta y elige las partes a vigilar.</string>
+    <string name="how_it_works_step_add_description">Pega un enlace o comparte una página. Prueba primero la revisión directa del texto. Usa el navegador si falta texto o debes iniciar sesión.</string>
     <string name="how_it_works_step_add_highlight">La primera comprobación correcta guarda un punto de partida. Las alertas comienzan con el siguiente cambio.</string>
     <string name="how_it_works_step_monitor_title">Elige cada cuánto comprobar</string>
     <string name="how_it_works_step_monitor_description">Usa comprobaciones en segundo plano respetuosas con la batería para el día a día.</string>
@@ -470,7 +470,7 @@
         <item quantity="other">+%1$d cambios más</item>
     </plurals>
     <string name="empty_title">Deja de actualizar. Te avisamos de lo que cambió.</string>
-    <string name="empty_body">Abre cualquier página, inicia sesión si hace falta, y te mostraremos exactamente qué cambió, en la propia página. Sin cuenta: todo se queda en este dispositivo.</string>
+    <string name="empty_body">Pega un enlace para seguir un precio, una fecha o cualquier texto. No necesitas una cuenta. El historial se guarda en este dispositivo.</string>
     <string name="empty_clipboard_label">Enlace copiado</string>
     <string name="empty_watch">Monitorizar</string>
     <string name="turbo_hours_left">Quedan %1$d h y %2$d min</string>
@@ -664,7 +664,7 @@
     <string name="editor_little_text_body">Probablemente carga el contenido con JavaScript, así que una comprobación de texto pasaría por alto cambios reales. Una captura ve la página como tú.</string>
     <string name="editor_use_screenshot">Usar Captura de pantalla</string>
     <string name="editor_baseline_note">Cambiar lo que se monitoriza crea un nuevo punto de partida en la siguiente comprobación. El historial se conserva y el cambio de configuración no envía avisos.</string>
-    <string name="editor_text_body">Lee las palabras de la página. Rápido y con poco consumo de batería. Ideal para precios, fechas, ofertas de empleo y anuncios.</string>
+    <string name="editor_text_body">Carga la página en el navegador de la app si el texto requiere scripts o iniciar sesión. Suele consumir más datos.</string>
     <string name="editor_screenshot_body">Compara el aspecto de la página. Detecta cambios en imágenes, diseño y páginas creadas con JavaScript. Más lento y consume más datos.</string>
     <string name="editor_source_body">Cuenta cualquier cambio en el código fuente, incluidos scripts y espacios en blanco. Genera muchos avisos en la mayoría de los sitios.</string>
     <string name="editor_html_body">Compara el HTML de la página tras limpiarlo. Detecta cambios de marcado que no puedes ver.</string>

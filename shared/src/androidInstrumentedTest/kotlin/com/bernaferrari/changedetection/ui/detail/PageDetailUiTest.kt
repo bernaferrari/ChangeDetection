@@ -4,6 +4,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.mutableStateOf
+import com.bernaferrari.changedetection.browser.TestPageServer
+import com.bernaferrari.changedetection.repo.CaptureMode
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.*
@@ -52,6 +55,101 @@ class PageDetailUiTest {
                     }
                 }
             }
+        }
+    }
+
+    @Test
+    fun verificationReturnsToTheWatchAndWaitsForASuccessfulCheck() = verifyPage(true)
+
+    @Test
+    fun verificationReportsAnotherFailureAfterTheBrowserCloses() = verifyPage(false)
+
+    @Test
+    fun directWatchSwitchesOnlyWhenBrowserTextIsChosen() = verifyPage(true, direct = true)
+
+    @Test
+    fun verificationExplainsWhenNoCheckResultArrives() = verifyPage(null)
+
+    private fun verifyPage(succeeds: Boolean?, direct: Boolean = false) {
+        TestPageServer(200, "<title>Example</title><p>Test page</p>").use { server ->
+            val action = if (direct) "Use browser text" else "Check now"
+            val failed = site.copy(
+                url = server.url,
+                captureMode = if (direct) CaptureMode.DIRECT_TEXT else CaptureMode.TEXT,
+                lastFailureCode = "BROWSER_VERIFICATION"
+            )
+            val row = mutableStateOf(SiteAndLastSnap(failed, latest, 2))
+            compose.setContent {
+                ChangeDetectionTheme(darkTheme = false, dynamicColor = false) {
+                    PageDetailContent(
+                        item = row.value,
+                        isLoading = false,
+                        versions = listOf(latest, older),
+                        schedule = MonitoringSchedule(),
+                        turbo = TurboState(),
+                        onBack = {},
+                        onCompare = {},
+                        onEdit = { error("Opened editor") },
+                        onTurbo = {},
+                        onSchedule = {},
+                        textRecovery = TextRecovery(
+                            works = { error("Unexpected preview") },
+                            switch = {
+                                check(direct)
+                                checks++
+                                row.value =
+                                    row.value.copy(site = failed.copy(captureMode = CaptureMode.TEXT))
+                                true
+                            }),
+                        onOpenUrl = { error("Opened external browser") },
+                        onCheck = {
+                            check(!direct)
+                            checks++
+                        },
+                        onMarkRead = {},
+                        onSetPaused = {},
+                        onSetNotify = {},
+                        onDelete = {},
+                    )
+                }
+            }
+            compose.onNodeWithText("Verify in app").performClick()
+            compose.onNodeWithContentDescription("Close").performClick()
+            compose.runOnIdle { assertEquals(0, checks) }
+            compose.onNodeWithText("Verify in app").performClick()
+            compose.waitUntil(20_000) {
+                compose.onAllNodes(hasText(action) and isEnabled()).fetchSemanticsNodes()
+                    .isNotEmpty()
+            }
+            compose.onNodeWithText(action).performClick()
+            compose.onNodeWithText("Page checked successfully").assertDoesNotExist()
+            if (succeeds == null) {
+                compose.mainClock.advanceTimeBy(120_100)
+                compose.onNodeWithText("No check result after 2 minutes. Check the page status again later.")
+                    .assertIsDisplayed()
+                compose.onNodeWithText("Page checked successfully").assertDoesNotExist()
+                compose.onNodeWithText("Check failed").assertDoesNotExist()
+                compose.runOnIdle { assertEquals(1, checks) }
+                return
+            }
+            compose.runOnIdle {
+                assertEquals(1, checks)
+                assertEquals(CaptureMode.TEXT, row.value.site.captureMode)
+                val result = if (succeeds) {
+                    row.value.site.copy(
+                        timestamp = now,
+                        lastSuccessfulCheck = now,
+                        isSuccessful = true,
+                        lastFailureCode = null
+                    )
+                } else {
+                    failed.copy(timestamp = now, failureCount = 2)
+                }
+                row.value = row.value.copy(site = result)
+            }
+            compose.onNodeWithText(if (succeeds) "Page checked successfully" else "Check failed")
+                .assertIsDisplayed()
+            if (!succeeds) compose.onNodeWithText("Verify in app").assertIsDisplayed()
         }
     }
 

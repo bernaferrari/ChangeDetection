@@ -345,6 +345,8 @@ fun ChangeDetectionApp(
                 entry<AddEditDestination>(metadata = forwardTransitionMetadata) { key ->
                     AddEditFlow(
                         selectedUrl = key.initialUrl,
+                        schedule = mainViewModel.monitoringSchedule.collectAsStateWithLifecycle().value,
+                        onRequestNotifications = platformActions.requestNotificationsAutomatically,
                         onNavigateUp = { close(key) },
                         onSaveComplete = {
                             platformActions.requestNotificationsAutomatically()
@@ -357,7 +359,6 @@ fun ChangeDetectionApp(
                         onPageAdded = { siteId, name ->
                             close(key)
                             mainViewModel.announcePageAdded(siteId, name)
-                            platformActions.requestNotificationsAutomatically()
                         },
                     )
                 }

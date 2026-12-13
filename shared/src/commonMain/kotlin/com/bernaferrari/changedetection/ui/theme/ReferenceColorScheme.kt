@@ -36,7 +36,15 @@ internal fun referenceColorScheme(dark: Boolean) = brandColorScheme(SeedColor, d
 internal fun AppMaterialTheme(colorScheme: ColorScheme, dark: Boolean, content: @Composable () -> Unit) {
     // Screens sit on the container tone and content cards on the bright tone (the Android 16 look),
     // so grouped content reads as crisp tiles in light and dark.
-    val screen = remember(colorScheme) { colorScheme.copy(surface = colorScheme.surfaceContainer, background = colorScheme.surfaceContainer) }
+    val screen = remember(colorScheme, dark) {
+        val backdrop =
+            if (dark) colorScheme.surfaceContainer else androidx.compose.ui.graphics.lerp(
+                colorScheme.surfaceContainer,
+                colorScheme.surface,
+                0.35f
+            )
+        colorScheme.copy(surface = backdrop, background = backdrop)
+    }
     MaterialExpressiveTheme(
         colorScheme = screen,
         motionScheme = MotionScheme.expressive(),

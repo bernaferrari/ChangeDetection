@@ -154,7 +154,7 @@
     <string name="how_it_works_hero_subtitle">Change Detection يفحص الصفحات التي تختارها ويحافظ على التاريخ المحلي الذي يمكنك مقارنته.</string>
     <string name="how_it_works_steps_header">التي تدفق</string>
     <string name="how_it_works_step_add_title">إضافة أي صفحة</string>
-    <string name="how_it_works_step_add_description">افتح الصفحة في المتصفح المدمج (أو شاركها من الخاص بك)، اكتب إذا لزم الأمر، واختر الأجزاء لمشاهدة.</string>
+    <string name="how_it_works_step_add_description">ألصق رابطًا أو شارك صفحة. جرّب فحص النص مباشرة أولًا. استخدم المتصفح إذا غاب النص أو احتجت إلى تسجيل الدخول.</string>
     <string name="how_it_works_step_add_highlight">أول فحص ناجح يحفظ نقطة انطلاق. تبدأ التحذيرات مع التغيير التالي.</string>
     <string name="how_it_works_step_monitor_title">اقرأ كم مرة تحقق</string>
     <string name="how_it_works_step_monitor_description">استخدم فحوصات خلفية صديقة للبطارية للتتبع اليومي.</string>
@@ -507,7 +507,7 @@
         <item quantity="other">تغييرات أخرى (%1$d)</item>
     </plurals>
     <string name="empty_title">وفّر على نفسك تحديث الصفحة باستمرار. سنخبرك بما تغيّر.</string>
-    <string name="empty_body">افتح أي صفحة وسجّل الدخول إذا لزم الأمر. سترى ما تغيّر على الصفحة مباشرةً. لا تحتاج إلى حساب Change Detection، وكل شيء يبقى على هذا الجهاز.</string>
+    <string name="empty_body">ألصق رابطًا لمتابعة سعر أو تاريخ أو أي نص. لا تحتاج إلى حساب. يبقى السجل على هذا الجهاز.</string>
     <string name="empty_clipboard_label">نسخ الرابط</string>
     <string name="empty_watch">راقب</string>
     <string name="turbo_hours_left">%1$d h %2$d دقيقة متبقية</string>
@@ -741,7 +741,7 @@
     <string name="editor_little_text_body">ربما يحمل محتواه باستخدام JavaScript ، لذلك سيفوت فحص النص التغييرات الحقيقية.</string>
     <string name="editor_use_screenshot">استخدم شاشة</string>
     <string name="editor_baseline_note">يبدأ التغيير في ما هو ملاحظة طازجًا من الفحص التالي.تاريخك يبقى ، والبديل نفسه لن يرسل تحذيرًا.</string>
-    <string name="editor_text_body">اقرأ الكلمات على الصفحة.سريع وخفيف على البطارية.أفضل لأسعار وتاريخ ورسائل وظيفة وقوائم.</string>
+    <string name="editor_text_body">يفتح الصفحة في متصفح التطبيق إذا احتاج النص إلى برامج نصية أو تسجيل الدخول. يستهلك عادة بيانات أكثر.</string>
     <string name="editor_screenshot_body">مقارنة كيف تبدو الصفحة. التقاط الصور والترتيب والصفحات التي تم إنشاؤها باستخدام JavaScript. ببطء واستخدام المزيد من البيانات.</string>
     <string name="editor_source_body">أي تغيير في الصفحة المصدر حساب، بما في ذلك النصوص والمساحة البيضاء.</string>
     <string name="editor_html_body">مقارنة الصفحة HTML بعد التطهير. التقاط التغييرات في علامة لا يمكنك رؤيتها.</string>
@@ -955,7 +955,7 @@
     <string name="backup_skipped_pages">صفحات تم تخطيها</string>
     <string name="backup_duplicate_versions">نسخ مكررة تم تخطيها</string>
     <string name="android_browser_start_failed">تعذّر تشغيل المتصفح. إذا استمرت المشكلة، فأعد تشغيل التطبيق.</string>
-    <string name="editor_direct_text_body">راقب الأسعار والتواريخ والنصوص الأخرى. تعرض المعاينة ما يمكننا التحقق منه مباشرةً.</string>
+    <string name="editor_direct_text_body">إذا ظهر ما تريده في المعاينة، تابع الفحص المباشر. فهو عادة أسرع ويستهلك بيانات أقل.</string>
     <string name="editor_direct_browser_hint">هل هناك نص مفقود أو تحتاج إلى تسجيل الدخول؟</string>
     <string name="editor_use_direct_preview">استخدام المعاينة المباشرة</string>
     <string name="editor_direct_empty">لا يوجد نص مقروء في المعاينة المباشرة.</string>
@@ -974,4 +974,13 @@
     <string name="home_sort">ترتيب</string>
     <string name="home_sort_name">الاسم (أ–ي)</string>
     <string name="home_sort_new_changes">التغييرات الجديدة أولاً</string>
+    <string name="home_check_coverage">خلال %3$s · تم فحص %1$d من %2$d</string>
+    <string name="check_direct_text">النص المباشر</string>
+    <string name="check_browser_text">نص المتصفح</string>
+    <string name="try_browser_text">تجربة نص المتصفح</string>
+    <string name="watch_history">سجل الصفحات</string>
+    <string name="detail_verify_action">تحقق داخل التطبيق</string>
+    <string name="detail_verify_in_app">لا ينتقل التحقق من متصفحك المعتاد إلى التطبيق. أكمل التحقق هنا ثم اضغط على «%1$s».</string>
+    <string name="detail_check_succeeded">تم فحص الصفحة بنجاح</string>
+    <string name="detail_check_delayed">لم تصل نتيجة الفحص بعد دقيقتين. راجع حالة الصفحة لاحقًا.</string>
 </resources>

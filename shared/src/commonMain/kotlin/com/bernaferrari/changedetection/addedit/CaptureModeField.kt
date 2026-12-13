@@ -85,7 +85,7 @@ internal fun CodeCompareChoices(mode: CaptureMode, onChange: (CaptureMode) -> Un
 }
 
 private fun explanation(mode: CaptureMode) = when (mode) {
-    CaptureMode.TEXT -> Res.string.editor_text_body
+    CaptureMode.TEXT -> if (com.bernaferrari.changedetection.repo.supportsRenderedTextMonitoring) Res.string.editor_text_body else Res.string.editor_direct_text_body
     CaptureMode.DIRECT_TEXT -> Res.string.editor_direct_text_body
     CaptureMode.SCREENSHOT -> Res.string.editor_screenshot_body
     CaptureMode.SOURCE -> Res.string.editor_source_body

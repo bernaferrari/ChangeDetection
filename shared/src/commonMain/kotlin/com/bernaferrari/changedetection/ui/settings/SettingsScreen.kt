@@ -268,12 +268,13 @@ internal fun AppearanceControls(
                 },
             ) { stringResource(it.titleRes) }
         }
-        // The swatches speak for themselves; each still carries its name for accessibility.
-        Column(Modifier.groupTile().padding(vertical = 20.dp).selectableGroup()) {
+        // Keep the palette and its style visually separate.
+        Column(Modifier.groupTile().padding(vertical = 12.dp).selectableGroup()) {
             FlowRow(
                 Modifier.fillMaxWidth().padding(horizontal = 12.dp),
-                horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
-                verticalArrangement = Arrangement.spacedBy(14.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                maxItemsInEachRow = 5,
             ) {
                 AppPalette.pickerOptions
                     .filter { it != AppPalette.DYNAMIC || supportsDynamicColors() }
@@ -281,6 +282,7 @@ internal fun AppearanceControls(
                     .forEach { option ->
                         com.bernaferrari.changedetection.ui.components.PaletteSwatch(
                             colors = com.bernaferrari.changedetection.ui.components.paletteSwatchColors(option),
+                            size = 48.dp,
                             selected = option == palette,
                             label = stringResource(option.titleRes),
                             onClick = { onPalette(option) },
@@ -292,7 +294,7 @@ internal fun AppearanceControls(
         // Each style previews itself from the chosen colour, in the current light or dark. Wallpaper colours
         // come as Android gives them, so the style row slides away while they are in use.
         val wallpaper = com.bernaferrari.changedetection.ui.theme.LocalWallpaperColorScheme.current
-        val dark = androidx.compose.material3.MaterialTheme.colorScheme.surface.luminance() < 0.5f
+        val dark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
         androidx.compose.animation.AnimatedVisibility(visible = !(palette.usesSystemColors && wallpaper != null)) {
             Column(Modifier.groupTile().padding(vertical = 16.dp, horizontal = 12.dp)) {
                 ColorStylePicker(style, palette.seedColor, dark, onStyle, Modifier.fillMaxWidth())

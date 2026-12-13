@@ -138,7 +138,7 @@
     <string name="how_it_works_hero_subtitle">Change Detection prüft ausgewählte Seiten und speichert einen lokalen Verlauf zum Vergleichen.</string>
     <string name="how_it_works_steps_header">Der Ablauf</string>
     <string name="how_it_works_step_add_title">Beliebige Seite hinzufügen</string>
-    <string name="how_it_works_step_add_description">Öffne die Seite im integrierten Browser oder teile sie aus deinem Browser. Melde dich bei Bedarf an und wähle die Bereiche aus, die du beobachten möchtest.</string>
+    <string name="how_it_works_step_add_description">Füge einen Link ein oder teile eine Seite. Prüfe zuerst den Text direkt. Nutze den Browser, wenn Text fehlt oder du dich anmelden musst.</string>
     <string name="how_it_works_step_add_highlight">Die erste erfolgreiche Prüfung speichert den Ausgangspunkt. Benachrichtigungen beginnen mit der nächsten Änderung.</string>
     <string name="how_it_works_step_monitor_title">Prüfintervall wählen</string>
     <string name="how_it_works_step_monitor_description">Nutze akkuschonende Hintergrundprüfungen für die tägliche Beobachtung.</string>
@@ -404,7 +404,7 @@
         <item quantity="other">+%1$d weitere Änderungen</item>
     </plurals>
     <string name="empty_title">Nicht mehr ständig aktualisieren. Wir zeigen dir die Änderungen.</string>
-    <string name="empty_body">Öffne eine beliebige Seite, melde dich bei Bedarf an, und wir zeigen dir die Änderungen direkt auf der Seite. Kein Konto nötig: Alles bleibt auf diesem Gerät.</string>
+    <string name="empty_body">Füge einen Link ein, um Preise, Termine oder andere Texte zu verfolgen. Kein Konto nötig. Der Verlauf bleibt auf diesem Gerät.</string>
     <string name="empty_clipboard_label">Kopierter Link</string>
     <string name="empty_watch">Beobachten</string>
     <string name="turbo_hours_left">Noch %1$d Std. %2$d Min.</string>
@@ -598,7 +598,7 @@
     <string name="editor_little_text_body">Der Inhalt wird vermutlich mit JavaScript geladen. Eine Textprüfung würde echte Änderungen übersehen. Ein Screenshot sieht die Seite so wie du.</string>
     <string name="editor_use_screenshot">Screenshot verwenden</string>
     <string name="editor_baseline_note">Eine Änderung des beobachteten Inhalts startet mit der nächsten Prüfung neu. Der Verlauf bleibt erhalten und der Wechsel löst keine Meldung aus.</string>
-    <string name="editor_text_body">Liest die Wörter der Seite. Schnell und akkuschonend. Ideal für Preise, Termine, Stellenangebote und Listen.</string>
+    <string name="editor_text_body">Lädt die Seite im App-Browser, wenn der Text Skripte oder eine Anmeldung erfordert. Das verbraucht meist mehr Daten.</string>
     <string name="editor_screenshot_body">Vergleicht das Aussehen der Seite. Erkennt Bilder, Layout und JavaScript-Inhalte. Langsamer und datenintensiver.</string>
     <string name="editor_source_body">Jede Quelltextänderung zählt, einschließlich Skripten und Leerzeichen. Auf den meisten Seiten entstehen viele Meldungen.</string>
     <string name="editor_html_body">Vergleicht bereinigtes Seiten-HTML. Erkennt unsichtbare Markup-Änderungen.</string>
@@ -832,7 +832,7 @@
     <string name="notification_images_title">Bilder in Änderungsmeldungen</string>
     <string name="notification_images_body">Zeigt gespeicherte, möglicherweise private Seiteninhalte. Android steuert die Sichtbarkeit auf dem Sperrbildschirm.</string>
     <string name="android_browser_start_failed">Der Browser konnte nicht gestartet werden. Starte die App neu, wenn es weiterhin nicht klappt.</string>
-    <string name="editor_direct_text_body">Beobachte Preise, Termine und andere Texte. Die Vorschau zeigt, was sich direkt prüfen lässt.</string>
+    <string name="editor_direct_text_body">Zeigt die Vorschau den gewünschten Text? Die direkte Prüfung ist meist schneller und verbraucht weniger Daten.</string>
     <string name="editor_direct_browser_hint">Fehlt Text oder musst du dich anmelden?</string>
     <string name="editor_use_direct_preview">Direkte Vorschau verwenden</string>
     <string name="editor_direct_empty">Die direkte Vorschau enthält keinen lesbaren Text.</string>
@@ -847,4 +847,13 @@
     <string name="home_sort">Sortieren</string>
     <string name="home_sort_name">Name (A–Z)</string>
     <string name="home_sort_new_changes">Neue Änderungen zuerst</string>
+    <string name="home_check_coverage">In %3$s · %1$d von %2$d geprüft</string>
+    <string name="check_direct_text">Direkter Text</string>
+    <string name="check_browser_text">Browsertext</string>
+    <string name="try_browser_text">Browsertext testen</string>
+    <string name="watch_history">Seitenverlauf</string>
+    <string name="detail_verify_action">In der App bestätigen</string>
+    <string name="detail_verify_in_app">Die Prüfung im üblichen Browser wird nicht übernommen. Schließe sie hier ab und tippe auf „%1$s“.</string>
+    <string name="detail_check_succeeded">Seite erfolgreich geprüft</string>
+    <string name="detail_check_delayed">Nach 2 Minuten liegt noch kein Ergebnis vor. Sieh später noch einmal nach dem Seitenstatus.</string>
 </resources>

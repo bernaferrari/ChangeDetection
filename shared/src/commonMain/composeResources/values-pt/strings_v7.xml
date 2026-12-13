@@ -146,7 +146,7 @@
     <string name="backup_skipped_pages">Páginas ignoradas</string>
     <string name="backup_duplicate_versions">Versões duplicadas ignoradas</string>
     <string name="android_browser_start_failed">Não foi possível iniciar o navegador. Se o problema persistir, reinicie o app.</string>
-    <string name="editor_direct_text_body">Monitore preços, datas e outros textos. A prévia mostra o que podemos verificar diretamente.</string>
+    <string name="editor_direct_text_body">Se a prévia mostra o que você quer, mantenha a verificação direta. Ela costuma ser mais rápida e usar menos dados.</string>
     <string name="editor_direct_browser_hint">Falta texto ou você precisa entrar na sua conta?</string>
     <string name="editor_use_direct_preview">Usar prévia direta</string>
     <string name="editor_direct_empty">A prévia direta não tem texto legível.</string>
@@ -161,4 +161,13 @@
     <string name="home_sort">Ordenar</string>
     <string name="home_sort_name">Nome (A–Z)</string>
     <string name="home_sort_new_changes">Alterações novas primeiro</string>
+    <string name="home_check_coverage">Em %3$s · %1$d de %2$d verificadas</string>
+    <string name="check_direct_text">Texto direto</string>
+    <string name="check_browser_text">Texto do navegador</string>
+    <string name="try_browser_text">Testar texto do navegador</string>
+    <string name="watch_history">Histórico de páginas</string>
+    <string name="detail_verify_action">Verificar no app</string>
+    <string name="detail_verify_in_app">A verificação do navegador habitual não é compartilhada. Conclua a verificação aqui e toque em “%1$s”.</string>
+    <string name="detail_check_succeeded">Página verificada com sucesso</string>
+    <string name="detail_check_delayed">Ainda não há resultado após 2 minutos. Confira o status da página mais tarde.</string>
 </resources>

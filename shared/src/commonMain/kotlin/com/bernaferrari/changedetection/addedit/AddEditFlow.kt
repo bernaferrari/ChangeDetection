@@ -32,6 +32,8 @@ fun AddEditFlow(
     onOpenSite: (String) -> Unit,
     onPageAdded: (siteId: String, name: String) -> Unit = { _, _ -> onSaveComplete() },
     signIn: Boolean = false,
+    schedule: com.bernaferrari.changedetection.background.MonitoringSchedule? = null,
+    onRequestNotifications: () -> Unit = {},
     viewModel: AddEditViewModel = koinViewModel { parametersOf(siteId) },
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -52,7 +54,10 @@ fun AddEditFlow(
     // A new page goes straight back to Home, which shows it in the list and confirms with a message.
     val saved = uiState.savedSite
     LaunchedEffect(saved) {
-        if (siteId == null && saved != null) onPageAdded(saved.id, saved.displayPageTitle())
+        if (siteId == null && saved != null) {
+            onPageAdded(saved.id, saved.displayPageTitle())
+            if (saved.isNotificationEnabled) onRequestNotifications()
+        }
     }
 
     LaunchedEffect(uiState.saveComplete) {
@@ -73,7 +78,7 @@ fun AddEditFlow(
         uiState.isLoading -> {
             androidx.compose.foundation.layout.Box(
                 modifier = Modifier.fillMaxSize(),
-                contentAlignment = androidx.compose.ui.Alignment.Center,
+                contentAlignment = Alignment.Center,
             ) {
                 AppLoadingIndicator()
             }
@@ -82,6 +87,9 @@ fun AddEditFlow(
         else -> {
             AddEditConfirmScreen(
                 signIn = signIn,
+                schedule = schedule,
+                notifyOnChange = uiState.notifyOnChange,
+                onNotifyChange = viewModel::setNotifyOnChange,
                 url = uiState.url,
                 urlError = uiState.urlError,
                 title = uiState.title,

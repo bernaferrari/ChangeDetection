@@ -138,7 +138,7 @@
     <string name="how_it_works_hero_subtitle">Change Detection आपके चुने हुए पेज जाँचता है और तुलना के लिए इतिहास आपके डिवाइस पर रखता है।</string>
     <string name="how_it_works_steps_header">कैसे शुरू करें</string>
     <string name="how_it_works_step_add_title">कोई भी पेज जोड़ें</string>
-    <string name="how_it_works_step_add_description">पेज को ऐप के ब्राउज़र में खोलें या अपने ब्राउज़र से शेयर करें। ज़रूरत हो तो लॉग इन करें और निगरानी के हिस्से चुनें।</string>
+    <string name="how_it_works_step_add_description">लिंक पेस्ट करें या पेज शेयर करें। पहले टेक्स्ट सीधे जाँचें। टेक्स्ट न दिखे या साइन इन करना हो तो ब्राउज़र इस्तेमाल करें।</string>
     <string name="how_it_works_step_add_highlight">पहली सफल जाँच शुरुआती संस्करण सहेजती है। उसके बाद हुए बदलावों पर सूचनाएँ मिलेंगी।</string>
     <string name="how_it_works_step_monitor_title">जाँच का अंतराल चुनें</string>
     <string name="how_it_works_step_monitor_description">रोज़ की निगरानी के लिए बैटरी बचाने वाली बैकग्राउंड जाँचें इस्तेमाल करें।</string>
@@ -404,7 +404,7 @@
         <item quantity="other">+%1$d और बदलाव</item>
     </plurals>
     <string name="empty_title">बार-बार रिफ़्रेश करना छोड़ें। हम आपको बताएँगे कि क्या बदला।</string>
-    <string name="empty_body">कोई भी पेज खोलें, ज़रूरत हो तो लॉग इन करें और हम उसी पेज पर बताएँगे कि क्या बदला। ऐप के लिए खाता नहीं चाहिए: सब कुछ इस डिवाइस पर रहेगा।</string>
+    <string name="empty_body">कीमत, तारीख या किसी भी टेक्स्ट पर नज़र रखने के लिए लिंक पेस्ट करें। खाते की ज़रूरत नहीं है। इतिहास इसी डिवाइस पर रहता है।</string>
     <string name="empty_clipboard_label">कॉपी किया गया लिंक</string>
     <string name="empty_watch">निगरानी करें</string>
     <string name="turbo_hours_left">%1$d घंटे %2$d मिनट बाकी</string>
@@ -598,7 +598,7 @@
     <string name="editor_little_text_body">शायद कॉन्टेंट JavaScript से लोड होता है, इसलिए टेक्स्ट की जाँच असली बदलाव छोड़ सकती है। स्क्रीनशॉट पेज को आपकी तरह देखता है।</string>
     <string name="editor_use_screenshot">स्क्रीनशॉट इस्तेमाल करें</string>
     <string name="editor_baseline_note">निगरानी का कॉन्टेंट बदलने पर अगली जाँच से नई शुरुआत होगी। इतिहास रहेगा और तरीका बदलने से सूचना नहीं भेजी जाएगी।</string>
-    <string name="editor_text_body">पेज के शब्द पढ़ता है। तेज़ और बैटरी बचाने वाला। कीमतों, तारीखों, नौकरी के विज्ञापनों और सूचियों के लिए अच्छा।</string>
+    <string name="editor_text_body">अगर टेक्स्ट के लिए स्क्रिप्ट या साइन इन की ज़रूरत है तो ऐप के ब्राउज़र में पेज खुलता है। आम तौर पर ज़्यादा डेटा लगता है।</string>
     <string name="editor_screenshot_body">पेज की दिखावट की तुलना करता है। तस्वीरें, लेआउट और JavaScript से बने पेज पहचानता है। धीमा है और ज़्यादा डेटा इस्तेमाल करता है।</string>
     <string name="editor_source_body">पेज के सोर्स का हर बदलाव गिना जाता है, स्क्रिप्ट और खाली जगह भी। अधिकतर वेबसाइटों पर बहुत से अनावश्यक अलर्ट आ सकते हैं।</string>
     <string name="editor_html_body">सफ़ाई के बाद पेज के HTML की तुलना करता है। न दिखने वाले मार्कअप बदलाव पहचानता है।</string>
@@ -832,7 +832,7 @@
     <string name="notification_images_title">बदलाव की सूचनाओं में चित्र</string>
     <string name="notification_images_body">सेव किए गए पेज का निजी हो सकने वाला कंटेंट दिखाता है। लॉक स्क्रीन पर दृश्यता Android नियंत्रित करता है।</string>
     <string name="android_browser_start_failed">ब्राउज़र शुरू नहीं हुआ। फिर से कोशिश करने पर भी समस्या रहे, तो ऐप दोबारा शुरू करें।</string>
-    <string name="editor_direct_text_body">कीमतों, तारीखों और अन्य टेक्स्ट पर नज़र रखें। प्रीव्यू में वह टेक्स्ट दिखता है जिसे सीधे जाँचा जा सकता है।</string>
+    <string name="editor_direct_text_body">अगर प्रीव्यू में ज़रूरी टेक्स्ट दिखता है तो सीधे जाँचें। आम तौर पर इसमें कम समय और डेटा लगता है।</string>
     <string name="editor_direct_browser_hint">टेक्स्ट नहीं दिख रहा या साइन इन करना है?</string>
     <string name="editor_use_direct_preview">सीधा प्रीव्यू इस्तेमाल करें</string>
     <string name="editor_direct_empty">सीधे प्रीव्यू में पढ़ने लायक टेक्स्ट नहीं है।</string>
@@ -847,4 +847,13 @@
     <string name="home_sort">क्रम बदलें</string>
     <string name="home_sort_name">नाम के अनुसार</string>
     <string name="home_sort_new_changes">नए बदलाव पहले</string>
+    <string name="home_check_coverage">पिछले %3$s में %2$d में से %1$d जाँचे</string>
+    <string name="check_direct_text">सीधे टेक्स्ट</string>
+    <string name="check_browser_text">ब्राउज़र का टेक्स्ट</string>
+    <string name="try_browser_text">ब्राउज़र का टेक्स्ट जाँचें</string>
+    <string name="watch_history">पेज का इतिहास</string>
+    <string name="detail_verify_action">ऐप में पुष्टि करें</string>
+    <string name="detail_verify_in_app">आपके सामान्य ब्राउज़र में की गई पुष्टि यहाँ लागू नहीं होती। यहाँ पुष्टि करें और फिर “%1$s” पर टैप करें।</string>
+    <string name="detail_check_succeeded">पेज की जाँच सफल रही</string>
+    <string name="detail_check_delayed">2 मिनट बाद भी जाँच का नतीजा नहीं मिला। पेज की स्थिति बाद में देखें।</string>
 </resources>

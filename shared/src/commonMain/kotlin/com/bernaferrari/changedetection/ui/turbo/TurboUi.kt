@@ -218,12 +218,13 @@ private fun TurboRing(state: TurboState, now: Long) {
                 progress = { 1f - state.progress(now) },
                 modifier = Modifier.fillMaxSize(),
                 trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                stroke = androidx.compose.ui.graphics.drawscope.Stroke(width = with(androidx.compose.ui.platform.LocalDensity.current) { 10.dp.toPx() }, cap = androidx.compose.ui.graphics.StrokeCap.Round),
-                trackStroke = androidx.compose.ui.graphics.drawscope.Stroke(width = with(androidx.compose.ui.platform.LocalDensity.current) { 10.dp.toPx() }, cap = androidx.compose.ui.graphics.StrokeCap.Round),
+                stroke = androidx.compose.ui.graphics.drawscope.Stroke(width = with(LocalDensity.current) { 10.dp.toPx() }, cap = androidx.compose.ui.graphics.StrokeCap.Round),
+                trackStroke = androidx.compose.ui.graphics.drawscope.Stroke(width = with(
+                    LocalDensity.current) { 10.dp.toPx() }, cap = androidx.compose.ui.graphics.StrokeCap.Round),
             )
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Icon(Icons.Rounded.Bolt, null, Modifier.size(28.dp), tint = MaterialTheme.colorScheme.primary)
-                Text(minutesLeftLabel(state, now), style = MaterialTheme.typography.titleLarge, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                Text(minutesLeftLabel(state, now), style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
             }
         } else {
             Box(Modifier.size(160.dp).clip(androidx.compose.material3.MaterialShapes.Cookie9Sided.toShape()).background(if (state.updatesSaved > 0) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHighest), contentAlignment = Alignment.Center) {
@@ -267,7 +268,7 @@ fun TurboSetupSheet(
     var duration by remember {
         val last = state.durationMinutes.takeIf { it in TURBO_DURATION_MINUTES } ?: 60
         // Where Turbo needs the app open, a long default session is unrealistic.
-        mutableIntStateOf(if (com.bernaferrari.changedetection.background.monitoringCapabilities.osScheduled && last > 60) 30 else last)
+        mutableIntStateOf(if (monitoringCapabilities.osScheduled && last > 60) 30 else last)
     }
     // A page can be paused or removed while the setup sheet remains open.
     val selectedEligible = selected.intersect(eligibleIds)
@@ -294,7 +295,7 @@ fun TurboSetupSheet(
                         Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                        textAlign = TextAlign.Center,
                     )
                 }
                 if (!monitoringCapabilities.turbo) {
@@ -319,7 +320,12 @@ fun TurboSetupSheet(
                             PageAvatar(row.site.name(), row.site.id, size = 40.dp, icon = row.site.avatarIcon(), iconShape = row.site.iconShape, colors = row.site.colors)
                             Column(Modifier.weight(1f)) {
                                 // The same row type as every other page list.
-                                Text(row.site.name(), style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(
+                                    row.site.name(),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    maxLines = if (LocalDensity.current.fontScale > 1.3f) 3 else 2,
+                                    overflow = TextOverflow.Ellipsis
+                                )
                                 Text(row.site.domain(), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
                             Checkbox(checked = on, onCheckedChange = null)
@@ -352,8 +358,16 @@ fun TurboSetupSheet(
                         )
                     }
                     Text(
-                        stringResource(if (com.bernaferrari.changedetection.background.monitoringCapabilities.osScheduled) Res.string.turbo_sheet_caption_open else Res.string.turbo_sheet_caption, formatTime(endsAt)),
-                        Modifier.padding(top = 8.dp),
+                        stringResource(
+                            Res.string.turbo_card_cadence,
+                            intervalLabel(interval),
+                            stringResource(
+                                if (monitoringCapabilities.osScheduled) Res.string.turbo_sheet_caption_open else Res.string.turbo_sheet_caption,
+                                formatTime(endsAt)
+                            ),
+                        ),
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.padding(top = 8.dp),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -365,8 +379,8 @@ fun TurboSetupSheet(
 
 @Composable
 private fun TileLabel(text: String, trailing: String? = null) {
-    Row(Modifier.fillMaxWidth().padding(start = 8.dp, end = 8.dp, top = 12.dp), verticalAlignment = Alignment.Bottom) {
-        Text(text, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+    Column(Modifier.fillMaxWidth().padding(start = 8.dp, end = 8.dp, top = 12.dp)) {
+        Text(text, style = MaterialTheme.typography.titleMedium)
         if (trailing != null) Text(trailing, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
@@ -439,7 +453,7 @@ fun TurboLiveScreen(
                             },
                             Modifier.padding(top = 20.dp),
                             style = MaterialTheme.typography.headlineSmall,
-                            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                            textAlign = TextAlign.Center,
                         )
                         if (state.isActive) NextCheck(state, sessionPages.any { it.isSyncing })
                         Text(
@@ -451,7 +465,7 @@ fun TurboLiveScreen(
                             Modifier.padding(top = 4.dp),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                            textAlign = TextAlign.Center,
                         )
                     }
                 }
@@ -484,7 +498,7 @@ fun TurboLiveScreen(
                 if (state.isActive) {
                     item(key = "note") {
                         Text(
-                            stringResource(if (!monitoringCapabilities.notifications || com.bernaferrari.changedetection.background.monitoringCapabilities.osScheduled) Res.string.turbo_live_note_while_open else Res.string.turbo_live_note),
+                            stringResource(if (!monitoringCapabilities.notifications || monitoringCapabilities.osScheduled) Res.string.turbo_live_note_while_open else Res.string.turbo_live_note),
                             Modifier.padding(horizontal = 24.dp, vertical = 24.dp),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,

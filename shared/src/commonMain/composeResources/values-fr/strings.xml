@@ -142,7 +142,7 @@
     <string name="how_it_works_hero_subtitle">Change Detection vérifie les pages que vous choisissez et maintient un historique local que vous pouvez comparer.</string>
     <string name="how_it_works_steps_header">Le flux</string>
     <string name="how_it_works_step_add_title">Ajoutez une page</string>
-    <string name="how_it_works_step_add_description">Ouvrez la page dans le navigateur intégré (ou partagez-la de votre), inscrivez-vous si nécessaire, et sélectionnez les parties à regarder.</string>
+    <string name="how_it_works_step_add_description">Collez un lien ou partagez une page. Essayez d’abord la vérification directe du texte. Utilisez le navigateur s’il manque du texte ou si vous devez vous connecter.</string>
     <string name="how_it_works_step_add_highlight">La première vérification réussie sauve un point de départ. Les alertes commencent par le changement suivant.</string>
     <string name="how_it_works_step_monitor_title">Choisissez à quelle fréquence vous devez vérifier</string>
     <string name="how_it_works_step_monitor_description">Utilisez des contrôles d’arrière-plan adaptées à la batterie pour le suivi quotidien.</string>
@@ -465,7 +465,7 @@
         <item quantity="other">+%1$d autres changements</item>
     </plurals>
     <string name="empty_title">Plus besoin d’actualiser sans cesse. Nous vous signalons les changements.</string>
-    <string name="empty_body">Ouvrez n’importe quelle page et connectez-vous si nécessaire. Vous verrez les changements directement sur la page. Aucun compte Change Detection n’est requis et tout reste sur cet appareil.</string>
+    <string name="empty_body">Collez un lien pour suivre un prix, une date ou tout autre texte. Aucun compte requis. Votre historique reste sur cet appareil.</string>
     <string name="empty_clipboard_label">Le lien copié</string>
     <string name="empty_watch">Surveiller</string>
     <string name="turbo_hours_left">%1$d h %2$d min gauche</string>
@@ -669,7 +669,7 @@
     <string name="editor_little_text_body">Il charge probablement son contenu avec JavaScript, donc un contrôle de texte manquerait des changements réels.</string>
     <string name="editor_use_screenshot">Utiliser Screenshot</string>
     <string name="editor_baseline_note">Changement de ce qui est vu commence fraîche à partir de la prochaine vérification. votre histoire reste, et le switch lui-même n’enverra pas d’alerte.</string>
-    <string name="editor_text_body">Lire les mots sur la page. rapide et léger sur la batterie. meilleur pour les prix, les dates, les postes de travail et les listes.</string>
+    <string name="editor_text_body">Charge la page dans le navigateur de l’appli si le texte nécessite des scripts ou une connexion. Consomme souvent plus de données.</string>
     <string name="editor_screenshot_body">Compare la façon dont la page ressemble. capture les images, le layout et les pages construites avec JavaScript. ralentit et utilise plus de données.</string>
     <string name="editor_source_body">Toute modification dans la source de la page compte, y compris les scripts et l’espace blanc.</string>
     <string name="editor_html_body">Comparez la page HTML après le nettoyage. capture les changements de marquage que vous ne pouvez pas voir.</string>
@@ -862,7 +862,7 @@
     <string name="backup_skipped_pages">Pages ignorées</string>
     <string name="backup_duplicate_versions">Versions en double ignorées</string>
     <string name="android_browser_start_failed">Impossible de démarrer le navigateur. Si le problème persiste, redémarrez l’application.</string>
-    <string name="editor_direct_text_body">Surveillez les prix, les dates et d’autres textes. L’aperçu montre ce que nous pouvons vérifier directement.</string>
+    <string name="editor_direct_text_body">Si l’aperçu montre ce que vous cherchez, gardez la vérification directe. Elle est généralement plus rapide et consomme moins de données.</string>
     <string name="editor_direct_browser_hint">Il manque du texte ou vous devez vous connecter ?</string>
     <string name="editor_use_direct_preview">Utiliser l’aperçu direct</string>
     <string name="editor_direct_empty">L’aperçu direct ne contient aucun texte lisible.</string>
@@ -877,4 +877,13 @@
     <string name="home_sort">Trier</string>
     <string name="home_sort_name">Nom (A–Z)</string>
     <string name="home_sort_new_changes">Nouveaux changements en premier</string>
+    <string name="home_check_coverage">Sur %3$s · %1$d sur %2$d vérifiées</string>
+    <string name="check_direct_text">Texte direct</string>
+    <string name="check_browser_text">Texte du navigateur</string>
+    <string name="try_browser_text">Tester le texte du navigateur</string>
+    <string name="watch_history">Historique des pages</string>
+    <string name="detail_verify_action">Vérifier dans l’application</string>
+    <string name="detail_verify_in_app">La vérification du navigateur habituel ne s’applique pas ici. Terminez la vérification ici, puis touchez « %1$s ».</string>
+    <string name="detail_check_succeeded">Page vérifiée avec succès</string>
+    <string name="detail_check_delayed">Aucun résultat après 2 minutes. Consultez l’état de la page plus tard.</string>
 </resources>

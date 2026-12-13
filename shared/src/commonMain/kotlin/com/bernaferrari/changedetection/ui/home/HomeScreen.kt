@@ -23,6 +23,8 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.border
 import androidx.compose.runtime.produceState
+import com.bernaferrari.changedetection.util.getCurrentTimeMillis
+import kotlinx.coroutines.delay
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -35,6 +37,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.ScheduleSend
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.CheckBox
@@ -53,7 +56,6 @@ import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.ArrowDropDown
 import androidx.compose.material.icons.rounded.MoreVert
-import androidx.compose.material.icons.outlined.ScheduleSend
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.DropdownMenu
@@ -215,6 +217,7 @@ fun HomeScreen(
         }
     }
 
+    val markedRead = stringResource(Res.string.comparison_marked_read)
     val undoText = stringResource(Res.string.undo)
     val deletedOne = stringResource(Res.string.home_deleted_one)
     val deletedMany = stringResource(Res.string.home_deleted_many)
@@ -230,6 +233,14 @@ fun HomeScreen(
     }
 
     val all = sites
+    // A page can age out of the current interval even when no database update arrives.
+    val now by produceState(getCurrentTimeMillis(), schedule.enabled, all.isNullOrEmpty()) {
+        while (schedule.enabled && !all.isNullOrEmpty()) {
+            value = getCurrentTimeMillis()
+            delay(60_000)
+        }
+    }
+    val checkedSince = if (schedule.enabled) now - schedule.intervalMinutes * 60_000L else null
     val filtered = remember(all, query, searching, pageOrder) {
         val pages = all.orEmpty()
         val matching = if (searching && query.isNotBlank()) pages.filter { it.site.matchesPageSearch(query) } else pages
@@ -296,6 +307,8 @@ fun HomeScreen(
 
                     TopMode.Normal -> HomeTopBar(
                         rows = all,
+                        checkedSince = checkedSince,
+                        intervalMinutes = schedule.intervalMinutes,
                         unreadCount = unread.size,
                         checking = loading.size,
                         turboAvailable = monitoringCapabilities.turbo && !all.isNullOrEmpty(),
@@ -346,7 +359,7 @@ fun HomeScreen(
                             Callout(
                                 title = stringResource(Res.string.home_schedule_off_title),
                                 body = stringResource(Res.string.home_schedule_off_body),
-                                icon = Icons.Outlined.ScheduleSend,
+                                icon = Icons.AutoMirrored.Outlined.ScheduleSend,
                                 modifier = Modifier.animateItem().padding(bottom = 8.dp),
                                 actions = { FilledTonalButton(onClick = viewModel::resumeScheduledChecks) { Text(stringResource(Res.string.home_schedule_turn_on)) } },
                             )
@@ -369,9 +382,20 @@ fun HomeScreen(
                                 row = row,
                                 selected = row.site.id in selection.ids,
                                 selecting = selecting,
+                                openInDetail = selectedSiteId == row.site.id,
                                 onOpen = { if (selecting) selection = selection.toggle(row.site.id) else onOpenChange(row.site.id, row.snap?.snapId) },
                                 onLongPress = { selection = selection.toggle(row.site.id) },
-                                onMarkRead = { viewModel.markRead(row) },
+                                onMarkRead = {
+                                    scope.launch {
+                                        viewModel.markRead(row) {
+                                            snackbar.showSnackbar(
+                                                markedRead,
+                                                actionLabel = undoText,
+                                                duration = SnackbarDuration.Short
+                                            ) == SnackbarResult.ActionPerformed
+                                        }
+                                    }
+                                },
                                 modifier = Modifier.animateItem().padding(horizontal = 16.dp, vertical = 6.dp).testTag("card-" + row.site.id),
                             )
                         }
@@ -403,6 +427,7 @@ fun HomeScreen(
                     itemsIndexed(filtered, key = { _, it -> "row-" + it.site.id }) { index, row ->
                         PageRow(
                             row = row,
+                            checkedSince = checkedSince,
                             shape = segmentShape(index, filtered.size),
                             checking = row.site.id in loading || row.isSyncing,
                             selected = row.site.id in selection.ids,
@@ -516,9 +541,14 @@ internal data class HomeSelection(val active: Boolean = false, val ids: Set<Stri
     }
 }
 
+private val SiteAndLastSnap.lastCheck: Long?
+    get() = (site.lastSuccessfulCheck ?: snap?.timestamp)?.takeIf { it > 0 }
+
 @Composable
 private fun HomeTopBar(
     rows: List<SiteAndLastSnap>?,
+    checkedSince: Long?,
+    intervalMinutes: Long,
     unreadCount: Int,
     checking: Int,
     turboAvailable: Boolean,
@@ -536,8 +566,8 @@ private fun HomeTopBar(
     val largeText = density.fontScale > 1.3f
     val expandedHeight = if (largeText) {
         TopAppBarDefaults.LargeAppBarCollapsedHeight + with(density) {
-            MaterialTheme.typography.headlineLarge.lineHeight.toDp() * 2 + MaterialTheme.typography.bodyMedium.lineHeight.toDp() * 2
-        } + 32.dp
+            MaterialTheme.typography.titleLarge.lineHeight.toDp() * 2 + MaterialTheme.typography.bodyMedium.lineHeight.toDp()
+        } + 24.dp
     } else {
         TopAppBarDefaults.LargeFlexibleAppBarWithSubtitleExpandedHeight
     }
@@ -545,7 +575,10 @@ private fun HomeTopBar(
     val active = pages.filter { it.site.isSyncEnabled }
     val failing = active.count { !it.site.isSuccessful }
     // Only a successful check or a saved version can establish that monitoring worked.
-    val lastSuccess = active.mapNotNull { it.site.lastSuccessfulCheck ?: it.snap?.timestamp }.maxOrNull()?.takeIf { it > 0 }
+    val lastSuccess = active.singleOrNull()?.lastCheck
+    val checked =
+        active.count { row -> row.lastCheck?.let { checkedSince == null || it >= checkedSince } == true }
+    val complete = active.isNotEmpty() && checked == active.size && checkedSince != null
     if (rows != null && pages.isEmpty()) {
         TopAppBar(
             title = {},
@@ -558,6 +591,8 @@ private fun HomeTopBar(
     }
     LargeFlexibleTopAppBar(
         title = {
+            val expanded =
+                LocalTextStyle.current.fontSize > MaterialTheme.typography.titleLarge.fontSize
             Text(
                 when {
                     // Blank until the pages load, so the hero never reads "Change Detection" and then jumps to a count.
@@ -567,13 +602,22 @@ private fun HomeTopBar(
 
                     unreadCount > 0 -> highlightedCount(pluralStringResource(Res.plurals.home_pages_with_changes, unreadCount, unreadCount), unreadCount)
 
-                    failing > 0 || lastSuccess == null -> AnnotatedString(stringResource(Res.string.home_pages))
+                    failing > 0 || !complete -> AnnotatedString(stringResource(Res.string.home_pages))
 
                     else -> AnnotatedString(stringResource(Res.string.home_nothing_new))
                 },
                 // The slot is called with separate expanded/collapsed text styles.
                 // Keep collapsed chrome compact while making the hero readable.
-                maxLines = if (largeText && LocalTextStyle.current.fontSize > MaterialTheme.typography.titleLarge.fontSize) 2 else 1,
+                style = if (largeText && expanded) MaterialTheme.typography.titleLarge else LocalTextStyle.current,
+                autoSize = if (expanded && !largeText) {
+                    androidx.compose.foundation.text.TextAutoSize.StepBased(
+                        minFontSize = MaterialTheme.typography.titleLarge.fontSize,
+                        maxFontSize = LocalTextStyle.current.fontSize
+                    )
+                } else {
+                    null
+                },
+                maxLines = if (largeText && expanded) 2 else 1,
                 overflow = TextOverflow.Ellipsis,
             )
         },
@@ -590,9 +634,33 @@ private fun HomeTopBar(
                         // The page count is already in the Pages section; this line answers "is it working?".
                         active.isEmpty() -> MaterialTheme.colorScheme.outline to stringResource(Res.string.home_all_pages_paused)
 
-                        lastSuccess != null -> MaterialTheme.marks.healthy to stringResource(Res.string.home_status_checked, getRelativeTimeLabel(lastSuccess).replaceFirstChar { it.lowercase() })
+                        checkedSince == null -> MaterialTheme.colorScheme.outline to stringResource(
+                            Res.string.home_schedule_off_title
+                        )
 
-                        else -> MaterialTheme.colorScheme.outline to stringResource(Res.string.home_status_first_check)
+                        lastSuccess != null -> (if (complete) MaterialTheme.marks.healthy else MaterialTheme.colorScheme.outline) to stringResource(
+                            Res.string.home_status_checked,
+                            getRelativeTimeLabel(lastSuccess).replaceFirstChar { it.lowercase() })
+
+                        active.none { it.lastCheck != null } -> MaterialTheme.colorScheme.outline to stringResource(
+                            Res.string.home_status_first_check
+                        )
+
+                        else -> {
+                            val window = if (intervalMinutes % 60L == 0L) stringResource(
+                                Res.string.checks_hours_short,
+                                (intervalMinutes / 60).toInt()
+                            ) else stringResource(
+                                Res.string.checks_minutes_short,
+                                intervalMinutes.toInt()
+                            )
+                            (if (complete) MaterialTheme.marks.healthy else MaterialTheme.colorScheme.outline) to stringResource(
+                                Res.string.home_check_coverage,
+                                checked,
+                                active.size,
+                                window
+                            )
+                        }
                     }
                     if (checking > 0) {
                         LoadingIndicator(Modifier.size(18.dp))
@@ -603,7 +671,7 @@ private fun HomeTopBar(
                         text,
                         style = MaterialTheme.typography.bodyMedium,
                         color = if (failing > 0 && checking == 0) color else MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
+                        maxLines = if (largeText) 2 else 1,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
@@ -614,7 +682,18 @@ private fun HomeTopBar(
                 FilledTonalIconButton(onClick = onAdd) { Icon(Icons.Rounded.Add, stringResource(Res.string.add_site)) }
             }
             if (turboAvailable) {
-                IconButton(onClick = onTurbo) { Icon(Icons.Rounded.Bolt, stringResource(Res.string.turbo_mode)) }
+                val label = stringResource(Res.string.turbo_mode)
+                if (!largeText && scrollBehavior.state.collapsedFraction < 0.5f) {
+                    TextButton(
+                        onClick = onTurbo,
+                        modifier = Modifier.widthIn(max = 164.dp)
+                            .semantics { contentDescription = label }) {
+                        Icon(Icons.Rounded.Bolt, null, Modifier.size(18.dp))
+                        Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                } else {
+                    IconButton(onClick = onTurbo) { Icon(Icons.Rounded.Bolt, label) }
+                }
             }
             if (pages.isNotEmpty()) {
                 IconButton(onClick = onSearch) { Icon(Icons.Outlined.Search, stringResource(Res.string.home_search)) }
@@ -738,13 +817,16 @@ private fun ChangeCard(
     row: SiteAndLastSnap,
     selected: Boolean,
     selecting: Boolean,
+    openInDetail: Boolean,
     onOpen: () -> Unit,
     onLongPress: () -> Unit,
     onMarkRead: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // In a split view the open page owns the read action.
+    val showMarkRead = !selecting && !openInDetail
     val preview = rememberLatestPreview(row.site.id, row.snap?.snapId)
-    val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
+    val haptics = LocalHapticFeedback.current
     val largeText = LocalDensity.current.fontScale > 1.3f
     val selectLabel = stringResource(Res.string.home_select_page)
     val container by androidx.compose.animation.animateColorAsState(
@@ -759,7 +841,7 @@ private fun ChangeCard(
         Column(
             Modifier
                 .combinedClickable(onClick = onOpen, onLongClick = {
-                    haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
+                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                     onLongPress()
                 }, onLongClickLabel = selectLabel, role = Role.Button)
                 .semantics { if (selecting) this.selected = selected }
@@ -781,20 +863,30 @@ private fun ChangeCard(
                         Text(getRelativeTimeLabel(row.snap?.timestamp ?: row.site.timestamp), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
-                if (!selecting) {
-                    FilledTonalIconButton(
-                        onClick = {
-                            haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.Confirm)
-                            onMarkRead()
-                        },
-                        shapes = IconButtonDefaults.shapes(),
-                    ) { Icon(Icons.Rounded.Check, stringResource(Res.string.mark_read_short)) }
-                }
+                if (showMarkRead && !largeText) MarkReadAction(
+                    onMarkRead,
+                    Modifier.widthIn(max = 128.dp)
+                )
             }
             Spacer(Modifier.height(14.dp))
             ChangePreviewBlock(preview)
+            if (showMarkRead && largeText) {
+                Box(Modifier.align(Alignment.End)) { MarkReadAction(onMarkRead) }
+            }
         }
     }
+}
+
+@Composable
+private fun MarkReadAction(onMarkRead: () -> Unit, modifier: Modifier = Modifier) {
+    val haptics = LocalHapticFeedback.current
+    TextButton(
+        onClick = {
+            haptics.performHapticFeedback(HapticFeedbackType.Confirm)
+            onMarkRead()
+        },
+        modifier = modifier,
+    ) { Text(stringResource(Res.string.mark_read_short)) }
 }
 
 internal fun formatPercent(value: Double): String = when {
@@ -817,6 +909,7 @@ private fun SelectMark(selected: Boolean) {
 /** One page in the stable list: identity on the left, its single most important fact underneath. */
 @Composable
 private fun PageRow(
+    checkedSince: Long?,
     row: SiteAndLastSnap,
     shape: androidx.compose.ui.graphics.Shape,
     checking: Boolean,
@@ -830,9 +923,10 @@ private fun PageRow(
     modifier: Modifier = Modifier,
 ) {
     val site = row.site
-    val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
+    val haptics = LocalHapticFeedback.current
     val largeText = LocalDensity.current.fontScale > 1.3f
     val selectLabel = stringResource(Res.string.home_select_page)
+    val lastCheck = row.lastCheck
     val paused = !site.isSyncEnabled
     // While a new check runs, the last failure is old news: show progress, not an error.
     val failing = !paused && !site.isSuccessful && !checking
@@ -850,7 +944,7 @@ private fun PageRow(
             .clip(shape)
             .background(background)
             .combinedClickable(onClick = onClick, onLongClick = {
-                haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
+                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                 onLongPress()
             }, onLongClickLabel = selectLabel, role = Role.Button)
             .heightIn(min = 72.dp)
@@ -890,8 +984,12 @@ private fun PageRow(
                         checking -> stringResource(Res.string.home_row_checking)
                         paused -> stringResource(Res.string.home_row_paused)
                         failing -> checkFailureTitle(site.lastFailureCode)
-                        row.snap == null -> stringResource(Res.string.home_row_waiting)
-                        row.snapshotCount <= 1 -> stringResource(Res.string.home_row_no_changes)
+                        lastCheck == null -> stringResource(Res.string.home_row_waiting)
+                        checkedSince != null && lastCheck < checkedSince -> stringResource(
+                            Res.string.home_status_checked,
+                            getRelativeTimeLabel(lastCheck).replaceFirstChar { it.lowercase() })
+
+                        row.snap == null || row.snapshotCount <= 1 -> stringResource(Res.string.home_row_no_changes)
                         else -> stringResource(Res.string.home_row_changed, getRelativeTimeLabel(row.snap.timestamp).replaceFirstChar { it.lowercase() })
                     },
                     style = MaterialTheme.typography.bodyMedium,

@@ -134,7 +134,7 @@
     <string name="how_it_works_hero_subtitle">Change Detection 检查你选择的页面，并在本机保存可供比较的历史记录。</string>
     <string name="how_it_works_steps_header">使用流程</string>
     <string name="how_it_works_step_add_title">添加任意页面</string>
-    <string name="how_it_works_step_add_description">在内置浏览器中打开页面，或从你的浏览器分享页面。按需登录，再选择要关注的部分。</string>
+    <string name="how_it_works_step_add_description">粘贴链接或分享页面。先直接检查文字。如果看不到文字或需要登录，请使用浏览器。</string>
     <string name="how_it_works_step_add_highlight">首次成功检查会保存初始版本，之后发生变化时才会发送提醒。</string>
     <string name="how_it_works_step_monitor_title">选择检查频率</string>
     <string name="how_it_works_step_monitor_description">日常监测可使用省电的后台检查。</string>
@@ -394,7 +394,7 @@
         <item quantity="other">另有 %1$d 处变化</item>
     </plurals>
     <string name="empty_title">不用反复刷新，我们会告诉你哪里变了。</string>
-    <string name="empty_body">打开任意页面，按需登录，我们会直接在页面上显示变化。不需要应用账户，所有数据保留在此设备上。</string>
+    <string name="empty_body">粘贴链接，关注价格、日期或其他文字。无需账户，历史记录保留在此设备上。</string>
     <string name="empty_clipboard_label">已复制的链接</string>
     <string name="empty_watch">关注</string>
     <string name="turbo_hours_left">剩余 %1$d 小时 %2$d 分钟</string>
@@ -578,7 +578,7 @@
     <string name="editor_little_text_body">内容可能由 JavaScript 加载，文本检查会遗漏实际变化。截图能记录你看到的页面。</string>
     <string name="editor_use_screenshot">使用截图</string>
     <string name="editor_baseline_note">更改关注内容后，将从下次检查重新建立初始版本。历史会保留，切换本身不会发送提醒。</string>
-    <string name="editor_text_body">读取页面文字，快速且省电，适合价格、日期、招聘和列表。</string>
+    <string name="editor_text_body">如果文字需要运行脚本或登录后才能显示，可在应用内浏览器中加载页面。通常会使用更多数据。</string>
     <string name="editor_screenshot_body">比较页面外观，涵盖图片、布局和 JavaScript 页面。速度较慢，使用更多数据。</string>
     <string name="editor_source_body">任何源代码变化都算，包括脚本和空白字符。大多数网站可能产生较多无关变化。</string>
     <string name="editor_html_body">比较清理后的页面 HTML，可检测不可见的标记变化。</string>
@@ -803,7 +803,7 @@
     <string name="notification_images_title">在变更通知中显示图片</string>
     <string name="notification_images_body">显示已保存的网页内容，其中可能包含隐私信息。锁屏可见性由 Android 控制。</string>
     <string name="android_browser_start_failed">浏览器无法启动。请重试，或重启应用。</string>
-    <string name="editor_direct_text_body">监测价格、日期和其他文字。预览会显示可直接检查的内容。</string>
+    <string name="editor_direct_text_body">如果预览中有你要的内容，请使用直接检查。通常更快，使用的数据更少。</string>
     <string name="editor_direct_browser_hint">看不到文字或需要登录？</string>
     <string name="editor_use_direct_preview">使用直接预览</string>
     <string name="editor_direct_empty">直接预览中没有可读文字。</string>
@@ -817,4 +817,13 @@
     <string name="home_sort">排序</string>
     <string name="home_sort_name">按名称</string>
     <string name="home_sort_new_changes">新变化在前</string>
+    <string name="home_check_coverage">最近 %3$s 内已检查 %1$d/%2$d</string>
+    <string name="check_direct_text">直接检查文字</string>
+    <string name="check_browser_text">浏览器文字</string>
+    <string name="try_browser_text">试用浏览器文字</string>
+    <string name="watch_history">页面历史记录</string>
+    <string name="detail_verify_action">在应用内确认</string>
+    <string name="detail_verify_in_app">在其他浏览器中确认无效。请在这里确认访问权限，然后点按“%1$s”。</string>
+    <string name="detail_check_succeeded">页面检查成功</string>
+    <string name="detail_check_delayed">2 分钟后仍无检查结果。请稍后查看页面状态。</string>
 </resources>

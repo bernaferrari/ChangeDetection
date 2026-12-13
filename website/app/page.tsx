@@ -12,7 +12,7 @@ import { useCases } from "@/lib/use-cases"
 const faqs = [
   { q: "Do I need an account?", a: "No. Install the app and watch a page. There is no sign-up, and nothing to log in to." },
   { q: "Where are my pages and screenshots stored?", a: "On your phone. Pages are opened and compared on your device; nothing is uploaded to our servers, because there are none." },
-  { q: "Does it work with pages that need a login?", a: "Yes. Pages open in a built-in browser, so you can sign in once. Later checks reuse that session from your phone." },
+  { q: "Does it work with pages that need a login?", a: "Sign in inside the app and choose browser text or screenshots. These checks can reuse the session until it expires. Direct checks don’t use browser cookies." },
   { q: "How often are pages checked?", a: "On Android, scheduled checks run in the background. Quick Monitor checks selected pages every 5 to 60 seconds for up to three hours." },
   { q: "Screenshots or text: which should I use?", a: "Screenshots compare how the page looks and catch images, layout and anything drawn by JavaScript. Text compares the words and is lighter on battery, great for prices, dates and lists. You can switch any time." },
   { q: "Won't a long news page always look \"changed\"?", a: "Content that only moved, like stories pushed down by a new banner, is recognised as moved, not changed. You can also mark noisy parts, like carousels or ad slots, to be ignored." },
@@ -20,7 +20,7 @@ const faqs = [
 ]
 
 const steps = [
-  { icon: MousePointerClick, title: "Open the page", body: "Type an address or share it from your browser. It opens in a real browser, so you can sign in, pick a size or set a filter first." },
+  { icon: MousePointerClick, title: "Open the page", body: "Paste a link or share a page. If the text you need appears in the preview, keep the direct check. It’s usually faster and uses less data." },
   { icon: Fingerprint, title: "Pick what matters", body: "Tap the price, a list or a status message, and widen it with a slider. Or mark the noisy parts to ignore. Or just watch the whole page." },
   { icon: Eye, title: "See exactly what changed", body: "Get a notification and open a before/after of just the change: the old price struck through, the new one highlighted." },
 ]
@@ -132,7 +132,7 @@ export default function Home() {
       <section className="mx-auto max-w-6xl px-5 pb-24">
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           <MiniFeature icon={Layers} title="Pick parts, uBlock-style" body="Tap any part of the page and widen the selection with a slider. Watch only it, or ignore it." />
-          <MiniFeature icon={Lock} title="Works behind logins" body="Sign in once in the built-in browser; checks reuse the session from your device." />
+          <MiniFeature icon={Lock} title="Works behind logins" body="Sign in inside the app. Browser text and screenshot checks can reuse your session while it lasts." />
           <MiniFeature icon={Timer} title="Quick Monitor checks every 30 seconds" body="For drops and results day. A countdown shows when the next check runs." />
           <MiniFeature icon={Fingerprint} title="Private by design" body="No account, no tracking. Pages and screenshots never leave your phone." />
         </div>

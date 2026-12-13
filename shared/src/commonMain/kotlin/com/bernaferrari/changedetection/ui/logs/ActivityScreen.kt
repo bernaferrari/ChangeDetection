@@ -145,13 +145,18 @@ fun ActivityScreen(
                 } else {
                     if (com.bernaferrari.changedetection.ui.navigation.usesNativeNavigation()) {
                         com.bernaferrari.changedetection.ui.navigation.AppTopBar(
-                            title = stringResource(Res.string.nav_activity),
+                            title = stringResource(Res.string.watch_history),
                             onBack = null,
                             actions = if (canSearch) listOf(com.bernaferrari.changedetection.ui.navigation.BarAction(stringResource(Res.string.logs_search_pages), Icons.Outlined.Search, "magnifyingglass") { searching = true }) else emptyList(),
                         )
                     } else {
                         LargeFlexibleTopAppBar(
-                            title = { Text(stringResource(Res.string.nav_activity)) },
+                            title = {
+                                Text(
+                                    stringResource(Res.string.watch_history),
+                                    style = if (androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.3f) MaterialTheme.typography.titleLarge else androidx.compose.material3.LocalTextStyle.current
+                                )
+                            },
                             actions = { if (canSearch) IconButton(onClick = { searching = true }) { Icon(Icons.Outlined.Search, stringResource(Res.string.logs_search_pages)) } },
                             colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface, scrolledContainerColor = MaterialTheme.colorScheme.surface),
                             scrollBehavior = scrollBehavior,
@@ -321,6 +326,7 @@ private fun DayHeader(date: String, next: LogUiModel?) {
 @Composable
 internal fun ActivityRow(shape: androidx.compose.ui.graphics.Shape, snap: Snap, site: Site?, onOpen: () -> Unit, onDelete: () -> Unit, canDelete: Boolean, preview: ChangePreview? = rememberVersionPreview(snap), query: String = "") {
     var menu by remember { mutableStateOf(false) }
+    val largeText = androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.3f
     val name = site?.name() ?: stringResource(Res.string.activity_deleted_page)
     val first = preview == ChangePreview.FirstVersion
     val deleteLabel = stringResource(Res.string.activity_delete_version)
@@ -334,7 +340,12 @@ internal fun ActivityRow(shape: androidx.compose.ui.graphics.Shape, snap: Snap, 
         ) {
             PageAvatar(name, snap.siteId, size = 40.dp, icon = site?.avatarIcon(), iconShape = site?.iconShape ?: com.bernaferrari.changedetection.repo.PageIconShape.AUTOMATIC, colors = site?.colors ?: (0 to 0))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(com.bernaferrari.changedetection.ui.kit.highlightMatches(name, query), style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(
+                    com.bernaferrari.changedetection.ui.kit.highlightMatches(name, query),
+                    style = MaterialTheme.typography.titleMedium,
+                    maxLines = if (largeText) 3 else 1,
+                    overflow = TextOverflow.Ellipsis
+                )
                 // Found by its address: show the address with the match, so the result explains itself.
                 val address = site?.url?.displayPageAddress()
                 if (address != null && query.isNotBlank() && !com.bernaferrari.changedetection.ui.kit.matchesQuery(name, query) && com.bernaferrari.changedetection.ui.kit.matchesQuery(address, query)) {
@@ -342,7 +353,7 @@ internal fun ActivityRow(shape: androidx.compose.ui.graphics.Shape, snap: Snap, 
                         com.bernaferrari.changedetection.ui.kit.highlightMatches(address, query),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
+                        maxLines = if (largeText) 3 else 1,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
@@ -360,13 +371,22 @@ internal fun ActivityRow(shape: androidx.compose.ui.graphics.Shape, snap: Snap, 
                             subtitle,
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
+                            maxLines = if (largeText) 3 else 1,
                             overflow = TextOverflow.Ellipsis,
                         )
                     }
                 }
+                if (largeText) Text(
+                    formatTime(snap.timestamp),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
-            Text(formatTime(snap.timestamp), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (!largeText) Text(
+                formatTime(snap.timestamp),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
             DropdownMenuItem(

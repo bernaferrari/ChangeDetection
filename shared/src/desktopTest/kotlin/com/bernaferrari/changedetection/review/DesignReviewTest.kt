@@ -89,6 +89,54 @@ class DesignReviewTest {
         shot("readme-turbo")
     }
 
+    @Test
+    fun changingTheScheduleKeepsTheDirectPreview() = withApp(dark = false, seed = false) {
+        waitForText("Watch a page")
+        onNodeWithText("Watch a page").performClick()
+        waitForText("Page address")
+        onNodeWithText("Page address").performTextInput(fixtureUrl)
+        onNodeWithText("Open page").performClick()
+        waitForText("Applications are open", substring = true, timeout = 15_000)
+        onNodeWithText("App check schedule").performScrollTo().performClick()
+        waitForText("3 h")
+        onNodeWithText("3 h").performClick()
+        onNodeWithText("Save").performClick()
+        waitForText("Every 3 hours")
+        onNodeWithText("Applications are open", substring = true).assertExists()
+        onNodeWithText("Start watching").assertIsEnabled()
+    }
+
+    @Test
+    fun aRecentCheckCannotHideAnOlderPage() = withApp(dark = false, seed = false, prepare = { db ->
+        val now = System.currentTimeMillis()
+        for ((name, at) in listOf(
+            "Recent" to now,
+            "Older" to now - 3 * HOUR,
+            "Paused" to now - 4 * HOUR
+        )) {
+            db.siteDao().insertSite(
+                Site(name, "https://$name.example", at, "", name, 0 to 0).copy(
+                    isSuccessful = true,
+                    lastSuccessfulCheck = at,
+                    isSyncEnabled = name != "Paused"
+                )
+            )
+        }
+    }) {
+        waitForTag("home-list")
+        onNodeWithText("Last 1 h · 1 of 2 checked").assertIsDisplayed()
+        onNodeWithText("Nothing new").assertDoesNotExist()
+    }
+
+    @Test
+    fun undoRestoresTheUnreadPreview() = withApp(dark = false, seed = true, cleanFixtures = true) {
+        waitForText("3 pages with changes")
+        onAllNodesWithText("Mark read").onFirst().performClick()
+        waitForText("2 pages with changes")
+        onNodeWithText("Undo").performClick()
+        waitForText("3 pages with changes")
+    }
+
     @Test fun failedManualCheckOnPausedPageDoesNotLookHealthy() = withApp(dark = false, seed = false, prepare = { db ->
         val page = Site("Paused page", "https://paused.example", System.currentTimeMillis(), "", "paused", 0 to 0)
         db.siteDao().insertSite(page.copy(isSyncEnabled = false, isSuccessful = false, lastFailureCode = CheckFailure.TIMEOUT.name, failureCount = 1))

@@ -68,6 +68,7 @@ data class AddEditUiState(
     val selectedColors: Pair<Int, Int> = Pair(0, 0),
     val isLoading: Boolean = false,
     val isSaving: Boolean = false,
+    val notifyOnChange: Boolean = true,
     val urlError: AddEditError? = null,
     val saveError: AddEditError? = null,
     val saveComplete: Boolean = false,
@@ -110,7 +111,7 @@ class AddEditViewModel(
     private var previewGeneration = 0L
 
     /** Finished previews for this editor, so switching back to a format shows its preview again instead of reloading the page. */
-    private data class PreviewKey(val url: String, val mode: com.bernaferrari.changedetection.repo.CaptureMode, val region: com.bernaferrari.changedetection.detection.TextRegion)
+    private data class PreviewKey(val url: String, val mode: CaptureMode, val region: com.bernaferrari.changedetection.detection.TextRegion)
     private val previewCache = mutableMapOf<PreviewKey, CapturePreviewState.Ready>()
 
     private fun cachedPreview(state: AddEditUiState): CapturePreviewState.Ready? = state.url.normalizeUrl()?.let { previewCache[PreviewKey(it, state.captureMode, state.textRegion)]?.takeIf { preview -> preview.isFresh() } }
@@ -320,8 +321,9 @@ class AddEditViewModel(
         _uiState.update { it.copy(saveComplete = false) }
     }
 
-    fun setCaptureMode(mode: com.bernaferrari.changedetection.repo.CaptureMode) {
-        if (!com.bernaferrari.changedetection.repo.supportsVisualMonitoring && mode in setOf(com.bernaferrari.changedetection.repo.CaptureMode.DEFAULT, com.bernaferrari.changedetection.repo.CaptureMode.SCREENSHOT)) return
+    fun setCaptureMode(mode: CaptureMode) {
+        if (!com.bernaferrari.changedetection.repo.supportsVisualMonitoring && mode in setOf(
+                CaptureMode.DEFAULT, CaptureMode.SCREENSHOT)) return
         captureModeEditedByUser = true
         if (mode != _uiState.value.captureMode) dismissPreview()
         _uiState.update { it.copy(captureMode = mode, regionError = false) }
@@ -368,6 +370,10 @@ class AddEditViewModel(
                 iconUrl = icon ?: it.iconUrl,
             )
         }
+    }
+
+    fun setNotifyOnChange(enabled: Boolean) {
+        _uiState.update { it.copy(notifyOnChange = enabled) }
     }
 
     fun setTitle(title: String) {
@@ -482,7 +488,7 @@ class AddEditViewModel(
                         colors = state.selectedColors,
                         isBrowser = true,
                         isSyncEnabled = true,
-                        isNotificationEnabled = true,
+                        isNotificationEnabled = state.notifyOnChange,
                         timestamp = 0L,
                         isSuccessful = true,
                         isRead = false,

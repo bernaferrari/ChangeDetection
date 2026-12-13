@@ -126,7 +126,14 @@ fun AddEditConfirmScreen(
     onKeepHistory: () -> Unit = {},
     onStartFresh: () -> Unit = {},
     signIn: Boolean = false,
+    schedule: com.bernaferrari.changedetection.background.MonitoringSchedule? = null,
+    notifyOnChange: Boolean = true,
+    onNotifyChange: (Boolean) -> Unit = {},
 ) {
+    var showSchedule by remember { mutableStateOf(false) }
+    if (showSchedule) com.bernaferrari.changedetection.ui.settings.BackgroundSyncDialog(onDismiss = {
+        showSchedule = false
+    })
     val keyboard = LocalSoftwareKeyboardController.current
     val focusManager = LocalFocusManager.current
     val urlFocus = remember { FocusRequester() }
@@ -172,7 +179,13 @@ fun AddEditConfirmScreen(
 
     val renderedTextAvailable = browserAvailable && com.bernaferrari.changedetection.repo.supportsRenderedTextMonitoring
     val directPreviewHasText = ((preview as? CapturePreviewState.Ready)?.content as? CapturePreview.Html)?.text?.isNotBlank() == true
-    val needsBrowser = directText && !directPreviewHasText && (preview is CapturePreviewState.Failed || preview is CapturePreviewState.Ready)
+    // A timeout or connection error is a reason to retry, not evidence the site needs a browser.
+    val needsBrowser = directText && !directPreviewHasText && preview is CapturePreviewState.Ready
+    val canOfferBrowser =
+        directPreviewHasText || (preview as? CapturePreviewState.Failed)?.reason in setOf(
+            PreviewFailure.UNAVAILABLE,
+            PreviewFailure.NO_MATCH
+        )
     val openDirectInBrowser: (() -> Unit)? = if (directText && renderedTextAvailable && validUrl) {
         {
             onClosePreview()
@@ -288,7 +301,7 @@ fun AddEditConfirmScreen(
                         textRegion = textRegion,
                         screenshot = visualMode,
                         directText = directText,
-                        browserAction = openDirectInBrowser?.takeIf { directPreviewHasText },
+                        browserAction = openDirectInBrowser?.takeIf { canOfferBrowser },
                         directAction = useDirectPreview,
                     )
                     if (browserAvailable && !directText) {
@@ -341,7 +354,39 @@ fun AddEditConfirmScreen(
                         }
                     }
                     saveError?.localizedMessage()?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium) }
-                    FootNote(Icons.Outlined.Schedule, stringResource(Res.string.monitor_editor_cadence_hint))
+                    val capabilities =
+                        com.bernaferrari.changedetection.background.monitoringCapabilities
+                    if (!isEditing && schedule != null && capabilities.execution != com.bernaferrari.changedetection.background.MonitoringExecution.Unavailable) {
+                        Surface(shape = MaterialTheme.shapes.extraLarge, color = tileColor) {
+                            Column {
+                                com.bernaferrari.changedetection.ui.kit.GroupRow(
+                                    title = stringResource(Res.string.detail_how_often),
+                                    supporting = if (schedule.enabled) com.bernaferrari.changedetection.ui.kit.cadence(
+                                        schedule.intervalMinutes
+                                    )
+                                        .replaceFirstChar { it.uppercase() } else stringResource(Res.string.settings_background_sync_disabled),
+                                    icon = Icons.Outlined.Schedule,
+                                    enabled = !isSaving,
+                                    onClick = { showSchedule = true },
+                                ) { Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null) }
+                                if (capabilities.notifications) {
+                                    com.bernaferrari.changedetection.ui.kit.GroupRow(
+                                        title = stringResource(Res.string.detail_notify),
+                                        enabled = !isSaving,
+                                        role = androidx.compose.ui.semantics.Role.Switch,
+                                        checked = notifyOnChange,
+                                        onClick = { onNotifyChange(!notifyOnChange) },
+                                    ) {
+                                        Switch(
+                                            notifyOnChange,
+                                            onCheckedChange = null,
+                                            enabled = !isSaving
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
                     // Explained where it matters: right before watching a page you may have signed in to.
                     if (textMode && !renderedTextAvailable) {
                         FootNote(Icons.Outlined.Info, stringResource(Res.string.text_http_capability_note))
@@ -364,7 +409,7 @@ fun AddEditConfirmScreen(
     if (showUrlChangeDialog) AddressChangeDialog(onCancel, onKeepHistory, onStartFresh)
 
     if (browsing && validUrl) {
-        val useBrowserText = directText || (signIn && (captureMode == CaptureMode.SOURCE || captureMode == CaptureMode.HTML))
+        val useBrowserText = directText || (signIn && captureMode.requiresBrowserTextSwitch)
         val browserRegion = if (useBrowserText) directBrowserRegion else textRegion
         val browserIgnored = if (useBrowserText) browserRegion.exclude.split(", ").map { it.trim() }.filter { it.isNotEmpty() } else ignoredParts
         Box(Modifier.fillMaxSize()) {
@@ -548,7 +593,7 @@ fun AddEditConfirmScreen(
                                 textRegion = textRegion,
                                 screenshot = visualMode,
                                 directText = directText,
-                                browserAction = openDirectInBrowser?.takeIf { preview is CapturePreviewState.Ready || preview is CapturePreviewState.Failed },
+                                browserAction = openDirectInBrowser?.takeIf { canOfferBrowser || needsBrowser },
                                 directAction = useDirectPreview,
                             )
                             val ready = (preview as? CapturePreviewState.Ready)?.content as? CapturePreview.Html
@@ -991,7 +1036,7 @@ private fun AddEditError.localizedMessage(): String = stringResource(
 )
 
 /** Whether this platform can embed a browser for navigating, signing in and picking parts. Tests turn it off. */
-val LocalBrowserAvailable = androidx.compose.runtime.staticCompositionLocalOf { com.bernaferrari.changedetection.browser.supportsPageRegionSelection }
+val LocalBrowserAvailable = staticCompositionLocalOf { com.bernaferrari.changedetection.browser.supportsPageRegionSelection }
 
 /** The page name as a soft filled field: no label or underline, a primary outline only while editing; the pencil says it is editable. */
 @Composable
@@ -999,7 +1044,7 @@ internal fun PageNameField(value: String, onValueChange: (String) -> Unit, place
     val interactions = remember { MutableInteractionSource() }
     val focused by interactions.collectIsFocusedAsState()
     val scheme = MaterialTheme.colorScheme
-    val focusManager = androidx.compose.ui.platform.LocalFocusManager.current
+    val focusManager = LocalFocusManager.current
     val border by animateColorAsState(if (focused) scheme.primary else Color.Transparent, label = "name-border")
     val container by animateColorAsState(if (focused) scheme.surface else scheme.surfaceContainerHigh, label = "name-container")
     val label = stringResource(Res.string.editor_name)
@@ -1007,13 +1052,13 @@ internal fun PageNameField(value: String, onValueChange: (String) -> Unit, place
     // sent is remembered so an older echo of the user's own typing can never overwrite newer keystrokes.
     val state = androidx.compose.foundation.text.input.rememberTextFieldState(value)
     var lastSent by remember { mutableStateOf(value) }
-    val latestOnValueChange by androidx.compose.runtime.rememberUpdatedState(onValueChange)
+    val latestOnValueChange by rememberUpdatedState(onValueChange)
     LaunchedEffect(value) {
         if (value != lastSent && value != state.text.toString()) state.setTextAndPlaceCursorAtEnd(value)
         lastSent = value
     }
     LaunchedEffect(state) {
-        androidx.compose.runtime.snapshotFlow { state.text.toString() }.collect { text ->
+        snapshotFlow { state.text.toString() }.collect { text ->
             if (text != lastSent) {
                 lastSent = text
                 latestOnValueChange(text)

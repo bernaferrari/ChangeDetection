@@ -124,5 +124,5 @@ internal fun paletteSwatchColors(palette: com.bernaferrari.changedetection.model
         listOf(scheme.primary, scheme.secondary, scheme.tertiary)
     }
 
-    else -> listOf(palette.seedColor, androidx.compose.ui.graphics.lerp(palette.seedColor, Color.White, 0.45f))
+    else -> listOf(palette.seedColor)
 }

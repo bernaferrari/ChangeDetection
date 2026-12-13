@@ -146,7 +146,7 @@
     <string name="backup_skipped_pages">Pages skipped</string>
     <string name="backup_duplicate_versions">Duplicate versions skipped</string>
     <string name="android_browser_start_failed">The browser couldn’t start. If retrying doesn’t work, restart the app.</string>
-    <string name="editor_direct_text_body">Watch prices, dates, and other text. The preview shows what we can check directly.</string>
+    <string name="editor_direct_text_body">If the preview shows what you need, keep this direct check. It’s usually faster and uses less data.</string>
     <string name="editor_direct_browser_hint">Missing text or need to sign in?</string>
     <string name="editor_use_direct_preview">Use direct preview</string>
     <string name="editor_direct_empty">No readable text in the direct preview.</string>
@@ -161,4 +161,13 @@
     <string name="home_sort">Sort</string>
     <string name="home_sort_name">Name (A–Z)</string>
     <string name="home_sort_new_changes">New changes first</string>
+    <string name="home_check_coverage">Last %3$s · %1$d of %2$d checked</string>
+    <string name="check_direct_text">Direct text</string>
+    <string name="check_browser_text">Browser text</string>
+    <string name="try_browser_text">Try browser text</string>
+    <string name="watch_history">Watch history</string>
+    <string name="detail_verify_action">Verify in app</string>
+    <string name="detail_verify_in_app">Verification in your usual browser doesn’t carry over. Complete the site’s verification here, then tap “%1$s”.</string>
+    <string name="detail_check_succeeded">Page checked successfully</string>
+    <string name="detail_check_delayed">No check result after 2 minutes. Check the page status again later.</string>
 </resources>

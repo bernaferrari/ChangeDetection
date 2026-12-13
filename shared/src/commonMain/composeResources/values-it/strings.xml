@@ -127,7 +127,7 @@
     <string name="how_it_works_hero_subtitle">Change Detection controlla le pagine che scegli e conserva uno storico locale da confrontare.</string>
     <string name="how_it_works_steps_header">Il flusso</string>
     <string name="how_it_works_step_add_title">Aggiungi qualsiasi pagina</string>
-    <string name="how_it_works_step_add_description">Apri la pagina nel browser integrato (o condividila dal tuo), accedi se serve e scegli le parti da controllare.</string>
+    <string name="how_it_works_step_add_description">Incolla un link o condividi una pagina. Prova prima il controllo diretto del testo. Usa il browser se manca del testo o devi accedere.</string>
     <string name="how_it_works_step_add_highlight">Il primo controllo riuscito salva un punto di partenza. Gli avvisi iniziano dalla modifica successiva.</string>
     <string name="how_it_works_step_monitor_title">Scegli ogni quanto controllare</string>
     <string name="how_it_works_step_monitor_description">Per il quotidiano usa controlli in background che rispettano la batteria.</string>
@@ -470,7 +470,7 @@
         <item quantity="other">+%1$d altre modifiche</item>
     </plurals>
     <string name="empty_title">Smetti di aggiornare. Ti diciamo cosa è cambiato.</string>
-    <string name="empty_body">Apri qualsiasi pagina, accedi se serve, e ti mostreremo esattamente cosa è cambiato, direttamente sulla pagina. Nessun account: tutto resta su questo dispositivo.</string>
+    <string name="empty_body">Incolla un link per seguire un prezzo, una data o qualsiasi testo. Non serve un account. La cronologia resta sul dispositivo.</string>
     <string name="empty_clipboard_label">Link copiato</string>
     <string name="empty_watch">Monitora</string>
     <string name="turbo_hours_left">Restano %1$d h e %2$d min</string>
@@ -664,7 +664,7 @@
     <string name="editor_little_text_body">Probabilmente carica i contenuti con JavaScript, quindi un controllo del testo non rileverebbe le modifiche reali. Una schermata vede la pagina come la vedi tu.</string>
     <string name="editor_use_screenshot">Usa Schermata</string>
     <string name="editor_baseline_note">Cambiare cosa viene monitorato crea un nuovo punto di partenza al prossimo controllo. La cronologia viene conservata e il cambio di configurazione non invia avvisi.</string>
-    <string name="editor_text_body">Legge le parole nella pagina. Veloce e con un basso consumo di batteria. Ideale per prezzi, date, offerte di lavoro e annunci.</string>
+    <string name="editor_text_body">Carica la pagina nel browser dell’app se il testo richiede script o accesso. Di solito consuma più dati.</string>
     <string name="editor_screenshot_body">Confronta l’aspetto della pagina. Rileva immagini, layout e pagine create con JavaScript. Più lento e consuma più dati.</string>
     <string name="editor_source_body">Conta qualsiasi modifica al codice sorgente, inclusi script e spazi. Genera molti avvisi nella maggior parte dei siti.</string>
     <string name="editor_html_body">Confronta l’HTML della pagina dopo la pulizia. Rileva modifiche al markup che non puoi vedere.</string>

@@ -26,7 +26,7 @@ export const useCases: UseCase[] = [
       "Price trackers usually support a handful of big stores. Change Detection works on any product page, because it looks at the page itself: pick the price, and every check compares it with the last one. When it moves, you see the old and new price side by side.",
     example: { label: "Price", before: "$1,599.00", after: "$1,349.00", context: "Studio Display · store.example" },
     steps: [
-      { title: "Open the product page", body: "Type the address or share it from your browser. The page opens in the built-in browser, so cookie banners, regions and logins work like they do in Safari or Chrome." },
+      { title: "Open the product page", body: "Paste the link or share it from your browser. If the price appears in the direct preview, keep that lighter check." },
       { title: "Pick the price", body: "Tap Parts, tap the price, and widen the selection with the slider if you want the stock line too. Only that part is compared, so a rotating banner never wakes you up." },
       { title: "Choose how often", body: "Hourly is plenty for most sales. For drops and flash deals, Quick Monitor checks the pages you pick every 5 to 60 seconds for up to three hours." },
     ],
@@ -36,7 +36,7 @@ export const useCases: UseCase[] = [
       "Add the same product on two stores and compare which one moves first.",
     ],
     faqs: [
-      { q: "Does it work with any store?", a: "Yes. It does not rely on store integrations: it opens the product page like a browser and compares what is on it, so it works with small shops as well as big marketplaces." },
+      { q: "Does it work with any store?", a: "No store integration is needed. Check that the preview shows the price. Some stores block automated checks." },
       { q: "Will it notify me when only the recommendations change?", a: "Not if you pick the price. Picked parts are the only thing compared, and content that merely moved on the page is not reported as a change." },
     ],
     screen: screens.changes,
@@ -57,11 +57,11 @@ export const useCases: UseCase[] = [
     ],
     tips: [
       "Screenshot mode is the safest choice for buttons that change colour or icon rather than text.",
-      "If the store needs you to be signed in to see stock, sign in once in the built-in browser; checks reuse that session.",
+      "If stock is only visible after sign-in, sign in inside the app and use browser text or screenshots.",
     ],
     faqs: [
       { q: "How fast are restock alerts?", a: "Background checks follow the schedule you choose (hourly by default). With Quick Monitor, the pages you pick are checked every 5 to 60 seconds for up to three hours." },
-      { q: "Can I watch pages that require a login?", a: "Yes. Sign in once in the app's browser; later checks reuse that session from your device." },
+      { q: "Can I watch pages that require a login?", a: "Sign in inside the app and choose browser text or screenshots. These checks can reuse the session until it expires." },
     ],
     screen: screens.turbo,
   },
@@ -84,7 +84,7 @@ export const useCases: UseCase[] = [
       "Re-ordered lists are recognised, so a shuffle does not look like ten new jobs.",
     ],
     faqs: [
-      { q: "Does it work with job boards that load results with JavaScript?", a: "Yes. Pages are opened in a real browser engine, so content loaded by JavaScript is included." },
+      { q: "Does it work with job boards that load results with JavaScript?", a: "If the direct preview is missing the listings, open the page in the app’s browser. Choose browser text once the listings appear." },
     ],
     screen: screens.text,
   },
@@ -98,7 +98,7 @@ export const useCases: UseCase[] = [
       "Results day means refreshing the same page for hours. Let the app do it: it checks the page on a schedule (or every 30 seconds with Quick Monitor) and tells you what changed, so you can put the phone down.",
     example: { label: "Status", before: "Results will be published soon", after: "Results are available: view your result", context: "results.example" },
     steps: [
-      { title: "Open the status page", body: "If it needs a login, sign in in the app's browser; checks reuse the session." },
+      { title: "Open the status page", body: "If results require a login, sign in inside the app and choose browser text or screenshots." },
       { title: "Pick the status message", body: "Ignore the clock, the news ticker and anything else that changes every minute." },
       { title: "Use Quick Monitor on the day", body: "Quick Monitor keeps checking every 5 to 60 seconds for up to three hours, with a countdown to the next check." },
     ],

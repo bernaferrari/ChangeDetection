@@ -138,7 +138,7 @@
     <string name="how_it_works_hero_subtitle">Change Detection আপনার বাছাই করা পৃষ্ঠা পরীক্ষা করে এবং তুলনার জন্য ডিভাইসে ইতিহাস রাখে।</string>
     <string name="how_it_works_steps_header">যেভাবে শুরু করবেন</string>
     <string name="how_it_works_step_add_title">যেকোনো পৃষ্ঠা যোগ করুন</string>
-    <string name="how_it_works_step_add_description">অ্যাপের ব্রাউজারে পৃষ্ঠাটি খুলুন বা নিজের ব্রাউজার থেকে শেয়ার করুন। প্রয়োজনে সাইন ইন করে নজর রাখার অংশ বেছে নিন।</string>
+    <string name="how_it_works_step_add_description">লিঙ্ক পেস্ট করুন বা পৃষ্ঠা শেয়ার করুন। আগে সরাসরি লেখা পরীক্ষা করুন। লেখা না দেখালে বা সাইন ইন করতে হলে ব্রাউজার ব্যবহার করুন।</string>
     <string name="how_it_works_step_add_highlight">প্রথম সফল পরীক্ষায় শুরুর সংস্করণ সংরক্ষিত হয়। পরের পরিবর্তন থেকে বিজ্ঞপ্তি আসবে।</string>
     <string name="how_it_works_step_monitor_title">পরীক্ষার ব্যবধান বেছে নিন</string>
     <string name="how_it_works_step_monitor_description">প্রতিদিনের নজরদারিতে ব্যাটারি সাশ্রয়ী পটভূমির পরীক্ষা ব্যবহার করুন।</string>
@@ -404,7 +404,7 @@
         <item quantity="other">+আরও %1$dটি পরিবর্তন</item>
     </plurals>
     <string name="empty_title">বারবার রিফ্রেশ করা বাদ দিন। কী বদলেছে আমরা জানাব।</string>
-    <string name="empty_body">যেকোনো পৃষ্ঠা খুলুন, প্রয়োজনে সাইন ইন করুন, আর ঠিক পৃষ্ঠাতেই কী বদলেছে দেখুন। অ্যাপে অ্যাকাউন্ট লাগে না: সবকিছু এই ডিভাইসেই থাকে।</string>
+    <string name="empty_body">দাম, তারিখ বা যেকোনো লেখায় নজর রাখতে লিঙ্ক পেস্ট করুন। অ্যাকাউন্ট লাগে না। ইতিহাস এই ডিভাইসেই থাকে।</string>
     <string name="empty_clipboard_label">কপি করা লিংক</string>
     <string name="empty_watch">নজর রাখুন</string>
     <string name="turbo_hours_left">%1$d ঘণ্টা %2$d মিনিট বাকি</string>
@@ -598,7 +598,7 @@
     <string name="editor_little_text_body">সম্ভবত বিষয়বস্তু JavaScript দিয়ে লোড হয়, তাই লেখার পরীক্ষায় আসল পরিবর্তন বাদ পড়বে। স্ক্রিনশট আপনার মতোই পৃষ্ঠা দেখে।</string>
     <string name="editor_use_screenshot">স্ক্রিনশট ব্যবহার করুন</string>
     <string name="editor_baseline_note">নজরে রাখা বিষয় বদলালে পরের পরীক্ষা থেকে নতুন করে শুরু হবে। ইতিহাস থাকবে এবং বদলানোর জন্য বিজ্ঞপ্তি যাবে না।</string>
-    <string name="editor_text_body">পৃষ্ঠার শব্দ পড়ে। দ্রুত ও ব্যাটারি সাশ্রয়ী। দাম, তারিখ, চাকরির বিজ্ঞাপন ও তালিকার জন্য ভালো।</string>
+    <string name="editor_text_body">লেখা দেখার জন্য স্ক্রিপ্ট বা সাইন ইন দরকার হলে অ্যাপের ব্রাউজারে পৃষ্ঠা খোলে। এতে সাধারণত বেশি ডেটা লাগে।</string>
     <string name="editor_screenshot_body">পৃষ্ঠার চেহারা তুলনা করে। ছবি, বিন্যাস ও JavaScript-এ তৈরি পৃষ্ঠা ধরতে পারে। ধীর ও বেশি ডেটা লাগে।</string>
     <string name="editor_source_body">স্ক্রিপ্ট ও ফাঁকা স্থানসহ সোর্সের প্রতিটি বদল ধরা হয়। বেশিরভাগ সাইটে অপ্রয়োজনীয় পরিবর্তন বেশি দেখা যায়।</string>
     <string name="editor_html_body">পরিষ্কারের পর পৃষ্ঠার HTML তুলনা করে। অদৃশ্য মার্কআপের বদল ধরতে পারে।</string>
@@ -832,7 +832,7 @@
     <string name="notification_images_title">পরিবর্তনের বিজ্ঞপ্তিতে ছবি</string>
     <string name="notification_images_body">সংরক্ষিত পৃষ্ঠার ব্যক্তিগত হতে পারে এমন বিষয়বস্তু দেখায়। লক স্ক্রিনে দৃশ্যমানতা Android নিয়ন্ত্রণ করে।</string>
     <string name="android_browser_start_failed">ব্রাউজার চালু হয়নি। আবার চেষ্টা করে কাজ না হলে অ্যাপটি আবার চালু করুন।</string>
-    <string name="editor_direct_text_body">দাম, তারিখ ও অন্যান্য লেখা নজরে রাখুন। সরাসরি কোন লেখা দেখা যায়, তা এখানে দেখানো হয়েছে।</string>
+    <string name="editor_direct_text_body">প্রিভিউতে প্রয়োজনীয় লেখা দেখা গেলে সরাসরি পরীক্ষা করুন। সাধারণত এতে কম সময় ও ডেটা লাগে।</string>
     <string name="editor_direct_browser_hint">লেখা নেই বা সাইন ইন করতে হবে?</string>
     <string name="editor_use_direct_preview">সরাসরি প্রিভিউ ব্যবহার করুন</string>
     <string name="editor_direct_empty">সরাসরি প্রিভিউতে পড়ার মতো লেখা নেই।</string>
@@ -847,4 +847,13 @@
     <string name="home_sort">সাজান</string>
     <string name="home_sort_name">নাম অনুযায়ী</string>
     <string name="home_sort_new_changes">নতুন পরিবর্তন আগে</string>
+    <string name="home_check_coverage">গত %3$s এ %2$dটির মধ্যে %1$dটি দেখা হয়েছে</string>
+    <string name="check_direct_text">সরাসরি লেখা</string>
+    <string name="check_browser_text">ব্রাউজারের লেখা</string>
+    <string name="try_browser_text">ব্রাউজারের লেখা পরীক্ষা করুন</string>
+    <string name="watch_history">পৃষ্ঠার ইতিহাস</string>
+    <string name="detail_verify_action">অ্যাপে যাচাই করুন</string>
+    <string name="detail_verify_in_app">অন্য ব্রাউজারে করা যাচাই এখানে কাজ করে না। এখানে যাচাই শেষ করে “%1$s” চাপুন।</string>
+    <string name="detail_check_succeeded">পৃষ্ঠা পরীক্ষা সফল হয়েছে</string>
+    <string name="detail_check_delayed">২ মিনিট পরেও পরীক্ষার ফল পাওয়া যায়নি। পরে পৃষ্ঠার অবস্থা দেখুন।</string>
 </resources>

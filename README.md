@@ -24,10 +24,11 @@
 ## When timing matters
 
 <p align="center">
-  <img src="store-listing/en-US/readme/tools.jpg" width="100%" alt="Built for the moment it changes: an alert in the notification shade, Turbo checking every 30 seconds, and every saved version">
+  <img src="store-listing/en-US/readme/tools.jpg" width="100%" alt="Built for the moment it changes: an alert in the notification shade, Quick Monitor checking every 30 seconds, and every saved version">
 </p>
 
-For a ticket release, a restock or a deadline, **Turbo** checks the pages you pick every 5 to 60 seconds for up to three hours. It uses more battery and data, so choose the pace you need.
+For a ticket release, a restock or a deadline, **Quick Monitor** checks the pages you pick every 5
+to 60 seconds for up to three hours. It uses more battery and data, so choose the pace you need.
 
 ## On a bigger screen
 
@@ -38,6 +39,11 @@ For a ticket release, a restock or a deadline, **Turbo** checks the pages you pi
 ## Your device does the checking
 
 Watched pages, settings and history stay on your device. There is no account, no hosted service and no analytics. Websites still see the requests your device makes to check them. [Privacy policy](PRIVACY.md).
+
+Start with **Text**. If the preview includes what you want to watch, keep the direct check. It
+fetches the page without running scripts or loading images, so it’s usually faster and uses less
+data. If the text only appears after the page runs JavaScript, open it in the in-app browser and
+choose **Use browser text**.
 
 For a page that requires a sign-in, sign in inside Change Detection and save the watch using browser text or screenshots. Those checks can reuse the session while it lasts. Direct text and source checks fetch the address without browser cookies. A check that lands on a sign-in form stops and keeps your history. On Android, both the in-app browser and scheduled checks block third-party cookies. A sign-in that depends on cookies from another site may require a direct sign-in on the watched site, if it offers one.
 
