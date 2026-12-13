@@ -322,8 +322,9 @@ class AddEditViewModel(
     }
 
     fun setCaptureMode(mode: CaptureMode) {
-        if (!com.bernaferrari.changedetection.repo.supportsVisualMonitoring && mode in setOf(
-                CaptureMode.DEFAULT, CaptureMode.SCREENSHOT)) return
+        if (!com.bernaferrari.changedetection.repo.supportsVisualMonitoring && mode in setOf(CaptureMode.DEFAULT, CaptureMode.SCREENSHOT)) {
+            return
+        }
         captureModeEditedByUser = true
         if (mode != _uiState.value.captureMode) dismissPreview()
         _uiState.update { it.copy(captureMode = mode, regionError = false) }

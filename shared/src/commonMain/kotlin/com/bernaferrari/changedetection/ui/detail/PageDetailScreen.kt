@@ -139,7 +139,6 @@ import com.bernaferrari.changedetection.localization.pluralStringResource
 import com.bernaferrari.changedetection.ui.comparison.isImageSnapshot
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.TextSnippet
 import com.bernaferrari.changedetection.localization.stringResource
 import com.bernaferrari.changedetection.addedit.PageIconShapePicker
@@ -194,7 +193,7 @@ internal fun PageDetailScreen(
                         snackbar.showSnackbar(
                             markedRead,
                             actionLabel = undo,
-                            duration = SnackbarDuration.Short
+                            duration = SnackbarDuration.Short,
                         ) == SnackbarResult.ActionPerformed
                     }
                 }
@@ -300,11 +299,13 @@ internal fun PageDetailContent(
             // The wait expired, but the scheduled check may still finish.
             when (result?.isSuccessful) {
                 true -> snackbar.showSnackbar(success)
+
                 false -> snackbar.showSnackbar(failed)
+
                 null -> snackbar.showSnackbar(
                     delayed,
                     duration = SnackbarDuration.Long,
-                    withDismissAction = true
+                    withDismissAction = true,
                 )
             }
         }
@@ -401,7 +402,8 @@ internal fun PageDetailContent(
                     onVerify = {
                         pending = null
                         verifying = true
-                    })
+                    },
+                )
             }
         }
     }
@@ -543,7 +545,8 @@ private fun DetailList(
                         onEdit,
                         onSchedule,
                         onSignIn,
-                        onVerify.takeIf { onSignIn != null })
+                        onVerify.takeIf { onSignIn != null },
+                    )
                     if (textRecovery != null && textMayWork(site.captureMode, failure, repeated = site.failureCount > 1)) TextRecoveryOffer(site.id, site.captureMode, failure, item.isSyncing, textRecovery)
                     com.bernaferrari.changedetection.diagnostics.DiagnosticsEntry(
                         site.id,
@@ -594,11 +597,15 @@ private fun DetailList(
                         listOfNotNull(
                             stringResource(method),
                             if (site.textIncludeSelector.isNotBlank()) stringResource(Res.string.detail_what_part) else null,
-                            if (ignored > 0) pluralStringResource(
-                                Res.plurals.parts_ignored,
-                                ignored,
-                                ignored
-                            ) else null,
+                            if (ignored > 0) {
+                                pluralStringResource(
+                                    Res.plurals.parts_ignored,
+                                    ignored,
+                                    ignored,
+                                )
+                            } else {
+                                null
+                            },
                         ).joinToString(" · ")
                     },
                     icon = if (site.captureMode == CaptureMode.SCREENSHOT) Icons.Outlined.Image else Icons.AutoMirrored.Outlined.TextSnippet,
@@ -648,7 +655,7 @@ internal fun FailureCallout(
     onEdit: () -> Unit,
     onSchedule: () -> Unit,
     onSignIn: (() -> Unit)?,
-    onVerify: (() -> Unit)?
+    onVerify: (() -> Unit)?,
 ) {
     val canChangeSchedule = monitoringCapabilities.execution != MonitoringExecution.Unavailable
     val verify = onVerify?.takeIf { failure == CheckFailure.BROWSER_VERIFICATION }
@@ -708,7 +715,7 @@ private fun TextRecoveryOffer(siteId: String, mode: CaptureMode, failure: CheckF
     var trial by remember(
         siteId,
         mode,
-        failure
+        failure,
     ) { mutableStateOf(if (direct) RecoveryTrial.OFFER else RecoveryTrial.LOOKING) }
     var switching by remember(siteId) { mutableStateOf(false) }
     val current by rememberUpdatedState(recovery)
@@ -723,11 +730,11 @@ private fun TextRecoveryOffer(siteId: String, mode: CaptureMode, failure: CheckF
             Text(
                 stringResource(Res.string.editor_text_body),
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             TextButton(enabled = !checking, onClick = { trial = RecoveryTrial.LOOKING }) {
                 Text(
-                    stringResource(Res.string.try_browser_text)
+                    stringResource(Res.string.try_browser_text),
                 )
             }
         }
@@ -767,7 +774,7 @@ private fun TextRecoveryOffer(siteId: String, mode: CaptureMode, failure: CheckF
             Text(
                 stringResource(Res.string.browser_load_error_body),
                 Modifier.padding(horizontal = 32.dp, vertical = 8.dp),
-                style = MaterialTheme.typography.bodyMedium
+                style = MaterialTheme.typography.bodyMedium,
             )
         }
     }
@@ -922,8 +929,8 @@ private fun ChangeCalendar(versions: List<Snap>) {
         trailingText = pluralStringResource(
             Res.plurals.detail_changes_count,
             changes.size,
-            changes.size
-        )
+            changes.size,
+        ),
     )
     val latestDay = versions.firstOrNull()?.timestamp?.localDate()
     val summary = stringResource(Res.string.detail_calendar_summary, pluralStringResource(Res.plurals.detail_changes_count, changes.size, changes.size), pluralStringResource(Res.plurals.detail_calendar_days, changedDays.size, changedDays.size))

@@ -154,7 +154,7 @@ fun ActivityScreen(
                             title = {
                                 Text(
                                     stringResource(Res.string.watch_history),
-                                    style = if (androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.3f) MaterialTheme.typography.titleLarge else androidx.compose.material3.LocalTextStyle.current
+                                    style = if (androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.3f) MaterialTheme.typography.titleLarge else androidx.compose.material3.LocalTextStyle.current,
                                 )
                             },
                             actions = { if (canSearch) IconButton(onClick = { searching = true }) { Icon(Icons.Outlined.Search, stringResource(Res.string.logs_search_pages)) } },
@@ -344,7 +344,7 @@ internal fun ActivityRow(shape: androidx.compose.ui.graphics.Shape, snap: Snap, 
                     com.bernaferrari.changedetection.ui.kit.highlightMatches(name, query),
                     style = MaterialTheme.typography.titleMedium,
                     maxLines = if (largeText) 3 else 1,
-                    overflow = TextOverflow.Ellipsis
+                    overflow = TextOverflow.Ellipsis,
                 )
                 // Found by its address: show the address with the match, so the result explains itself.
                 val address = site?.url?.displayPageAddress()
@@ -376,17 +376,21 @@ internal fun ActivityRow(shape: androidx.compose.ui.graphics.Shape, snap: Snap, 
                         )
                     }
                 }
-                if (largeText) Text(
+                if (largeText) {
+                    Text(
+                        formatTime(snap.timestamp),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            if (!largeText) {
+                Text(
                     formatTime(snap.timestamp),
                     style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            if (!largeText) Text(
-                formatTime(snap.timestamp),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
         }
         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
             DropdownMenuItem(

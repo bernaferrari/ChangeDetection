@@ -38,11 +38,15 @@ internal fun AppMaterialTheme(colorScheme: ColorScheme, dark: Boolean, content: 
     // so grouped content reads as crisp tiles in light and dark.
     val screen = remember(colorScheme, dark) {
         val backdrop =
-            if (dark) colorScheme.surfaceContainer else androidx.compose.ui.graphics.lerp(
-                colorScheme.surfaceContainer,
-                colorScheme.surface,
-                0.35f
-            )
+            if (dark) {
+                colorScheme.surfaceContainer
+            } else {
+                androidx.compose.ui.graphics.lerp(
+                    colorScheme.surfaceContainer,
+                    colorScheme.surface,
+                    0.35f,
+                )
+            }
         colorScheme.copy(surface = backdrop, background = backdrop)
     }
     MaterialExpressiveTheme(

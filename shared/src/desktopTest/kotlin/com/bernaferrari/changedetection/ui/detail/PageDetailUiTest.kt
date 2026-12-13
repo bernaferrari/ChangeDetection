@@ -52,7 +52,7 @@ class PageDetailUiTest {
         schedule: MonitoringSchedule = MonitoringSchedule(),
         height: Int = 1600,
         textRecovery: TextRecovery? = null,
-        onSignIn: (() -> Unit)? = { edited++ }
+        onSignIn: (() -> Unit)? = { edited++ },
     ) {
         compose.setContent {
             val density = LocalDensity.current
@@ -150,7 +150,7 @@ class PageDetailUiTest {
     fun verificationExplainsTheSwitchForDirectChecks() {
         val failed = site.copy(
             lastFailureCode = "BROWSER_VERIFICATION",
-            captureMode = CaptureMode.DIRECT_TEXT
+            captureMode = CaptureMode.DIRECT_TEXT,
         )
         show(SiteAndLastSnap(failed, latest, 2))
         compose.onNodeWithText("Use browser text", substring = true).assertIsDisplayed()
@@ -160,7 +160,7 @@ class PageDetailUiTest {
     fun verificationKeepsRetryWhenTheAppBrowserIsUnavailable() {
         show(
             SiteAndLastSnap(site.copy(lastFailureCode = "BROWSER_VERIFICATION"), latest, 2),
-            onSignIn = null
+            onSignIn = null,
         )
         compose.onNodeWithText("Verify in app").assertDoesNotExist()
         compose.onNodeWithText("Retry").performClick()

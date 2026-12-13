@@ -219,8 +219,7 @@ private fun TurboRing(state: TurboState, now: Long) {
                 modifier = Modifier.fillMaxSize(),
                 trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
                 stroke = androidx.compose.ui.graphics.drawscope.Stroke(width = with(LocalDensity.current) { 10.dp.toPx() }, cap = androidx.compose.ui.graphics.StrokeCap.Round),
-                trackStroke = androidx.compose.ui.graphics.drawscope.Stroke(width = with(
-                    LocalDensity.current) { 10.dp.toPx() }, cap = androidx.compose.ui.graphics.StrokeCap.Round),
+                trackStroke = androidx.compose.ui.graphics.drawscope.Stroke(width = with(LocalDensity.current) { 10.dp.toPx() }, cap = androidx.compose.ui.graphics.StrokeCap.Round),
             )
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Icon(Icons.Rounded.Bolt, null, Modifier.size(28.dp), tint = MaterialTheme.colorScheme.primary)
@@ -324,7 +323,7 @@ fun TurboSetupSheet(
                                     row.site.name(),
                                     style = MaterialTheme.typography.titleMedium,
                                     maxLines = if (LocalDensity.current.fontScale > 1.3f) 3 else 2,
-                                    overflow = TextOverflow.Ellipsis
+                                    overflow = TextOverflow.Ellipsis,
                                 )
                                 Text(row.site.domain(), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
@@ -363,7 +362,7 @@ fun TurboSetupSheet(
                             intervalLabel(interval),
                             stringResource(
                                 if (monitoringCapabilities.osScheduled) Res.string.turbo_sheet_caption_open else Res.string.turbo_sheet_caption,
-                                formatTime(endsAt)
+                                formatTime(endsAt),
                             ),
                         ),
                         textAlign = TextAlign.Center,

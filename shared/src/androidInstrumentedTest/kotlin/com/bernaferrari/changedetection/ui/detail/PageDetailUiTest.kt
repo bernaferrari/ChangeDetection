@@ -76,7 +76,7 @@ class PageDetailUiTest {
             val failed = site.copy(
                 url = server.url,
                 captureMode = if (direct) CaptureMode.DIRECT_TEXT else CaptureMode.TEXT,
-                lastFailureCode = "BROWSER_VERIFICATION"
+                lastFailureCode = "BROWSER_VERIFICATION",
             )
             val row = mutableStateOf(SiteAndLastSnap(failed, latest, 2))
             compose.setContent {
@@ -100,7 +100,8 @@ class PageDetailUiTest {
                                 row.value =
                                     row.value.copy(site = failed.copy(captureMode = CaptureMode.TEXT))
                                 true
-                            }),
+                            },
+                        ),
                         onOpenUrl = { error("Opened external browser") },
                         onCheck = {
                             check(!direct)
@@ -140,7 +141,7 @@ class PageDetailUiTest {
                         timestamp = now,
                         lastSuccessfulCheck = now,
                         isSuccessful = true,
-                        lastFailureCode = null
+                        lastFailureCode = null,
                     )
                 } else {
                     failed.copy(timestamp = now, failureCount = 2)

@@ -391,7 +391,7 @@ fun HomeScreen(
                                             snackbar.showSnackbar(
                                                 markedRead,
                                                 actionLabel = undoText,
-                                                duration = SnackbarDuration.Short
+                                                duration = SnackbarDuration.Short,
                                             ) == SnackbarResult.ActionPerformed
                                         }
                                     }
@@ -612,7 +612,7 @@ private fun HomeTopBar(
                 autoSize = if (expanded && !largeText) {
                     androidx.compose.foundation.text.TextAutoSize.StepBased(
                         minFontSize = MaterialTheme.typography.titleLarge.fontSize,
-                        maxFontSize = LocalTextStyle.current.fontSize
+                        maxFontSize = LocalTextStyle.current.fontSize,
                     )
                 } else {
                     null
@@ -635,30 +635,35 @@ private fun HomeTopBar(
                         active.isEmpty() -> MaterialTheme.colorScheme.outline to stringResource(Res.string.home_all_pages_paused)
 
                         checkedSince == null -> MaterialTheme.colorScheme.outline to stringResource(
-                            Res.string.home_schedule_off_title
+                            Res.string.home_schedule_off_title,
                         )
 
                         lastSuccess != null -> (if (complete) MaterialTheme.marks.healthy else MaterialTheme.colorScheme.outline) to stringResource(
                             Res.string.home_status_checked,
-                            getRelativeTimeLabel(lastSuccess).replaceFirstChar { it.lowercase() })
+                            getRelativeTimeLabel(lastSuccess).replaceFirstChar { it.lowercase() },
+                        )
 
                         active.none { it.lastCheck != null } -> MaterialTheme.colorScheme.outline to stringResource(
-                            Res.string.home_status_first_check
+                            Res.string.home_status_first_check,
                         )
 
                         else -> {
-                            val window = if (intervalMinutes % 60L == 0L) stringResource(
-                                Res.string.checks_hours_short,
-                                (intervalMinutes / 60).toInt()
-                            ) else stringResource(
-                                Res.string.checks_minutes_short,
-                                intervalMinutes.toInt()
-                            )
+                            val window = if (intervalMinutes % 60L == 0L) {
+                                stringResource(
+                                    Res.string.checks_hours_short,
+                                    (intervalMinutes / 60).toInt(),
+                                )
+                            } else {
+                                stringResource(
+                                    Res.string.checks_minutes_short,
+                                    intervalMinutes.toInt(),
+                                )
+                            }
                             (if (complete) MaterialTheme.marks.healthy else MaterialTheme.colorScheme.outline) to stringResource(
                                 Res.string.home_check_coverage,
                                 checked,
                                 active.size,
-                                window
+                                window,
                             )
                         }
                     }
@@ -687,7 +692,8 @@ private fun HomeTopBar(
                     TextButton(
                         onClick = onTurbo,
                         modifier = Modifier.widthIn(max = 164.dp)
-                            .semantics { contentDescription = label }) {
+                            .semantics { contentDescription = label },
+                    ) {
                         Icon(Icons.Rounded.Bolt, null, Modifier.size(18.dp))
                         Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
@@ -863,10 +869,12 @@ private fun ChangeCard(
                         Text(getRelativeTimeLabel(row.snap?.timestamp ?: row.site.timestamp), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
-                if (showMarkRead && !largeText) MarkReadAction(
-                    onMarkRead,
-                    Modifier.widthIn(max = 128.dp)
-                )
+                if (showMarkRead && !largeText) {
+                    MarkReadAction(
+                        onMarkRead,
+                        Modifier.widthIn(max = 128.dp),
+                    )
+                }
             }
             Spacer(Modifier.height(14.dp))
             ChangePreviewBlock(preview)
@@ -982,14 +990,20 @@ private fun PageRow(
                 Text(
                     when {
                         checking -> stringResource(Res.string.home_row_checking)
+
                         paused -> stringResource(Res.string.home_row_paused)
+
                         failing -> checkFailureTitle(site.lastFailureCode)
+
                         lastCheck == null -> stringResource(Res.string.home_row_waiting)
+
                         checkedSince != null && lastCheck < checkedSince -> stringResource(
                             Res.string.home_status_checked,
-                            getRelativeTimeLabel(lastCheck).replaceFirstChar { it.lowercase() })
+                            getRelativeTimeLabel(lastCheck).replaceFirstChar { it.lowercase() },
+                        )
 
                         row.snap == null || row.snapshotCount <= 1 -> stringResource(Res.string.home_row_no_changes)
+
                         else -> stringResource(Res.string.home_row_changed, getRelativeTimeLabel(row.snap.timestamp).replaceFirstChar { it.lowercase() })
                     },
                     style = MaterialTheme.typography.bodyMedium,

@@ -112,14 +112,14 @@ class DesignReviewTest {
         for ((name, at) in listOf(
             "Recent" to now,
             "Older" to now - 3 * HOUR,
-            "Paused" to now - 4 * HOUR
+            "Paused" to now - 4 * HOUR,
         )) {
             db.siteDao().insertSite(
                 Site(name, "https://$name.example", at, "", name, 0 to 0).copy(
                     isSuccessful = true,
                     lastSuccessfulCheck = at,
-                    isSyncEnabled = name != "Paused"
-                )
+                    isSyncEnabled = name != "Paused",
+                ),
             )
         }
     }) {

@@ -27,7 +27,7 @@ internal fun VerificationBrowser(
     url: String,
     switchToText: Boolean,
     onClose: () -> Unit,
-    onCheck: () -> Unit
+    onCheck: () -> Unit,
 ) {
     BackHandler { onClose() }
     var generation by remember { mutableIntStateOf(0) }
@@ -42,12 +42,12 @@ internal fun VerificationBrowser(
             topBar = {
                 Row(
                     Modifier.statusBarsPadding().fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
                     IconButton(onClick = onClose) {
                         Icon(
                             Icons.Rounded.Close,
-                            stringResource(Res.string.a11y_close)
+                            stringResource(Res.string.a11y_close),
                         )
                     }
                     Text(
@@ -55,12 +55,12 @@ internal fun VerificationBrowser(
                         Modifier.weight(1f),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
-                        style = MaterialTheme.typography.bodyMedium
+                        style = MaterialTheme.typography.bodyMedium,
                     )
                     IconButton(onClick = { generation++ }) {
                         Icon(
                             Icons.Rounded.Refresh,
-                            stringResource(Res.string.retry)
+                            stringResource(Res.string.retry),
                         )
                     }
                 }
@@ -68,16 +68,18 @@ internal fun VerificationBrowser(
             bottomBar = {
                 Column(
                     Modifier.navigationBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    if (switchToText) Text(
-                        stringResource(Res.string.editor_text_body),
-                        style = MaterialTheme.typography.bodyMedium
-                    )
+                    if (switchToText) {
+                        Text(
+                            stringResource(Res.string.editor_text_body),
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                    }
                     Button(
                         onClick = onCheck,
                         enabled = !crashed && state.loadingState is LoadingState.Finished,
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth(),
                     ) {
                         Text(stringResource(if (switchToText) Res.string.use_browser_text else Res.string.home_check_now))
                     }
@@ -89,7 +91,7 @@ internal fun VerificationBrowser(
                 if (crashed) {
                     Button(
                         onClick = { generation++ },
-                        modifier = Modifier.align(Alignment.Center)
+                        modifier = Modifier.align(Alignment.Center),
                     ) { Text(stringResource(Res.string.retry)) }
                 } else {
                     BrowserRuntimeHost(Modifier.fillMaxSize()) {
@@ -97,7 +99,7 @@ internal fun VerificationBrowser(
                             state = state,
                             modifier = Modifier.fillMaxSize(),
                             factory = ::createWatchWebView,
-                            platformWebViewParams = rememberBrowserPlatformParams()
+                            platformWebViewParams = rememberBrowserPlatformParams(),
                         )
                     }
                 }

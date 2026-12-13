@@ -131,9 +131,11 @@ fun AddEditConfirmScreen(
     onNotifyChange: (Boolean) -> Unit = {},
 ) {
     var showSchedule by remember { mutableStateOf(false) }
-    if (showSchedule) com.bernaferrari.changedetection.ui.settings.BackgroundSyncDialog(onDismiss = {
-        showSchedule = false
-    })
+    if (showSchedule) {
+        com.bernaferrari.changedetection.ui.settings.BackgroundSyncDialog(onDismiss = {
+            showSchedule = false
+        })
+    }
     val keyboard = LocalSoftwareKeyboardController.current
     val focusManager = LocalFocusManager.current
     val urlFocus = remember { FocusRequester() }
@@ -184,7 +186,7 @@ fun AddEditConfirmScreen(
     val canOfferBrowser =
         directPreviewHasText || (preview as? CapturePreviewState.Failed)?.reason in setOf(
             PreviewFailure.UNAVAILABLE,
-            PreviewFailure.NO_MATCH
+            PreviewFailure.NO_MATCH,
         )
     val openDirectInBrowser: (() -> Unit)? = if (directText && renderedTextAvailable && validUrl) {
         {
@@ -361,10 +363,14 @@ fun AddEditConfirmScreen(
                             Column {
                                 com.bernaferrari.changedetection.ui.kit.GroupRow(
                                     title = stringResource(Res.string.detail_how_often),
-                                    supporting = if (schedule.enabled) com.bernaferrari.changedetection.ui.kit.cadence(
-                                        schedule.intervalMinutes
-                                    )
-                                        .replaceFirstChar { it.uppercase() } else stringResource(Res.string.settings_background_sync_disabled),
+                                    supporting = if (schedule.enabled) {
+                                        com.bernaferrari.changedetection.ui.kit.cadence(
+                                            schedule.intervalMinutes,
+                                        )
+                                            .replaceFirstChar { it.uppercase() }
+                                    } else {
+                                        stringResource(Res.string.settings_background_sync_disabled)
+                                    },
                                     icon = Icons.Outlined.Schedule,
                                     enabled = !isSaving,
                                     onClick = { showSchedule = true },
@@ -380,7 +386,7 @@ fun AddEditConfirmScreen(
                                         Switch(
                                             notifyOnChange,
                                             onCheckedChange = null,
-                                            enabled = !isSaving
+                                            enabled = !isSaving,
                                         )
                                     }
                                 }
