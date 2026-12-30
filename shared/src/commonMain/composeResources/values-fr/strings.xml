@@ -886,4 +886,18 @@
     <string name="detail_verify_in_app">La vérification du navigateur habituel ne s’applique pas ici. Terminez la vérification ici, puis touchez « %1$s ».</string>
     <string name="detail_check_succeeded">Page vérifiée avec succès</string>
     <string name="detail_check_delayed">Aucun résultat après 2 minutes. Consultez l’état de la page plus tard.</string>
+    <string name="alert_rules_title">Notifier seulement si</string>
+    <string name="alert_rules_body">Chaque modification reste enregistrée. Vous êtes averti uniquement lorsque le texte correspond.</string>
+    <string name="alert_rules_add">Ajouter une condition</string>
+    <string name="alert_rules_remove">Supprimer la condition</string>
+    <string name="alert_rules_any">Au moins une</string>
+    <string name="alert_rules_all">Toutes</string>
+    <string name="alert_rule_current">Texte actuel</string>
+    <string name="alert_rule_previous">Texte précédent</string>
+    <string name="alert_rule_added">Texte ajouté</string>
+    <string name="alert_rule_removed">Texte supprimé</string>
+    <string name="alert_rule_contains">contient</string>
+    <string name="alert_rule_not_contains">ne contient pas</string>
+    <string name="alert_rule_phrase">Mot ou expression</string>
+    <string name="alert_rules_active">Seulement lorsque vos conditions sont remplies</string>
 </resources>

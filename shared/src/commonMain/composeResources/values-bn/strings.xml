@@ -856,4 +856,18 @@
     <string name="detail_verify_in_app">অন্য ব্রাউজারে করা যাচাই এখানে কাজ করে না। এখানে যাচাই শেষ করে “%1$s” চাপুন।</string>
     <string name="detail_check_succeeded">পৃষ্ঠা পরীক্ষা সফল হয়েছে</string>
     <string name="detail_check_delayed">২ মিনিট পরেও পরীক্ষার ফল পাওয়া যায়নি। পরে পৃষ্ঠার অবস্থা দেখুন।</string>
+    <string name="alert_rules_title">শুধু তখনই জানান যখন</string>
+    <string name="alert_rules_body">প্রতিটি পরিবর্তন আগের মতোই সংরক্ষিত হয়। লেখা মিললেই শুধু আপনাকে জানানো হয়।</string>
+    <string name="alert_rules_add">শর্ত যোগ করুন</string>
+    <string name="alert_rules_remove">শর্ত সরান</string>
+    <string name="alert_rules_any">যেকোনো একটি</string>
+    <string name="alert_rules_all">সবগুলো</string>
+    <string name="alert_rule_current">বর্তমান লেখা</string>
+    <string name="alert_rule_previous">আগের লেখা</string>
+    <string name="alert_rule_added">যোগ করা লেখা</string>
+    <string name="alert_rule_removed">সরানো লেখা</string>
+    <string name="alert_rule_contains">আছে</string>
+    <string name="alert_rule_not_contains">নেই</string>
+    <string name="alert_rule_phrase">শব্দ বা বাক্যাংশ</string>
+    <string name="alert_rules_active">শুধু আপনার শর্ত মিললে</string>
 </resources>

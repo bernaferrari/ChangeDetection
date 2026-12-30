@@ -170,4 +170,18 @@
     <string name="detail_verify_in_app">Verification in your usual browser doesn’t carry over. Complete the site’s verification here, then tap “%1$s”.</string>
     <string name="detail_check_succeeded">Page checked successfully</string>
     <string name="detail_check_delayed">No check result after 2 minutes. Check the page status again later.</string>
+    <string name="alert_rules_title">Notify only if</string>
+    <string name="alert_rules_body">Every change is still saved. You’re notified only when the text matches.</string>
+    <string name="alert_rules_add">Add condition</string>
+    <string name="alert_rules_remove">Remove condition</string>
+    <string name="alert_rules_any">Any matches</string>
+    <string name="alert_rules_all">All match</string>
+    <string name="alert_rule_current">Current text</string>
+    <string name="alert_rule_previous">Previous text</string>
+    <string name="alert_rule_added">Added text</string>
+    <string name="alert_rule_removed">Removed text</string>
+    <string name="alert_rule_contains">contains</string>
+    <string name="alert_rule_not_contains">doesn’t contain</string>
+    <string name="alert_rule_phrase">Word or phrase</string>
+    <string name="alert_rules_active">Only when your conditions match</string>
 </resources>

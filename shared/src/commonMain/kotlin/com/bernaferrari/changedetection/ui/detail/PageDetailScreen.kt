@@ -621,6 +621,7 @@ private fun DetailList(
                 if (notificationsAvailable) {
                     GroupRow(
                         title = stringResource(Res.string.detail_notify),
+                        supporting = if (site.isNotificationEnabled && !site.activeAlertRules().isEmpty) stringResource(Res.string.alert_rules_active) else null,
                         icon = Icons.Outlined.Notifications,
                         showDivider = true,
                         onClick = { onSetNotify(!site.isNotificationEnabled) },

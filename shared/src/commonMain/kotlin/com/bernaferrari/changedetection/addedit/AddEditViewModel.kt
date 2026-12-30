@@ -59,6 +59,7 @@ data class AddEditUiState(
     val visualChangeThresholdBps: Int = 0,
     val textRegion: com.bernaferrari.changedetection.detection.TextRegion = com.bernaferrari.changedetection.detection.TextRegion(),
     val regionError: Boolean = false,
+    val alertRules: com.bernaferrari.changedetection.detection.AlertRules = com.bernaferrari.changedetection.detection.AlertRules(),
     val captureMode: CaptureMode = CaptureMode.DIRECT_TEXT,
     val url: String = "",
     val title: String = "",
@@ -254,6 +255,7 @@ class AddEditViewModel(
                         loadedSiteUrl = site.url,
                         legacyThreshold = site.threshold.coerceAtLeast(0),
                         textRegion = com.bernaferrari.changedetection.detection.TextRegion(site.textIncludeSelector, site.textExcludeSelector),
+                        alertRules = com.bernaferrari.changedetection.detection.AlertRules.decode(site.alertRules),
                         captureMode = site.captureMode,
                         visualChangeThresholdBps = site.visualChangeThresholdBps,
                         isLoading = false,
@@ -340,6 +342,11 @@ class AddEditViewModel(
     fun setTextRegion(region: com.bernaferrari.changedetection.detection.TextRegion) {
         dismissPreview()
         _uiState.update { it.copy(textRegion = region, regionError = false) }
+    }
+
+    /** Conditions filter notifications, not content, so the preview and its first version stay valid. */
+    fun setAlertRules(rules: com.bernaferrari.changedetection.detection.AlertRules) {
+        _uiState.update { it.copy(alertRules = rules) }
     }
 
     private fun validateRegion(state: AddEditUiState): Boolean = try {
@@ -470,6 +477,7 @@ class AddEditViewModel(
                         visualChangeThresholdBps = state.visualChangeThresholdBps,
                         textIncludeSelector = state.textRegion.include.trim(),
                         textExcludeSelector = state.textRegion.exclude.trim(),
+                        alertRules = state.alertRules.encode(),
                         title = resolvedTitle,
                         iconUrl = state.iconUrl.ifBlank { existingSite.iconUrl },
                         iconShape = state.iconShape,
@@ -483,6 +491,7 @@ class AddEditViewModel(
                         visualChangeThresholdBps = state.visualChangeThresholdBps,
                         textIncludeSelector = state.textRegion.include.trim(),
                         textExcludeSelector = state.textRegion.exclude.trim(),
+                        alertRules = state.alertRules.encode(),
                         title = resolvedTitle,
                         iconUrl = state.iconUrl,
                         iconShape = state.iconShape,

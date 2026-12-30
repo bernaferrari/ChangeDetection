@@ -823,4 +823,18 @@
     <string name="detail_verify_in_app">Verifikasi di browser biasa tidak berlaku di sini. Selesaikan verifikasi di sini, lalu ketuk “%1$s”.</string>
     <string name="detail_check_succeeded">Halaman berhasil diperiksa</string>
     <string name="detail_check_delayed">Belum ada hasil setelah 2 menit. Lihat lagi status halaman nanti.</string>
+    <string name="alert_rules_title">Beri tahu hanya jika</string>
+    <string name="alert_rules_body">Setiap perubahan tetap disimpan. Anda hanya diberi tahu saat teksnya cocok.</string>
+    <string name="alert_rules_add">Tambah syarat</string>
+    <string name="alert_rules_remove">Hapus syarat</string>
+    <string name="alert_rules_any">Salah satu cocok</string>
+    <string name="alert_rules_all">Semua cocok</string>
+    <string name="alert_rule_current">Teks saat ini</string>
+    <string name="alert_rule_previous">Teks sebelumnya</string>
+    <string name="alert_rule_added">Teks yang ditambahkan</string>
+    <string name="alert_rule_removed">Teks yang dihapus</string>
+    <string name="alert_rule_contains">berisi</string>
+    <string name="alert_rule_not_contains">tidak berisi</string>
+    <string name="alert_rule_phrase">Kata atau frasa</string>
+    <string name="alert_rules_active">Hanya saat syarat Anda terpenuhi</string>
 </resources>

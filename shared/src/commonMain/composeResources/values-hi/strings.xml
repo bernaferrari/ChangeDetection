@@ -856,4 +856,18 @@
     <string name="detail_verify_in_app">आपके सामान्य ब्राउज़र में की गई पुष्टि यहाँ लागू नहीं होती। यहाँ पुष्टि करें और फिर “%1$s” पर टैप करें।</string>
     <string name="detail_check_succeeded">पेज की जाँच सफल रही</string>
     <string name="detail_check_delayed">2 मिनट बाद भी जाँच का नतीजा नहीं मिला। पेज की स्थिति बाद में देखें।</string>
+    <string name="alert_rules_title">सूचना सिर्फ़ तब दें जब</string>
+    <string name="alert_rules_body">हर बदलाव फिर भी सेव होता है। सूचना सिर्फ़ तब मिलती है जब टेक्स्ट मेल खाता है।</string>
+    <string name="alert_rules_add">शर्त जोड़ें</string>
+    <string name="alert_rules_remove">शर्त हटाएँ</string>
+    <string name="alert_rules_any">कोई एक शर्त</string>
+    <string name="alert_rules_all">सभी शर्तें</string>
+    <string name="alert_rule_current">मौजूदा टेक्स्ट</string>
+    <string name="alert_rule_previous">पिछला टेक्स्ट</string>
+    <string name="alert_rule_added">जोड़ा गया टेक्स्ट</string>
+    <string name="alert_rule_removed">हटाया गया टेक्स्ट</string>
+    <string name="alert_rule_contains">में है</string>
+    <string name="alert_rule_not_contains">में नहीं है</string>
+    <string name="alert_rule_phrase">शब्द या वाक्यांश</string>
+    <string name="alert_rules_active">सिर्फ़ आपकी शर्तें पूरी होने पर</string>
 </resources>

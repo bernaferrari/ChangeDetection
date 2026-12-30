@@ -13,6 +13,7 @@ import com.bernaferrari.changedetection.util.ContentHasher
 import com.bernaferrari.changedetection.util.FileStorage
 import com.bernaferrari.changedetection.util.decodeByteArray
 import com.bernaferrari.changedetection.util.isTextContentType
+import com.bernaferrari.changedetection.util.readableSnapshotText
 import io.ktor.client.*
 import io.ktor.client.plugins.*
 import io.ktor.client.request.*
@@ -441,7 +442,8 @@ open class SyncEngine(
             }
         }
         if (hasContentChanged && meetsThreshold) {
-            return saveNewSnap(site, result, contentHash, lastSnap, isFirstSnap)
+            val wantsAlert = isFirstSnap || matchesAlertRules(site, result, lastSnap) { baselineContent() }
+            return saveNewSnap(site, result, contentHash, lastSnap, isFirstSnap, wantsAlert)
         } else {
             result.validateCapture()
             val updated = updateStatusIfCurrent(site, successful = true, isBrowser = result.isImage(), expectedSnapshot = lastSnap)
@@ -453,12 +455,35 @@ open class SyncEngine(
         }
     }
 
+    /** When the conditions cannot be evaluated the change alerts as usual; a watch must never go quiet by accident. */
+    private suspend fun matchesAlertRules(site: Site, result: FetchResult.Success, previous: Snap, previousContent: suspend () -> ByteArray): Boolean {
+        val rules = site.activeAlertRules()
+        if (rules.isEmpty) return true
+        return try {
+            recoverableDiagnostics {
+                diagnosticStage(DiagnosticStage.COMPARE) {
+                    rules.matches(
+                        previous = readableSnapshotText(previousContent().decodeToString(), previous.contentType.contains("html", true)),
+                        current = readableSnapshotText(result.data.decodeToString(), result.contentType.contains("html", true)),
+                    )
+                }
+            }
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            appLog.w("Could not evaluate alert conditions for ${site.id}; alerting", error)
+            true
+        }
+    }
+
+    /** @param wantsAlert false when the page's conditions rule out a notification; the version is saved either way. */
     private suspend fun saveNewSnap(
         site: Site,
         result: FetchResult.Success,
         contentHash: String,
         previousSnap: Snap?,
         isFirstSnap: Boolean,
+        wantsAlert: Boolean,
     ): SyncResult {
         val previousSnapId = previousSnap?.snapId
         // History and retention order must survive a wall-clock correction on this device.
@@ -472,6 +497,7 @@ open class SyncEngine(
         )
         val snapId = Uuid.random().toString()
         var committed = false
+        var notify = false
         val notificationSite: Site
         try {
             val snap = Snap(
@@ -498,8 +524,11 @@ open class SyncEngine(
                         val current = currentCaptureSite(site) ?: return@inWriteTransaction null
                         // A fresh start or history edit invalidates the comparison we just made.
                         if (snapsDao.getLastSnapForSiteId(site.id)?.snapId != previousSnapId) return@inWriteTransaction null
+                        // Conditions edited during this check were not the ones evaluated. An undelivered alert points at the
+                        // version being replaced, so the new version has to carry it.
+                        notify = !isFirstSnap && (wantsAlert || current.alertRules != site.alertRules || alertOutbox?.owesAlert(current) == true)
                         snapsDao.insertSnap(snap)
-                        if (!isFirstSnap) alertOutbox?.enqueue(current, snap)
+                        if (notify) alertOutbox?.enqueue(current, snap)
                         sitesDao.updateSyncMetadata(
                             siteId = site.id,
                             timestamp = checkedAt,
@@ -556,7 +585,7 @@ open class SyncEngine(
         withdrawFailureAlert(site)
         if (alertOutbox != null) {
             retryPendingAlerts(site.id)
-        } else if (!isFirstSnap && notificationSite.isNotificationEnabled) {
+        } else if (notify && notificationSite.isNotificationEnabled) {
             try {
                 diagnosticStage(DiagnosticStage.NOTIFY) { changeNotifier.notifyChange(notificationSite, snapId) }
             } catch (error: CancellationException) {

@@ -56,6 +56,9 @@ data class Site(
     /** The person has been told about the current run of failed checks; one alert per run. */
     @ColumnInfo(defaultValue = "0")
     val failureAlerted: Boolean = false,
+    /** Encoded [com.bernaferrari.changedetection.detection.AlertRules]; blank notifies about every change. */
+    @ColumnInfo(defaultValue = "''")
+    val alertRules: String = "",
 ) {
     /** Zero disables filtering; one basis point is 0.01% of sampled pixels. */
     fun visualFilterBasisPoints(): Int = if (captureMode == CaptureMode.SCREENSHOT || captureMode == CaptureMode.DEFAULT) {
@@ -68,6 +71,13 @@ data class Site(
         com.bernaferrari.changedetection.detection.TextRegion(textIncludeSelector, textExcludeSelector)
     } else {
         com.bernaferrari.changedetection.detection.TextRegion()
+    }
+
+    /** Conditions read text, so they rest while a page is compared by screenshot or source. */
+    fun activeAlertRules() = if (captureMode.isText) {
+        com.bernaferrari.changedetection.detection.AlertRules.decode(alertRules)
+    } else {
+        com.bernaferrari.changedetection.detection.AlertRules()
     }
 
     @Ignore

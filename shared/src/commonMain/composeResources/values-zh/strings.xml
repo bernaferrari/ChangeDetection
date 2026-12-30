@@ -826,4 +826,18 @@
     <string name="detail_verify_in_app">在其他浏览器中确认无效。请在这里确认访问权限，然后点按“%1$s”。</string>
     <string name="detail_check_succeeded">页面检查成功</string>
     <string name="detail_check_delayed">2 分钟后仍无检查结果。请稍后查看页面状态。</string>
+    <string name="alert_rules_title">仅在符合以下条件时通知</string>
+    <string name="alert_rules_body">所有更改仍会保存。只有文本符合时才会通知你。</string>
+    <string name="alert_rules_add">添加条件</string>
+    <string name="alert_rules_remove">移除条件</string>
+    <string name="alert_rules_any">符合任一条件</string>
+    <string name="alert_rules_all">符合所有条件</string>
+    <string name="alert_rule_current">现在的文本</string>
+    <string name="alert_rule_previous">之前的文本</string>
+    <string name="alert_rule_added">新增文本</string>
+    <string name="alert_rule_removed">移除的文本</string>
+    <string name="alert_rule_contains">包含</string>
+    <string name="alert_rule_not_contains">不包含</string>
+    <string name="alert_rule_phrase">字词或文本</string>
+    <string name="alert_rules_active">仅在符合条件时</string>
 </resources>

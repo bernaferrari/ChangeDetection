@@ -37,6 +37,9 @@ class ChangeAlertOutbox(
         }
     }
 
+    /** Whether an earlier change still waits for delivery. Must be asked before a newer version is saved. */
+    suspend fun owesAlert(site: Site): Boolean = pending.firstBatch(50, site.id).any { eligible(it, site) }
+
     /** Fixed-size work and failure rotation keep a broken notifier from starving other pages. */
     suspend fun drain(onlySiteId: String? = null) {
         // Background sweeps can skip a turn. A newly committed alert needs a turn of its own.
