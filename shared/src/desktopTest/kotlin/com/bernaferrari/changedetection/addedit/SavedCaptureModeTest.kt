@@ -71,6 +71,8 @@ class SavedCaptureModeTest {
                 val cancelled = AddEditViewModel(id, repository, CapturePreviewer { _, _ -> error("No preview") }, manager, preferences).also(editors::add)
                 withTimeout(5_000) { cancelled.uiState.first { !it.isLoading } }
                 assertEquals(0, cancelled.uiState.value.visualChangeThresholdBps)
+                val rules = com.bernaferrari.changedetection.detection.AlertRules(conditions = listOf(com.bernaferrari.changedetection.detection.AlertCondition(phrase = "In stock")))
+                editor.setAlertRules(rules)
                 editor.setTitle("Renamed")
                 editor.saveSite()
                 withTimeout(5_000) { editor.uiState.first { it.saveComplete || it.saveError != null } }
@@ -81,6 +83,7 @@ class SavedCaptureModeTest {
                 val reopened = AddEditViewModel(id, repository, CapturePreviewer { _, _ -> error("No preview") }, manager, preferences).also(editors::add)
                 withTimeout(5_000) { reopened.uiState.first { !it.isLoading } }
                 assertEquals(100, reopened.uiState.value.visualChangeThresholdBps)
+                assertEquals(rules, reopened.uiState.value.alertRules)
                 assertEquals(baseline, db.snapsDao().getLastSnapForSiteId(id))
                 if (mode == CaptureMode.SCREENSHOT) {
                     val engine = SyncEngine(client, db, db.siteDao(), db.snapsDao(), files, ErrorHandler(), ChangeNotifier { _, _ -> error("Unavailable capture must not notify") })

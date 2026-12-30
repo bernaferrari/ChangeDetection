@@ -11,7 +11,7 @@ import com.bernaferrari.changedetection.diagnostics.DiagnosticLog
 import kotlinx.coroutines.Dispatchers
 
 /** Every migration between schema versions that reached the public. */
-internal val PUBLIC_MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_1_4, MIGRATION_4_5, MIGRATION_5_6)
+internal val PUBLIC_MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_1_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7)
 
 /** Schema versions that only ever existed in development builds, so a database at one of them may start fresh. */
 internal val RETIRED_DEVELOPMENT_SCHEMAS = intArrayOf(2, 3)

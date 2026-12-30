@@ -856,4 +856,18 @@
     <string name="detail_verify_in_app">Die Prüfung im üblichen Browser wird nicht übernommen. Schließe sie hier ab und tippe auf „%1$s“.</string>
     <string name="detail_check_succeeded">Seite erfolgreich geprüft</string>
     <string name="detail_check_delayed">Nach 2 Minuten liegt noch kein Ergebnis vor. Sieh später noch einmal nach dem Seitenstatus.</string>
+    <string name="alert_rules_title">Nur benachrichtigen, wenn</string>
+    <string name="alert_rules_body">Jede Änderung wird weiterhin gespeichert. Du wirst nur benachrichtigt, wenn der Text passt.</string>
+    <string name="alert_rules_add">Bedingung hinzufügen</string>
+    <string name="alert_rules_remove">Bedingung entfernen</string>
+    <string name="alert_rules_any">Mindestens eine</string>
+    <string name="alert_rules_all">Alle</string>
+    <string name="alert_rule_current">Aktueller Text</string>
+    <string name="alert_rule_previous">Vorheriger Text</string>
+    <string name="alert_rule_added">Hinzugefügter Text</string>
+    <string name="alert_rule_removed">Entfernter Text</string>
+    <string name="alert_rule_contains">enthält</string>
+    <string name="alert_rule_not_contains">enthält nicht</string>
+    <string name="alert_rule_phrase">Wort oder Ausdruck</string>
+    <string name="alert_rules_active">Nur wenn deine Bedingungen erfüllt sind</string>
 </resources>

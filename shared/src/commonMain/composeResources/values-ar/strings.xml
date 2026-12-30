@@ -983,4 +983,18 @@
     <string name="detail_verify_in_app">لا ينتقل التحقق من متصفحك المعتاد إلى التطبيق. أكمل التحقق هنا ثم اضغط على «%1$s».</string>
     <string name="detail_check_succeeded">تم فحص الصفحة بنجاح</string>
     <string name="detail_check_delayed">لم تصل نتيجة الفحص بعد دقيقتين. راجع حالة الصفحة لاحقًا.</string>
+    <string name="alert_rules_title">الإشعار فقط إذا</string>
+    <string name="alert_rules_body">تُحفظ كل التغييرات كالمعتاد. يصلك إشعار فقط عندما يطابق النص.</string>
+    <string name="alert_rules_add">إضافة شرط</string>
+    <string name="alert_rules_remove">إزالة الشرط</string>
+    <string name="alert_rules_any">أي شرط</string>
+    <string name="alert_rules_all">كل الشروط</string>
+    <string name="alert_rule_current">النص الحالي</string>
+    <string name="alert_rule_previous">النص السابق</string>
+    <string name="alert_rule_added">النص المضاف</string>
+    <string name="alert_rule_removed">النص المحذوف</string>
+    <string name="alert_rule_contains">يحتوي على</string>
+    <string name="alert_rule_not_contains">لا يحتوي على</string>
+    <string name="alert_rule_phrase">كلمة أو عبارة</string>
+    <string name="alert_rules_active">فقط عند تحقق شروطك</string>
 </resources>

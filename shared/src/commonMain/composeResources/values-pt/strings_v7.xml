@@ -170,4 +170,18 @@
     <string name="detail_verify_in_app">A verificação do navegador habitual não é compartilhada. Conclua a verificação aqui e toque em “%1$s”.</string>
     <string name="detail_check_succeeded">Página verificada com sucesso</string>
     <string name="detail_check_delayed">Ainda não há resultado após 2 minutos. Confira o status da página mais tarde.</string>
+    <string name="alert_rules_title">Notificar somente se</string>
+    <string name="alert_rules_body">Todas as alterações continuam sendo salvas. Você só recebe um alerta quando o texto corresponde.</string>
+    <string name="alert_rules_add">Adicionar condição</string>
+    <string name="alert_rules_remove">Remover condição</string>
+    <string name="alert_rules_any">Qualquer uma</string>
+    <string name="alert_rules_all">Todas</string>
+    <string name="alert_rule_current">Texto atual</string>
+    <string name="alert_rule_previous">Texto anterior</string>
+    <string name="alert_rule_added">Texto adicionado</string>
+    <string name="alert_rule_removed">Texto removido</string>
+    <string name="alert_rule_contains">contém</string>
+    <string name="alert_rule_not_contains">não contém</string>
+    <string name="alert_rule_phrase">Palavra ou frase</string>
+    <string name="alert_rules_active">Somente quando as condições são atendidas</string>
 </resources>

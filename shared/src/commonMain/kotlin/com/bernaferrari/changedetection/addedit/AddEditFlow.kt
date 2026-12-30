@@ -116,6 +116,8 @@ fun AddEditFlow(
                 textRegion = uiState.textRegion,
                 regionError = uiState.regionError,
                 onTextRegionChange = viewModel::setTextRegion,
+                alertRules = uiState.alertRules,
+                onAlertRulesChange = viewModel::setAlertRules,
                 legacyThreshold = uiState.legacyThreshold,
                 visualChangeThresholdBps = uiState.visualChangeThresholdBps,
                 onVisualChangeThresholdChange = viewModel::setVisualChangeThreshold,

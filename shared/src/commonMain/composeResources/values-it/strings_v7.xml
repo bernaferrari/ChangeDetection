@@ -170,4 +170,18 @@
     <string name="detail_verify_in_app">La verifica nel browser abituale non viene condivisa. Completa la verifica qui e tocca «%1$s».</string>
     <string name="detail_check_succeeded">Pagina controllata con successo</string>
     <string name="detail_check_delayed">Nessun risultato dopo 2 minuti. Controlla lo stato della pagina più tardi.</string>
+    <string name="alert_rules_title">Avvisa solo se</string>
+    <string name="alert_rules_body">Ogni modifica viene comunque salvata. Ricevi un avviso solo quando il testo corrisponde.</string>
+    <string name="alert_rules_add">Aggiungi condizione</string>
+    <string name="alert_rules_remove">Rimuovi condizione</string>
+    <string name="alert_rules_any">Almeno una</string>
+    <string name="alert_rules_all">Tutte</string>
+    <string name="alert_rule_current">Testo attuale</string>
+    <string name="alert_rule_previous">Testo precedente</string>
+    <string name="alert_rule_added">Testo aggiunto</string>
+    <string name="alert_rule_removed">Testo rimosso</string>
+    <string name="alert_rule_contains">contiene</string>
+    <string name="alert_rule_not_contains">non contiene</string>
+    <string name="alert_rule_phrase">Parola o frase</string>
+    <string name="alert_rules_active">Solo quando le condizioni sono soddisfatte</string>
 </resources>

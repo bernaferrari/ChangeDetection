@@ -106,6 +106,8 @@ fun AddEditConfirmScreen(
     textRegion: com.bernaferrari.changedetection.detection.TextRegion = com.bernaferrari.changedetection.detection.TextRegion(),
     regionError: Boolean = false,
     onTextRegionChange: (com.bernaferrari.changedetection.detection.TextRegion) -> Unit = {},
+    alertRules: com.bernaferrari.changedetection.detection.AlertRules = com.bernaferrari.changedetection.detection.AlertRules(),
+    onAlertRulesChange: (com.bernaferrari.changedetection.detection.AlertRules) -> Unit = {},
     onRemoveLegacyThreshold: () -> Unit = {},
     onPreview: () -> Unit = {},
     onClosePreview: () -> Unit = {},
@@ -327,7 +329,7 @@ fun AddEditConfirmScreen(
                         isEditing = isEditing,
                         advanced = {
                             AdvancedOptions(
-                                captureMode, textRegion, regionError, visualChangeThresholdBps, onVisualChangeThresholdChange, {
+                                captureMode, textRegion, regionError, visualChangeThresholdBps, onVisualChangeThresholdChange, alertRules, onAlertRulesChange, {
                                     onTextRegionChange(it)
                                     onPreview()
                                 }, {
@@ -634,6 +636,8 @@ fun AddEditConfirmScreen(
                                         regionError,
                                         visualChangeThresholdBps,
                                         onVisualChangeThresholdChange,
+                                        alertRules,
+                                        onAlertRulesChange,
                                         onRegion = {
                                             onTextRegionChange(it)
                                             onPreview()
@@ -986,7 +990,7 @@ internal fun OptionsCard(
     }
 }
 
-/** The technical choices: which part of the page, and how small a visual change to ignore. */
+/** The technical choices: which part of the page, how small a visual change to ignore, and which text changes notify. */
 @Composable
 private fun AdvancedOptions(
     captureMode: CaptureMode,
@@ -994,6 +998,8 @@ private fun AdvancedOptions(
     regionError: Boolean,
     visualChangeThresholdBps: Int,
     onVisualChangeThresholdChange: (Int) -> Unit,
+    alertRules: com.bernaferrari.changedetection.detection.AlertRules,
+    onAlertRulesChange: (com.bernaferrari.changedetection.detection.AlertRules) -> Unit,
     onRegion: (com.bernaferrari.changedetection.detection.TextRegion) -> Unit,
     onRegionTyped: (com.bernaferrari.changedetection.detection.TextRegion) -> Unit,
     isSaving: Boolean,
@@ -1002,6 +1008,9 @@ private fun AdvancedOptions(
     TextRegionFields(textRegion, regionError, !isSaving, onChoose = onRegion, onType = onRegionTyped, onPick = onPick)
     if (captureMode == CaptureMode.SCREENSHOT || captureMode == CaptureMode.DEFAULT) {
         VisualChangeFilterField(visualChangeThresholdBps, !isSaving, onVisualChangeThresholdChange)
+    }
+    if (captureMode.isText && com.bernaferrari.changedetection.background.monitoringCapabilities.notifications) {
+        AlertRulesFields(alertRules, !isSaving, onAlertRulesChange)
     }
 }
 

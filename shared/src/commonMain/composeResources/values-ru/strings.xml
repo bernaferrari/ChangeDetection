@@ -919,4 +919,18 @@
     <string name="detail_verify_in_app">Проверка в обычном браузере сюда не переносится. Пройдите проверку здесь и нажмите «%1$s».</string>
     <string name="detail_check_succeeded">Страница успешно проверена</string>
     <string name="detail_check_delayed">Через 2 минуты результата ещё нет. Проверьте состояние страницы позже.</string>
+    <string name="alert_rules_title">Уведомлять, только если</string>
+    <string name="alert_rules_body">Все изменения по-прежнему сохраняются. Уведомление приходит, только когда текст подходит.</string>
+    <string name="alert_rules_add">Добавить условие</string>
+    <string name="alert_rules_remove">Удалить условие</string>
+    <string name="alert_rules_any">Любое из условий</string>
+    <string name="alert_rules_all">Все условия</string>
+    <string name="alert_rule_current">Текущий текст</string>
+    <string name="alert_rule_previous">Предыдущий текст</string>
+    <string name="alert_rule_added">Добавленный текст</string>
+    <string name="alert_rule_removed">Удалённый текст</string>
+    <string name="alert_rule_contains">содержит</string>
+    <string name="alert_rule_not_contains">не содержит</string>
+    <string name="alert_rule_phrase">Слово или фраза</string>
+    <string name="alert_rules_active">Только при выполнении ваших условий</string>
 </resources>

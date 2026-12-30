@@ -91,3 +91,10 @@ val MIGRATION_5_6: Migration = object : Migration(5, 6) {
         connection.exec("ALTER TABLE sites ADD COLUMN failureAlerted INTEGER NOT NULL DEFAULT 0")
     }
 }
+
+/** Pages may limit notifications to changes that match a condition; existing pages keep notifying about every change. */
+val MIGRATION_6_7: Migration = object : Migration(6, 7) {
+    override suspend fun migrate(connection: SQLiteConnection) {
+        connection.exec("ALTER TABLE sites ADD COLUMN alertRules TEXT NOT NULL DEFAULT ''")
+    }
+}

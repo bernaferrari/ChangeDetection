@@ -46,7 +46,7 @@ class SchemaUpgradeTest {
                 } finally {
                     reset.close()
                 }
-                driver.open(path).use { assertEquals("6", it.queryAll("PRAGMA user_version").trim()) }
+                driver.open(path).use { assertEquals("7", it.queryAll("PRAGMA user_version").trim()) }
             }
         }
     }
@@ -104,6 +104,7 @@ class SchemaUpgradeTest {
                 assertEquals(0, site.failureCount)
                 assertNull(site.failingSince)
                 assertFalse(site.failureAlerted)
+                assertEquals("existing pages keep notifying about every change", "", site.alertRules)
                 assertEquals("saved", db.snapsDao().getLastSnapForSiteId("page")?.snapId)
                 // The streak begins with the first check after the upgrade.
                 db.siteDao().updateSyncMetadata("page", 500, successful = false, isBrowser = false, isRead = null, failureCode = "LOGIN")
@@ -113,7 +114,37 @@ class SchemaUpgradeTest {
             } finally {
                 db.close()
             }
-            driver.open(path).use { assertEquals("6", it.queryAll("PRAGMA user_version").trim()) }
+            driver.open(path).use { assertEquals("7", it.queryAll("PRAGMA user_version").trim()) }
+        }
+    }
+
+    @Test fun versionSixUpgradeKeepsPagesAndAddsNoAlertConditions() = runBlocking {
+        withDatabaseFile { path, driver ->
+            val schema = sequenceOf("schemas", "shared/schemas").map { File("$it/com.bernaferrari.changedetection.repo.source.local.ChangeDatabase/6.json") }.first { it.exists() }
+            val database = Json.parseToJsonElement(schema.readText()).jsonObject.getValue("database").jsonObject
+            driver.open(path).use { connection ->
+                for (entity in database.getValue("entities").jsonArray) {
+                    val table = entity.jsonObject
+                    val name = table.getValue("tableName").jsonPrimitive.content
+                    connection.exec(table.getValue("createSql").jsonPrimitive.content.replace("\${TABLE_NAME}", name))
+                    for (index in table["indices"]?.jsonArray.orEmpty()) connection.exec(index.jsonObject.getValue("createSql").jsonPrimitive.content.replace("\${TABLE_NAME}", name))
+                }
+                for (query in database.getValue("setupQueries").jsonArray) connection.exec(query.jsonPrimitive.content)
+                connection.exec("INSERT INTO sites (title,url,timestamp,siteId,isSuccessful,isBrowser,threshold,isRead,isSyncEnabled,isNotificationEnabled,notes,colors,constraints,failureCount) VALUES ('Page','https://example.test',123,'page',0,0,0,1,1,1,'notes','0,0','false, false, false, false',2)")
+                connection.exec("INSERT INTO snaps (snapId,siteId,timestamp,contentType,contentCharset,contentSize,contentHash,processedContentHash) VALUES ('saved','page',100,'text/plain','UTF-8',5,'hash','processed')")
+                connection.exec("PRAGMA user_version = 6")
+            }
+            val db = getRoomDatabase(Room.databaseBuilder<ChangeDatabase>(name = path), driver)
+            try {
+                val site = requireNotNull(db.siteDao().getSiteById("page")) { "the page was lost" }
+                assertEquals("notes", site.notes)
+                assertEquals(2, site.failureCount)
+                assertEquals("", site.alertRules)
+                assertEquals("saved", db.snapsDao().getLastSnapForSiteId("page")?.snapId)
+            } finally {
+                db.close()
+            }
+            driver.open(path).use { assertEquals("7", it.queryAll("PRAGMA user_version").trim()) }
         }
     }
 
@@ -203,7 +234,7 @@ class SchemaUpgradeTest {
             reopened.close()
         }
         driver.open(path).use { connection ->
-            assertEquals("6", connection.queryAll("PRAGMA user_version").trim())
+            assertEquals("7", connection.queryAll("PRAGMA user_version").trim())
             val indexes = connection.queryAll("SELECT name FROM sqlite_master WHERE type = 'index' AND name LIKE 'index_%'")
             assertFalse(indexes, "index_sites_siteId" in indexes)
             assertTrue(indexes, "index_snaps_siteId_timestamp_snapId" in indexes)
