@@ -34,6 +34,29 @@ class RenderedTextWatchTest {
 
     @Test fun manualBrowserCheckLeavesTheWatchPaused() = journey("", false, paused = true)
 
+    @Test fun textChecksSkipImagesWhileScreenshotsLoadThem() = runBlocking {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        for ((mode, loadsImages) in listOf(CaptureMode.TEXT to false, CaptureMode.SCREENSHOT to true)) {
+            TestPageServer(200, "<!doctype html><title>Fixture</title><body><p>Opening hours</p><img src='/photo' width='40' height='40'></body>").use { server ->
+                val site = Site("Fixture", server.url, 0L, "images", ColorGroup(0, 0), true, false).copy(captureMode = mode)
+                withContext(Dispatchers.Main) {
+                    val browser = AndroidScreenshotBrowserFactory(context).create()
+                    try {
+                        // The fixture answers image requests with HTML, so only the text capture is expected to succeed.
+                        val outcome = runCatching { browser.capture(site, 500) }
+                        if (mode == CaptureMode.TEXT) {
+                            val text = (outcome.getOrThrow() as ScreenshotCaptureOutcome.Success).bytes.decodeToString()
+                            assertTrue("Opening hours" in text)
+                        }
+                    } finally {
+                        browser.close()
+                    }
+                }
+                assertEquals("$mode", loadsImages, "/photo" in server.requestedPaths)
+            }
+        }
+    }
+
     private fun journey(selector: String, edit: Boolean, paused: Boolean = false) = runBlocking {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val name = "rendered-text-${java.util.UUID.randomUUID()}.db"

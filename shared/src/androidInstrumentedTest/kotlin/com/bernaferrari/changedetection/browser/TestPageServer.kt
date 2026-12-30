@@ -5,6 +5,9 @@ import java.net.Socket
 import java.util.concurrent.Executors
 
 internal class TestPageServer(@Volatile var status: Int, @Volatile var html: String, private val cacheControl: String = "no-store", private val resourceDelayMs: Long = 0, private val socket: ServerSocket = ServerSocket(0), scheme: String = "http") : AutoCloseable {
+    /** Paths asked for so far, in arrival order. */
+    val requestedPaths: MutableList<String> = java.util.concurrent.CopyOnWriteArrayList()
+
     @Volatile var redirectTo: String? = null
 
     @Volatile var disconnect = false
@@ -24,6 +27,7 @@ internal class TestPageServer(@Volatile var status: Int, @Volatile var html: Str
         client.use {
             val input = client.getInputStream().bufferedReader()
             val request = input.readLine() ?: return
+            request.split(" ").getOrNull(1)?.let(requestedPaths::add)
             while (true) {
                 val line = input.readLine() ?: return
                 if (line.isEmpty()) break
