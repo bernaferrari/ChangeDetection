@@ -282,6 +282,15 @@ internal suspend fun diagnosticNavigationEngine(engine: DiagnosticNavigationEngi
 suspend fun diagnosticMetric(stage: DiagnosticStage, metric: DiagnosticMetric, code: Int) {
     currentCoroutineContext()[DiagnosticSpan]?.event(stage, metric = metric, code = code)
 }
+
+/** Marks steps whose failure the caller recovers from: the step is recorded as failed, the attempt is not. */
+private object RecoveredFailures : CoroutineContext.Element, CoroutineContext.Key<RecoveredFailures> {
+    override val key: CoroutineContext.Key<*> get() = this
+}
+
+/** For optional work inside a check. The caller must handle every failure of [block] itself; cancellation is still recorded. */
+internal suspend fun <T> recoverableDiagnostics(block: suspend () -> T): T = withContext(RecoveredFailures) { block() }
+
 suspend fun <T> diagnosticStage(stage: DiagnosticStage, block: suspend () -> T): T {
     val span = currentCoroutineContext()[DiagnosticSpan] ?: return block()
     span.event(stage)
@@ -292,7 +301,8 @@ suspend fun <T> diagnosticStage(stage: DiagnosticStage, block: suspend () -> T):
     } catch (error: Throwable) {
         // Keep the first actual stage before an outer layer wraps/classifies the failure.
         withContext(NonCancellable) {
-            if (stage !in setOf(DiagnosticStage.NOTIFY, DiagnosticStage.CLOSE_BROWSER) || error is CancellationException) span.failed(error, stage = stage)
+            val recovered = stage == DiagnosticStage.NOTIFY || stage == DiagnosticStage.CLOSE_BROWSER || currentCoroutineContext()[RecoveredFailures] != null
+            if (!recovered || error is CancellationException) span.failed(error, stage = stage)
             span.event(stage, start.elapsedNow().inWholeMilliseconds, failed = true)
         }
         throw error

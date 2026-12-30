@@ -442,7 +442,7 @@ open class SyncEngine(
             }
         }
         if (hasContentChanged && meetsThreshold) {
-            val wantsAlert = isFirstSnap || lastSnap == null || matchesAlertRules(site, result, lastSnap) { baselineContent() }
+            val wantsAlert = isFirstSnap || matchesAlertRules(site, result, lastSnap) { baselineContent() }
             return saveNewSnap(site, result, contentHash, lastSnap, isFirstSnap, wantsAlert)
         } else {
             result.validateCapture()
@@ -460,11 +460,13 @@ open class SyncEngine(
         val rules = site.activeAlertRules()
         if (rules.isEmpty) return true
         return try {
-            diagnosticStage(DiagnosticStage.COMPARE) {
-                rules.matches(
-                    previous = readableSnapshotText(previousContent().decodeToString(), previous.contentType.contains("html", true)),
-                    current = readableSnapshotText(result.data.decodeToString(), result.contentType.contains("html", true)),
-                )
+            recoverableDiagnostics {
+                diagnosticStage(DiagnosticStage.COMPARE) {
+                    rules.matches(
+                        previous = readableSnapshotText(previousContent().decodeToString(), previous.contentType.contains("html", true)),
+                        current = readableSnapshotText(result.data.decodeToString(), result.contentType.contains("html", true)),
+                    )
+                }
             }
         } catch (cancelled: CancellationException) {
             throw cancelled

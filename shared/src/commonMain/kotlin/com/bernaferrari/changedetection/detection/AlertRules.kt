@@ -62,9 +62,16 @@ data class AlertRules(val matchAll: Boolean = false, val conditions: List<AlertC
 
 private val rulesJson = Json { ignoreUnknownKeys = true }
 
-private val spacing = Regex("[\\s\u00a0]+")
-
-private fun String.comparable(): String = replace(spacing, " ").trim().lowercase()
+/** Uses [Char.isWhitespace] because `\s` leaves out no-break and typographic spaces on some platforms. */
+private fun String.comparable(): String = buildString {
+    for (char in this@comparable) {
+        if (!char.isWhitespace()) {
+            append(char)
+        } else if (isNotEmpty() && last() != ' ') {
+            append(' ')
+        }
+    }
+}.trimEnd().lowercase()
 
 private fun String.comparableLines(): List<String> = lines().map { it.comparable() }.filter { it.isNotEmpty() }
 

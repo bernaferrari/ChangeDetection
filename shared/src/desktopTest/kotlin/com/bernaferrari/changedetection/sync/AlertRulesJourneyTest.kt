@@ -5,6 +5,13 @@ import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import com.bernaferrari.changedetection.detection.AlertCondition
 import com.bernaferrari.changedetection.detection.AlertInput
 import com.bernaferrari.changedetection.detection.AlertRules
+import com.bernaferrari.changedetection.diagnostics.DiagnosticAttempt
+import com.bernaferrari.changedetection.diagnostics.DiagnosticLog
+import com.bernaferrari.changedetection.diagnostics.DiagnosticOutcome
+import com.bernaferrari.changedetection.diagnostics.DiagnosticSink
+import com.bernaferrari.changedetection.diagnostics.DiagnosticStage
+import com.bernaferrari.changedetection.diagnostics.DiagnosticTrigger
+import com.bernaferrari.changedetection.diagnostics.recordDiagnostic
 import com.bernaferrari.changedetection.error.ErrorHandler
 import com.bernaferrari.changedetection.repo.CaptureMode
 import com.bernaferrari.changedetection.repo.Site
@@ -43,7 +50,23 @@ class AlertRulesJourneyTest {
     @Test fun aMissingPreviousVersionAlertsInsteadOfStayingQuiet() = journey(oakStreet) {
         val first = check("Elm Street")
         assertTrue(files.deleteFile(first))
-        assertEquals(listOf(check("Mill Road")), delivered)
+        val attempts = mutableListOf<DiagnosticAttempt>()
+        val previousSink = DiagnosticLog.sink
+        DiagnosticLog.sink = object : DiagnosticSink {
+            override suspend fun watchToken(watchId: String?) = "page"
+            override suspend fun append(attempt: DiagnosticAttempt) {
+                attempts += attempt
+            }
+        }
+        try {
+            val saved = recordDiagnostic(CaptureMode.DIRECT_TEXT, selected = false, excluded = false, trigger = DiagnosticTrigger.CHECK) { check("Mill Road") }
+            assertEquals(listOf(saved), delivered)
+        } finally {
+            DiagnosticLog.sink = previousSink
+        }
+        val attempt = attempts.last()
+        assertEquals("the check itself succeeded", DiagnosticOutcome.SUCCESS, attempt.outcome)
+        assertTrue("the unreadable version is still on record", attempt.events.any { it.stage == DiagnosticStage.READ_BASELINE && it.failed })
     }
 
     @Test fun aQuietChangeCarriesAnAlertThatWasNotDelivered() = journey(oakStreet) {

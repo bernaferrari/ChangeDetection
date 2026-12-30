@@ -46,6 +46,14 @@ class AlertRulesTest {
         assertTrue(AlertRules(conditions = listOf(rule(AlertInput.CURRENT, " главна УЛИЦА "))).matches("", "Центар: Главна\u00A0 улица 7"))
     }
 
+    @Test fun everyKindOfSpaceMatchesAnOrdinarySpace() {
+        for (space in listOf("\u00A0", "\u2003", "\u2009", "\u202F", "\u3000", "\t", " \u202F ")) {
+            val code = space.map { it.code.toString(16) }.toString()
+            assertTrue(code, AlertRules(conditions = listOf(rule(AlertInput.CURRENT, "10 €"))).matches("", "Price: 10$space€"))
+            assertTrue(code, AlertRules(conditions = listOf(rule(AlertInput.CURRENT, "10$space€"))).matches("", "Price: 10 €"))
+        }
+    }
+
     @Test fun aPhraseNeverMatchesAcrossTwoLines() {
         assertFalse(AlertRules(conditions = listOf(rule(AlertInput.CURRENT, "Street East"))).matches("", "Oak Street\nEast"))
     }
