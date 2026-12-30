@@ -157,6 +157,8 @@ class AndroidScreenshotBrowserFactory(context: Context) : ScreenshotBrowserFacto
             delayMs: Long,
         ): ScreenshotCaptureOutcome {
             val screenshot = if (site.captureMode == com.bernaferrari.changedetection.repo.CaptureMode.TEXT) {
+                // Only the text is read and saved. This view is created for one check, so the setting never reaches a screenshot.
+                webView.settings.blockNetworkImage = true
                 session.captureText(site.url, delayMs, only = site.textIncludeSelector)
             } else {
                 session.capture(site.url, delayMs, MAX_HEIGHT_PIXELS, hide = site.textExcludeSelector, only = site.textIncludeSelector)
